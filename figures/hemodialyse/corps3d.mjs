@@ -3,7 +3,7 @@
 import { C } from "../shared/page.mjs";
 
 const THREE_VERSION = "0.170.0";
-const MODEL_URL = "https://cdn.jsdelivr.net/npm/open-anatomy-3d@0.1.0/models/anatomy-male.glb";
+const MODEL_URL = "https://cdn.jsdelivr.net/npm/open-anatomy-3d@0.1.0/models/anatomy-";
 
 export const CREDIT = `Corps en 3D : <a href="https://github.com/MervinR07/open-anatomy-3d">open-anatomy-3d</a>, d'après BodyParts3D © The Database Center for Life Science (CC BY 4.0) ; organes féminins : Human Reference Atlas 3D, HuBMAP (CC BY 4.0) ; corps féminin : MakeHuman (CC0). Modèle sous licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr">CC BY 4.0</a>, modifié ici : couleurs, transparence et structures masquées.`;
 
@@ -14,10 +14,15 @@ export const head = `<script type="importmap">{"imports":{"three":"https://cdn.j
 .body3d canvas:active { cursor:grabbing; }
 .body3d .status { position:absolute; inset:auto 0 12px; text-align:center; font-size:14px; color:var(--muted); }
 .hint3d { margin:8px 8px 0; font-size:14px; color:var(--muted); }
+.sex { position:absolute; top:12px; right:12px; z-index:1; display:flex; background:#fff; border:1px solid var(--line); border-radius:999px; padding:3px; }
+.sex button { font:600 13px/1 Inter,system-ui,sans-serif; letter-spacing:-.01em; border:0; background:none; color:var(--muted); padding:7px 12px; border-radius:999px; cursor:pointer; }
+.sex button[aria-pressed="true"] { background:var(--ink); color:#fff; }
+.body3d .status.done { display:none; }
 </style>`;
 
 export const art = `<div class="body3d" role="img" aria-label="Corps humain en 3D, peau transparente : le cœur, les deux reins dans le dos sous les côtes, les artères en rouge et les veines en bleu, jusqu'au bras.">
   <canvas></canvas><p class="status">Chargement du corps en 3D…</p>
+  <div class="sex" role="group" aria-label="Corps affiché"><button type="button" data-sex="male" aria-pressed="true">Homme</button><button type="button" data-sex="female" aria-pressed="false">Femme</button></div>
 </div>
 <p class="hint3d">Faites tourner le corps avec le doigt ou la souris.</p>`;
 
@@ -100,24 +105,42 @@ async function main() {
   controls.enableDamping = true;
   controls.minPolarAngle = controls.maxPolarAngle = Math.PI * 0.46;
 
-  const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync("${MODEL_URL}", (e) => {
-    if (e.total) status.textContent = "Chargement du corps en 3D… " + Math.round((e.loaded / e.total) * 100) + " %";
-  });
-  const meshes = {};
-  gltf.scene.traverse((o) => {
-    if (!o.isMesh) return;
-    const system = o.parent?.name;
-    const kind = KIND[o.name] ?? (system === "skin" || system === "skeleton" ? system : null);
-    if (!kind) { o.visible = false; return; }
-    const look = LOOK[kind];
-    o.material = new THREE.MeshStandardMaterial({ color: look.color, roughness: 0.6, metalness: 0 });
-    o.userData.base = look.opacity ?? 1;
-    // Peau et squelette, transparents, se dessinent après les organes.
-    if (look.opacity) o.renderOrder = system === "skin" ? 2 : 1;
-    meshes[o.name] = o;
-  });
-  scene.add(gltf.scene);
-  status.remove();
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const bodies = {};
+  let meshes = {}, current = null;
+  // Un corps par sexe, chargé à la première demande puis gardé en mémoire.
+  async function load(sex) {
+    if (bodies[sex]) return bodies[sex];
+    status.classList.remove("done");
+    status.textContent = "Chargement du corps en 3D…";
+    const gltf = await loader.loadAsync("${MODEL_URL}" + sex + ".glb", (e) => {
+      if (e.total) status.textContent = "Chargement du corps en 3D… " + Math.round((e.loaded / e.total) * 100) + " %";
+    });
+    const found = {};
+    gltf.scene.traverse((o) => {
+      if (!o.isMesh) return;
+      const system = o.parent?.name;
+      const kind = KIND[o.name] ?? (system === "skin" || system === "skeleton" ? system : null);
+      if (!kind) { o.visible = false; return; }
+      const look = LOOK[kind];
+      o.material = new THREE.MeshStandardMaterial({ color: look.color, roughness: 0.6, metalness: 0 });
+      o.userData.base = look.opacity ?? 1;
+      // Peau et squelette, transparents, se dessinent après les organes.
+      if (look.opacity) o.renderOrder = system === "skin" ? 2 : 1;
+      found[KIND[o.name] ? o.name : o.uuid] = o;
+    });
+    status.classList.add("done");
+    return (bodies[sex] = { root: gltf.scene, meshes: found });
+  }
+  async function wear(sex) {
+    const body = await load(sex);
+    if (current) scene.remove(current.root);
+    current = body;
+    meshes = body.meshes;
+    scene.add(body.root);
+    plan.querySelectorAll(".sex button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.sex === sex)));
+  }
+  await wear("male");
 
   const boxOf = (keys) => {
     const b = new THREE.Box3();
@@ -172,9 +195,14 @@ async function main() {
   new ResizeObserver(() => { resize(); wake(); }).observe(box);
   resize();
   camera.position.set(0, 1.2, 4);
-  plan.addEventListener("step", (e) => show(e.detail));
-  show(Number(plan.querySelector(".steps li.on")?.dataset.step ?? 1));
+  let step = Number(plan.querySelector(".steps li.on")?.dataset.step ?? 1);
+  plan.addEventListener("step", (e) => show((step = e.detail)));
+  show(step);
   tween && (tween.d = 0);
+  plan.querySelectorAll(".sex button").forEach((b) => b.addEventListener("click", async () => {
+    try { await wear(b.dataset.sex); show(step); }
+    catch (err) { console.warn("corps 3D :", err); status.classList.remove("done"); status.textContent = "Ce corps n'a pas pu se charger."; }
+  }));
 }
 main().catch((err) => {
   console.warn("corps 3D :", err);

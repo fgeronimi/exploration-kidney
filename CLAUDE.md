@@ -46,8 +46,8 @@ node scripts/capture.mjs "file://$PWD/figures/hemodialyse/hemodialyse.html" --se
 
 Node ≥ 20.10, aucune dépendance npm. Chrome requis pour `capture.mjs`. Sections :
 `#corps`, `#pourquoi`, `#circuit`, `#filtre` ; `?dfg=12` règle le curseur de `#pourquoi`.
-La section 3D charge Three.js (import map) et le modèle `.glb` (≈ 7,6 Mo) depuis
-jsDelivr, versions figées : il faut le réseau, et `--wait 9000` en capture.
+La section 3D charge Three.js (import map) et le modèle `.glb` (homme ≈ 7,6 Mo, femme
+≈ 8,1 Mo, chargée au premier clic sur « Femme ») depuis jsDelivr, versions figées : il faut le réseau, et `--wait 9000` en capture.
 
 ## Architecture
 

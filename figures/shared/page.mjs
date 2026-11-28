@@ -55,7 +55,7 @@ const FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com"><link 
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@400;500&display=swap" rel="stylesheet">`;
 
 const CSS = `
-:root { --ink:#0b1022; --muted:#6b6f7b; --soft:#a9acb5; --line:#d9d7d0; --page:#f7f6f2; --card:#ffffff; --accent:var(--ink); --split:calc(100% * 1.15 / 2.15); }
+:root { --ink:#0b1022; --muted:#6b6f7b; --soft:#a9acb5; --line:#d9d7d0; --page:#f7f6f2; --card:#ffffff; --accent:var(--ink); --split:50%; }
 * { box-sizing: border-box; }
 body { margin:0; background:var(--page); color:var(--ink); letter-spacing:-.015em; font:17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
 main { max-width:1140px; margin:0 auto; padding:0 28px 56px; }
@@ -66,12 +66,14 @@ main { position:relative; }
 .hero h1 { font-size:clamp(42px,6.4vw,74px); line-height:1; margin:0 0 24px; }
 .hero p { margin:0; font-size:19px; color:var(--muted); max-width:30em; }
 /* Le fil vertical qui court le long de la page, et le globule qui le descend au défilement. */
-.rail { position:absolute; left:var(--split); width:1px; background:var(--line); pointer-events:none; }
-.runner { position:absolute; left:var(--split); width:0; height:0; pointer-events:none; z-index:0; }
+.rail { position:absolute; left:var(--split); top:0; width:1px; pointer-events:none; }
+.rail i { position:absolute; left:0; width:1px; background:var(--line); }
+.runner { position:absolute; left:var(--split); width:0; height:0; pointer-events:none; z-index:0; transition:opacity .25s; }
+.runner.hidden { opacity:0; }
 .runner svg { position:absolute; left:-13px; top:-13px; width:26px; height:26px; overflow:visible; }
-.plan { position:relative; display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); padding:72px 0; }
-.plan-head { position:relative; z-index:1; grid-column:1 / -1; text-align:center; margin:0 auto 56px; padding:20px 28px; max-width:780px; background:var(--page); }
-.kicker { margin:0 0 12px; font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:600; }
+.plan { position:relative; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); padding:72px 0; }
+.plan-head { position:relative; z-index:1; grid-column:1 / -1; text-align:center; margin:0 auto 56px; padding:20px 28px; max-width:780px; }
+.kicker { margin:0 0 12px; font-size:13px; text-transform:uppercase; letter-spacing:.06em; padding-left:.06em; color:var(--muted); font-weight:600; }
 h2 { margin:0; font-size:clamp(32px,4.4vw,52px); line-height:1.05; }
 .art { position:relative; z-index:1; padding-right:48px; }
 .art svg { width:100%; height:auto; display:block; }
@@ -164,23 +166,33 @@ document.querySelectorAll(".plan").forEach((plan) => {
   });
   step(1);
 });
-// Le fil va du premier au dernier plan ; le globule suit le milieu de l'écran le long du fil.
+// Le fil court d'un titre de section au suivant sans les traverser ; le globule suit le milieu
+// de l'écran le long du fil et s'efface en passant sous un titre.
 const rail = document.querySelector(".rail"), runner = document.querySelector(".runner");
-function placeRail() {
-  const all = document.querySelectorAll(".plan");
+let heads = [], end = 0;
+function layoutRail() {
+  const all = [...document.querySelectorAll(".plan")];
   if (!all.length) return;
-  const a = all[0], z = all[all.length - 1];
-  const top = a.offsetTop + 40, bottom = z.offsetTop + z.offsetHeight - 40;
-  rail.style.top = top + "px";
-  rail.style.height = bottom - top + "px";
-  const y = Math.min(bottom, Math.max(top, scrollY + innerHeight * 0.5 - rail.parentElement.getBoundingClientRect().top - scrollY));
+  heads = all.map((p) => { const h = p.querySelector(".plan-head"); return [p.offsetTop + h.offsetTop, p.offsetTop + h.offsetTop + h.offsetHeight]; });
+  const z = all[all.length - 1];
+  end = z.offsetTop + z.offsetHeight - 40;
+  rail.innerHTML = heads.map(([, b], i) => {
+    const to = i + 1 < heads.length ? heads[i + 1][0] : end;
+    return '<i style="top:' + b + 'px;height:' + Math.max(0, to - b) + 'px"></i>';
+  }).join("");
+  placeRail();
+}
+function placeRail() {
+  if (!heads.length) return;
+  const y = Math.min(end, Math.max(heads[0][1], innerHeight * 0.5 - rail.parentElement.getBoundingClientRect().top));
   runner.style.top = y + "px";
+  runner.classList.toggle("hidden", heads.some(([a, b]) => y > a - 14 && y < b + 14));
   runner.firstChild.style.transform = "rotate(" + (y * 0.4).toFixed(1) + "deg) scale(1, .8)";
 }
 let queued = false;
 addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; placeRail(); }); } }, { passive: true });
-new ResizeObserver(placeRail).observe(document.body);
-placeRail();
+new ResizeObserver(layoutRail).observe(document.body);
+layoutRail();
 const pause = () => document.querySelectorAll("svg").forEach((s) => (still.matches ? s.pauseAnimations() : s.unpauseAnimations()));
 still.addEventListener("change", pause); pause();
 `;
