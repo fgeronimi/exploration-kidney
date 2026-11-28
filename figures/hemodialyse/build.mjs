@@ -106,75 +106,6 @@ const STAGE_TEXT = {
 };
 
 // ---------- Plan 2 : le circuit ----------
-function circuit() {
-  const arm = "M8,252 C60,242 140,238 190,240 C202,241 206,252 206,264 C206,276 202,288 190,290 C140,294 60,300 8,304Z";
-  const vein = "M190,272 C182,262 168,256 140,254 C100,252 60,256 8,262";
-  const artery = "M8,288 C80,286 150,280 190,272";
-  const arterialLine = "M150,232 C160,214 196,192 228,190 A28,28 0 0 0 284,190 C300,190 304,168 304,130 C304,84 312,46 330,46";
-  const venousLine = "M330,288 C330,330 240,342 160,334 C110,328 80,298 74,246";
-  const fibres = Array.from({ length: 7 }, (_, i) => `<path d="M${322 + i * 2.7},62 L${322 + i * 2.7},226" stroke="${C.arterial}" stroke-opacity=".35" stroke-width="1"/>`).join("");
-  return `
-  <svg viewBox="0 0 400 360" role="img" aria-labelledby="h2t">
-    <title id="h2t">Le circuit de l'hémodialyse : le sang sort de la fistule du bras par une aiguille, passe dans une pompe à galets, reçoit de l'héparine, traverse le dialyseur de haut en bas pendant que le dialysat le traverse de bas en haut, passe par un piège à bulles et retourne dans le bras par une seconde aiguille.</title>
-    <rect x="214" y="14" width="178" height="222" rx="14" fill="${C.machine}" stroke="${C.machineLine}"/>
-    <text x="224" y="32" class="zone">la machine (générateur)</text>
-    <g class="seg" data-step="1">
-      <path d="${arm}" fill="${C.skin}" stroke="${C.skinLine}" stroke-width="1.5"/>
-      <path d="${artery}" stroke="${C.arterial}" stroke-width="4" fill="none" stroke-linecap="round"/>
-      <path class="flow" d="${artery}"/>
-      <path d="${vein}" stroke="${C.venous}" stroke-width="10" fill="none" stroke-linecap="round"/>
-      <path class="flow" d="${vein}"/>
-      <circle cx="190" cy="272" r="5" fill="none" stroke="${C.capsule}" class="thrill"/>
-      <text x="12" y="232" class="zone">avant-bras avec fistule</text>
-    </g>
-    <g class="seg" data-step="2">
-      <path d="M140,254 L150,232" stroke="#7d7a76" stroke-width="2.2" stroke-linecap="round"/>
-      <path d="${arterialLine}" stroke="${C.arterial}" stroke-width="5" fill="none" stroke-linecap="round"/>
-      <path class="flow" d="${arterialLine}"/>
-      <circle cx="256" cy="190" r="28" fill="#fff" stroke="${C.machineLine}" stroke-width="1.5"/>
-      <g class="spin" style="transform-origin:256px 190px">
-        <path d="M256,190 L256,170 M256,190 L256,210" stroke="#9a948c" stroke-width="3" stroke-linecap="round"/>
-        <circle cx="256" cy="170" r="5" fill="#d9d4cd" stroke="#9a948c"/>
-        <circle cx="256" cy="210" r="5" fill="#d9d4cd" stroke="#9a948c"/>
-        <circle cx="256" cy="190" r="3.4" fill="#9a948c"/>
-      </g>
-      <path d="M228,190 A28,28 0 0 0 284,190" stroke="${C.arterial}" stroke-width="5" fill="none" stroke-linecap="round"/>
-      <rect x="236" y="92" width="46" height="12" rx="3" fill="#fff" stroke="${C.machineLine}"/>
-      <rect x="282" y="95" width="10" height="6" rx="1" fill="#fff" stroke="${C.machineLine}"/>
-      <path d="M292,98 L302,98" stroke="${C.machineLine}" stroke-width="1.5"/>
-      <text x="236" y="86" class="zone">héparine</text>
-      <text x="226" y="230" class="zone">pompe à sang</text>
-    </g>
-    <g class="seg" data-step="3">
-      <path d="M400,214 L346,214" stroke="${C.dialysateLine}" stroke-width="5" fill="none" stroke-linecap="round"/>
-      <path class="flow back slow" d="M346,214 L400,214"/>
-      <path d="M346,66 L400,66" stroke="#b6a9c4" stroke-width="5" fill="none" stroke-linecap="round"/>
-      <path class="flow slow" d="M346,66 L400,66"/>
-      <rect x="316" y="50" width="28" height="192" rx="9" fill="${C.dialysate}" stroke="${C.dialysateLine}" stroke-width="1.6"/>
-      ${fibres}
-      <rect x="314" y="44" width="32" height="12" rx="4" fill="#fff" stroke="${C.machineLine}"/>
-      <rect x="314" y="236" width="32" height="12" rx="4" fill="#fff" stroke="${C.machineLine}"/>
-      <rect x="316" y="102" width="28" height="44" fill="none" class="zoom" data-go="2"><title>Zoomer dans le filtre</title></rect>
-      <text x="354" y="196" class="zone">dialysat</text><text x="354" y="208" class="zone">neuf</text>
-      <text x="354" y="86" class="zone">dialysat</text><text x="354" y="98" class="zone">usé</text>
-    </g>
-    <g class="seg" data-step="4">
-      <path d="M330,248 L330,258" stroke="${C.venous}" stroke-width="5" stroke-linecap="round"/>
-      <rect x="322" y="258" width="16" height="30" rx="5" fill="#fff" stroke="${C.venous}" stroke-width="1.6"/>
-      <path d="M323,270 L337,270" stroke="${C.venous}" stroke-opacity=".5"/>
-      <path d="${venousLine}" stroke="${C.venous}" stroke-width="5" fill="none" stroke-linecap="round"/>
-      <path class="flow" d="${venousLine}"/>
-      <path d="M60,258 L74,246" stroke="#7d7a76" stroke-width="2.2" stroke-linecap="round"/>
-      <text x="266" y="270" class="zone">piège</text><text x="266" y="282" class="zone">à bulles</text>
-    </g>
-    ${pin(1, 206, 308)}
-    ${pin(2, 256, 146)}
-    ${pin(3, 372, 150)}
-    ${pin(4, 356, 274)}
-  </svg>`;
-}
-
-// ---------- Plan 3 : dans le filtre ----------
 function fibre() {
   const lane = (y0, y1) => y0 + rand() * (y1 - y0);
   const move = (path, dur, begin, body) =>
@@ -272,7 +203,7 @@ const CIRCUIT_STEPS = [
   {
     title: "Le filtre",
     term: "le dialyseur",
-    patient: `Le sang passe dans des milliers de fibres creuses, fines comme des cheveux, baignées dans un liquide de nettoyage, le <span class="k dia">dialysat</span>. C'est là que le sang est nettoyé (voir le plan 3).`,
+    patient: `Le sang passe dans des milliers de fibres creuses, fines comme des cheveux, baignées dans un liquide de nettoyage, le <span class="k dia">dialysat</span>. C'est là que le sang est nettoyé (voir la section suivante).`,
     pro: `Dialyseur capillaire haut flux, ≈ ${fr(M.DIALYSEUR.fibres)} fibres, ${M.DIALYSEUR.surface.map((v) => fr(v, 1)).join("–")} m². Dialysat (Qd ≈ ${M.REGLAGES.qd} mL/min) à contre-courant du sang.`,
   },
   {
@@ -315,7 +246,7 @@ const PLANS = [
     id: "corps",
     kicker: "Où",
     title: "Les reins | et le sang dans le corps",
-    svg: Corps.art,
+    svg: Corps.ART_CORPS,
     patient: `<p>Avant de parler de dialyse, voici où se trouvent les reins et comment le sang y arrive. La peau est rendue transparente. Touchez les étapes.</p>`,
     steps: Corps.STEPS,
   },
@@ -339,7 +270,7 @@ const PLANS = [
     id: "circuit",
     kicker: "Le circuit",
     title: "Le trajet du sang | pendant la séance",
-    svg: circuit(),
+    svg: Corps.ART_CIRCUIT,
     patient: `<p>Une séance dure en général <b>${M.REGLAGES.dureeMin / 60} heures, ${M.REGLAGES.seancesParSemaine} fois par semaine</b>. Le sang sort du bras, est nettoyé par la machine et revient, en continu. Touchez les numéros sur le dessin.</p>`,
     steps: CIRCUIT_STEPS,
     figures: [
@@ -424,9 +355,6 @@ const css = `<style>
 .pt { transition: opacity .5s; }
 .kid { transition: opacity .4s; }
 .marker { transition: transform .25s; }
-.thrill { animation: thrill 1s ease-out infinite; transform-box: fill-box; transform-origin: center; }
-@keyframes thrill { from { transform: scale(.6); opacity: 1; } to { transform: scale(2.4); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .thrill { animation: none; } }
 </style>`;
 
 const html = renderPage({
@@ -435,7 +363,7 @@ const html = renderPage({
   plans: PLANS,
   legend: `<span class="k art">rouge</span> sang qui sort du bras · <span class="k vei">bleu</span> sang qui revient · <span class="k dia">bleu clair</span> dialysat. Schémas simplifiés, chiffres indicatifs pour un adulte.`,
   credits: Corps.CREDIT,
-  head: Corps.head,
+  head: Corps.head + Corps.cfg,
   script,
   module: Corps.module,
 }).replace("</head>", `${css}</head>`);

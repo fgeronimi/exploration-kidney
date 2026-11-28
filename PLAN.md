@@ -29,8 +29,9 @@ SVG, animés, sans dépendance. Site statique (thème clair) sur GitHub Pages, r
   0. **Où** (`corps3d.mjs`) : corps 3D, peau transparente ; étapes reins, sang
      (aorte, veine cave), bras de la fistule.
   1. **Pourquoi** : curseur de DFG, accumulation d'urée, potassium, eau ; échelle G1–G5.
-  2. **Le circuit** : fistule, pompe, héparine, dialyseur, piège à bulles, retour ;
-     4 étapes cliquables.
+  2. **Le circuit** (3D, sans 2D depuis le 28/11/2026) : corps branché à une machine
+     construite en Three.js ; fistule, pompe à galets qui tourne, héparine, dialyseur à
+     contre-courant, piège à bulles, retour ; 4 étapes qui cadrent la caméra.
   3. **Le filtre** : fibre en gros plan, diffusion, contre-courant, ultrafiltration,
      bicarbonate ; curseurs durée et Qb → URR et Kt/V.
 - `figures/shared/page.mjs` : gabarit (plans, étapes, encarts, couleurs).

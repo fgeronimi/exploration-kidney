@@ -106,14 +106,14 @@ footer a { color:inherit; }
 .sex button { font:600 13px/1 Inter,system-ui,sans-serif; letter-spacing:-.01em; border:0; background:none; color:var(--muted); padding:7px 12px; border-radius:999px; cursor:pointer; }
 .sex button[aria-pressed="true"] { background:var(--ink); color:#fff; }
 .body3d .status.done { display:none; }
-</style>
+.pin3d { position:absolute; left:-13px; top:-13px; width:26px; height:26px; border-radius:50%; border:1.4px solid var(--ink); background:#fff; color:var(--ink); font:600 12px/1 Inter,system-ui,sans-serif; cursor:pointer; padding:0; z-index:1; }
+.pin3d.on { background:var(--ink); color:#fff; }
+.pin3d:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+</style><script type="application/json" id="cfg3d">{"modelUrl":"https://cdn.jsdelivr.net/npm/open-anatomy-3d@0.1.0/models/anatomy-","look":{"skin":{"color":"#e9cdb8","opacity":0.12},"skeleton":{"color":"#e6ddd0","opacity":0.35},"artery":{"color":"#d0453f"},"vein":{"color":"#3f6fc4"},"kidney":{"color":"#b5574a"},"urine":{"color":"#d9a36a"},"heart":{"color":"#b8352c"}},"kind":{"kidney_l":"kidney","kidney_r":"kidney","ureter_l":"urine","ureter_r":"urine","bladder":"urine","heart":"heart","aorta":"artery","arteries_abdomen":"artery","arteries_thorax":"artery","arteries_pelvis":"artery","arteries_arm_l":"artery","arteries_arm_r":"artery","arteries_leg_l":"artery","arteries_leg_r":"artery","arteries_head":"artery","carotid_l":"artery","carotid_r":"artery","vena_cava_inferior":"vein","vena_cava_superior":"vein","veins_abdomen":"vein","veins_thorax":"vein","veins_pelvis":"vein","veins_arm_l":"vein","veins_arm_r":"vein","veins_leg_l":"vein","veins_leg_r":"vein"},"colors":{"arterial":"#d0453f","venous":"#3f6fc4","dialysateLine":"#8cb9d6","machine":"#e9e6e1","machineLine":"#b8b2aa","capsule":"#a9625a"},"sections":{"corps":{"views":{"1":{"focus":["kidney_l","kidney_r","ureter_l","ureter_r","bladder"],"frame":["kidney_l","kidney_r","bladder"],"azimuth":180},"2":{"focus":["heart","aorta","arteries_abdomen","vena_cava_inferior","vena_cava_superior","kidney_l","kidney_r"],"frame":["heart","kidney_l","kidney_r"],"azimuth":20},"3":{"focus":["arteries_arm_l","veins_arm_l","heart","aorta","vena_cava_superior"],"frame":["arteries_arm_l","heart"],"azimuth":25}}},"circuit":{"views":{"1":{"focus":["arteries_arm_l","veins_arm_l"],"frame":["arm"],"azimuth":30},"2":{"focus":["arteries_arm_l","veins_arm_l"],"frame":["pump"],"azimuth":10},"3":{"focus":["arteries_arm_l","veins_arm_l"],"frame":["filter"],"azimuth":15},"4":{"focus":["arteries_arm_l","veins_arm_l"],"frame":["back"],"azimuth":25,"pad":1.2}},"circuit":true}}}</script>
 <style>
 .pt { transition: opacity .5s; }
 .kid { transition: opacity .4s; }
 .marker { transition: transform .25s; }
-.thrill { animation: thrill 1s ease-out infinite; transform-box: fill-box; transform-origin: center; }
-@keyframes thrill { from { transform: scale(.6); opacity: 1; } to { transform: scale(2.4); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .thrill { animation: none; } }
 </style></head>
 <body>
 <main>
@@ -133,7 +133,7 @@ footer a { color:inherit; }
   <canvas></canvas><p class="status">Chargement du corps en 3D…</p>
   <div class="sex" role="group" aria-label="Corps affiché"><button type="button" data-sex="male" aria-pressed="true">Homme</button><button type="button" data-sex="female" aria-pressed="false">Femme</button></div>
 </div>
-<p class="hint3d">Faites tourner le corps avec le doigt ou la souris.</p></div>
+<p class="hint3d">Faites tourner la vue avec le doigt ou la souris.</p></div>
   <div class="text">
     <p>Avant de parler de dialyse, voici où se trouvent les reins et comment le sang y arrive. La peau est rendue transparente. Touchez les étapes.</p>
     <ol class="steps"><li data-step="1" class="on"><button type="button"><span class="num">1</span><span><b>Les reins</b> · reins</span></button><div class="body"><p>Deux reins, à peu près de la taille d'un poing, dans le dos, sous les dernières côtes, de chaque côté de la colonne. Ils filtrent le sang en continu et fabriquent l'urine, qui descend vers la vessie.</p><details><summary>Pour le soignant</summary><p>Organes rétropéritonéaux, en regard de T12–L3 ; le rein droit est un peu plus bas que le gauche (foie). Uretères vers la vessie.</p></details></div></li><li data-step="2"><button type="button"><span class="num">2</span><span><b>Le sang qui y passe</b> · aorte, veine cave</span></button><div class="body"><p>Le cœur pousse le sang dans une grosse <span class="k art">artère</span> (l'aorte) qui descend le long de la colonne. Une branche part vers chaque rein. Le sang filtré repart par une <span class="k vei">veine</span> vers la grosse veine (veine cave), qui remonte au cœur. C'est une boucle : le même sang repasse sans cesse dans les reins.</p><details><summary>Pour le soignant</summary><p>Artères rénales issues de l'aorte abdominale vers L1–L2 ; veines rénales vers la veine cave inférieure. Le modèle 3D ne détaille pas les vaisseaux rénaux : ils sont inclus dans les vaisseaux de l'abdomen.</p></details></div></li><li data-step="3"><button type="button"><span class="num">3</span><span><b>Le bras de la fistule</b> · fistule artério-veineuse</span></button><div class="body"><p>Pour la dialyse, le chirurgien relie une artère et une veine du bras, souvent à l'avant-bras, du côté de la main qu'on utilise le moins. C'est la fistule : on y pique à chaque séance pour faire passer le sang dans la machine. La suite de la page montre ce trajet.</p><details><summary>Pour le soignant</summary><p>FAV radio-céphalique distale en première intention, sinon huméro-céphalique ou huméro-basilique ; bras non dominant de préférence. Pas de tension, prise de sang ni perfusion sur ce bras.</p></details></div></li></ol>
@@ -192,68 +192,14 @@ footer a { color:inherit; }
     <p class="kicker">03 · Le circuit</p>
     <h2>Le trajet du sang <span class="cont">pendant la séance</span></h2>
   </header>
-  <div class="art">
-  <svg viewBox="0 0 400 360" role="img" aria-labelledby="h2t">
-    <title id="h2t">Le circuit de l'hémodialyse : le sang sort de la fistule du bras par une aiguille, passe dans une pompe à galets, reçoit de l'héparine, traverse le dialyseur de haut en bas pendant que le dialysat le traverse de bas en haut, passe par un piège à bulles et retourne dans le bras par une seconde aiguille.</title>
-    <rect x="214" y="14" width="178" height="222" rx="14" fill="#e9e6e1" stroke="#b8b2aa"/>
-    <text x="224" y="32" class="zone">la machine (générateur)</text>
-    <g class="seg" data-step="1">
-      <path d="M8,252 C60,242 140,238 190,240 C202,241 206,252 206,264 C206,276 202,288 190,290 C140,294 60,300 8,304Z" fill="#f3ebe4" stroke="#cdbcad" stroke-width="1.5"/>
-      <path d="M8,288 C80,286 150,280 190,272" stroke="#d0453f" stroke-width="4" fill="none" stroke-linecap="round"/>
-      <path class="flow" d="M8,288 C80,286 150,280 190,272"/>
-      <path d="M190,272 C182,262 168,256 140,254 C100,252 60,256 8,262" stroke="#3f6fc4" stroke-width="10" fill="none" stroke-linecap="round"/>
-      <path class="flow" d="M190,272 C182,262 168,256 140,254 C100,252 60,256 8,262"/>
-      <circle cx="190" cy="272" r="5" fill="none" stroke="#a9625a" class="thrill"/>
-      <text x="12" y="232" class="zone">avant-bras avec fistule</text>
-    </g>
-    <g class="seg" data-step="2">
-      <path d="M140,254 L150,232" stroke="#7d7a76" stroke-width="2.2" stroke-linecap="round"/>
-      <path d="M150,232 C160,214 196,192 228,190 A28,28 0 0 0 284,190 C300,190 304,168 304,130 C304,84 312,46 330,46" stroke="#d0453f" stroke-width="5" fill="none" stroke-linecap="round"/>
-      <path class="flow" d="M150,232 C160,214 196,192 228,190 A28,28 0 0 0 284,190 C300,190 304,168 304,130 C304,84 312,46 330,46"/>
-      <circle cx="256" cy="190" r="28" fill="#fff" stroke="#b8b2aa" stroke-width="1.5"/>
-      <g class="spin" style="transform-origin:256px 190px">
-        <path d="M256,190 L256,170 M256,190 L256,210" stroke="#9a948c" stroke-width="3" stroke-linecap="round"/>
-        <circle cx="256" cy="170" r="5" fill="#d9d4cd" stroke="#9a948c"/>
-        <circle cx="256" cy="210" r="5" fill="#d9d4cd" stroke="#9a948c"/>
-        <circle cx="256" cy="190" r="3.4" fill="#9a948c"/>
-      </g>
-      <path d="M228,190 A28,28 0 0 0 284,190" stroke="#d0453f" stroke-width="5" fill="none" stroke-linecap="round"/>
-      <rect x="236" y="92" width="46" height="12" rx="3" fill="#fff" stroke="#b8b2aa"/>
-      <rect x="282" y="95" width="10" height="6" rx="1" fill="#fff" stroke="#b8b2aa"/>
-      <path d="M292,98 L302,98" stroke="#b8b2aa" stroke-width="1.5"/>
-      <text x="236" y="86" class="zone">héparine</text>
-      <text x="226" y="230" class="zone">pompe à sang</text>
-    </g>
-    <g class="seg" data-step="3">
-      <path d="M400,214 L346,214" stroke="#8cb9d6" stroke-width="5" fill="none" stroke-linecap="round"/>
-      <path class="flow back slow" d="M346,214 L400,214"/>
-      <path d="M346,66 L400,66" stroke="#b6a9c4" stroke-width="5" fill="none" stroke-linecap="round"/>
-      <path class="flow slow" d="M346,66 L400,66"/>
-      <rect x="316" y="50" width="28" height="192" rx="9" fill="#cfe6f4" stroke="#8cb9d6" stroke-width="1.6"/>
-      <path d="M322,62 L322,226" stroke="#d0453f" stroke-opacity=".35" stroke-width="1"/><path d="M324.7,62 L324.7,226" stroke="#d0453f" stroke-opacity=".35" stroke-width="1"/><path d="M327.4,62 L327.4,226" stroke="#d0453f" stroke-opacity=".35" stroke-width="1"/><path d="M330.1,62 L330.1,226" stroke="#d0453f" stroke-opacity=".35" stroke-width="1"/><path d="M332.8,62 L332.8,226" stroke="#d0453f" stroke-opacity=".35" stroke-width="1"/><path d="M335.5,62 L335.5,226" stroke="#d0453f" stroke-opacity=".35" stroke-width="1"/><path d="M338.2,62 L338.2,226" stroke="#d0453f" stroke-opacity=".35" stroke-width="1"/>
-      <rect x="314" y="44" width="32" height="12" rx="4" fill="#fff" stroke="#b8b2aa"/>
-      <rect x="314" y="236" width="32" height="12" rx="4" fill="#fff" stroke="#b8b2aa"/>
-      <rect x="316" y="102" width="28" height="44" fill="none" class="zoom" data-go="2"><title>Zoomer dans le filtre</title></rect>
-      <text x="354" y="196" class="zone">dialysat</text><text x="354" y="208" class="zone">neuf</text>
-      <text x="354" y="86" class="zone">dialysat</text><text x="354" y="98" class="zone">usé</text>
-    </g>
-    <g class="seg" data-step="4">
-      <path d="M330,248 L330,258" stroke="#3f6fc4" stroke-width="5" stroke-linecap="round"/>
-      <rect x="322" y="258" width="16" height="30" rx="5" fill="#fff" stroke="#3f6fc4" stroke-width="1.6"/>
-      <path d="M323,270 L337,270" stroke="#3f6fc4" stroke-opacity=".5"/>
-      <path d="M330,288 C330,330 240,342 160,334 C110,328 80,298 74,246" stroke="#3f6fc4" stroke-width="5" fill="none" stroke-linecap="round"/>
-      <path class="flow" d="M330,288 C330,330 240,342 160,334 C110,328 80,298 74,246"/>
-      <path d="M60,258 L74,246" stroke="#7d7a76" stroke-width="2.2" stroke-linecap="round"/>
-      <text x="266" y="270" class="zone">piège</text><text x="266" y="282" class="zone">à bulles</text>
-    </g>
-    <g class="pin" data-step="1" transform="translate(206 308)" tabindex="0" role="button" aria-label="Étape 1"><circle r="11"/><text y="4" text-anchor="middle">1</text></g>
-    <g class="pin" data-step="2" transform="translate(256 146)" tabindex="0" role="button" aria-label="Étape 2"><circle r="11"/><text y="4" text-anchor="middle">2</text></g>
-    <g class="pin" data-step="3" transform="translate(372 150)" tabindex="0" role="button" aria-label="Étape 3"><circle r="11"/><text y="4" text-anchor="middle">3</text></g>
-    <g class="pin" data-step="4" transform="translate(356 274)" tabindex="0" role="button" aria-label="Étape 4"><circle r="11"/><text y="4" text-anchor="middle">4</text></g>
-  </svg></div>
+  <div class="art"><div class="body3d" role="img" aria-label="Corps en 3D branché à une machine de dialyse : deux aiguilles dans la fistule de l'avant-bras gauche, une ligne rouge vers la pompe à galets, le filtre debout sur la machine, le piège à bulles, puis une ligne bleue qui ramène le sang au bras.">
+  <canvas></canvas><p class="status">Chargement du corps en 3D…</p>
+  <div class="sex" role="group" aria-label="Corps affiché"><button type="button" data-sex="male" aria-pressed="true">Homme</button><button type="button" data-sex="female" aria-pressed="false">Femme</button></div>
+</div>
+<p class="hint3d">Faites tourner la vue avec le doigt ou la souris.</p></div>
   <div class="text">
     <p>Une séance dure en général <b>4 heures, 3 fois par semaine</b>. Le sang sort du bras, est nettoyé par la machine et revient, en continu. Touchez les numéros sur le dessin.</p>
-    <ol class="steps"><li data-step="1" class="on"><button type="button"><span class="num">1</span><span><b>La fistule</b> · l'accès au sang</span></button><div class="body"><p>Une petite opération relie une artère et une veine du bras : c'est la <b>fistule artério-veineuse</b>. La veine grossit et devient assez solide pour être piquée à chaque séance, avec deux aiguilles. En posant les doigts dessus, on sent un frémissement : c'est bon signe. Sur ce bras : pas de prise de tension, pas de prise de sang, rien de serré, et on vérifie le frémissement chaque jour.</p><details><summary>Pour le soignant</summary><p>Fistule distale radio-céphalique en première intention quand le réseau le permet, maturation de plusieurs semaines. Ponction « artérielle » côté anastomose, ponction « veineuse » vers le cœur, espacées pour limiter la recirculation. Alternatives : pontage prothétique, cathéter veineux central.</p></details></div></li><li data-step="2"><button type="button"><span class="num">2</span><span><b>La pompe</b> · faire sortir le sang</span></button><div class="body"><p>Une pompe à galets aspire le sang par l'aiguille « artérielle » et le pousse vers le filtre, environ 350 mL par minute. On ajoute un médicament anticoagulant, l'<b>héparine</b>, pour que le sang ne coagule pas dans les tuyaux. Il n'y a qu'environ 200 mL de sang hors du corps à la fois.</p><details><summary>Pour le soignant</summary><p>Débit sang (Qb) habituel 300–400 mL/min selon l'abord. Pression artérielle prépompe surveillée (négative). Anticoagulation : héparine non fractionnée ou HBPM, adaptée au risque hémorragique.</p></details></div></li><li data-step="3"><button type="button"><span class="num">3</span><span><b>Le filtre</b> · le dialyseur</span></button><div class="body"><p>Le sang passe dans des milliers de fibres creuses, fines comme des cheveux, baignées dans un liquide de nettoyage, le <span class="k dia">dialysat</span>. C'est là que le sang est nettoyé (voir le plan 3).</p><details><summary>Pour le soignant</summary><p>Dialyseur capillaire haut flux, ≈ 10 000 fibres, 1,5–2,2 m². Dialysat (Qd ≈ 500 mL/min) à contre-courant du sang.</p></details></div></li><li data-step="4"><button type="button"><span class="num">4</span><span><b>Le retour</b> · rendre le sang</span></button><div class="body"><p>Le sang nettoyé passe dans un <b>piège à bulles</b>, qui arrête toute bulle d'air, puis retourne dans le bras par l'aiguille « veineuse ».</p><details><summary>Pour le soignant</summary><p>Détecteur d'air avec clamp automatique de la ligne veineuse. Pression veineuse surveillée (sténose, infiltration, coagulation du circuit).</p></details></div></li></ol>
+    <ol class="steps"><li data-step="1" class="on"><button type="button"><span class="num">1</span><span><b>La fistule</b> · l'accès au sang</span></button><div class="body"><p>Une petite opération relie une artère et une veine du bras : c'est la <b>fistule artério-veineuse</b>. La veine grossit et devient assez solide pour être piquée à chaque séance, avec deux aiguilles. En posant les doigts dessus, on sent un frémissement : c'est bon signe. Sur ce bras : pas de prise de tension, pas de prise de sang, rien de serré, et on vérifie le frémissement chaque jour.</p><details><summary>Pour le soignant</summary><p>Fistule distale radio-céphalique en première intention quand le réseau le permet, maturation de plusieurs semaines. Ponction « artérielle » côté anastomose, ponction « veineuse » vers le cœur, espacées pour limiter la recirculation. Alternatives : pontage prothétique, cathéter veineux central.</p></details></div></li><li data-step="2"><button type="button"><span class="num">2</span><span><b>La pompe</b> · faire sortir le sang</span></button><div class="body"><p>Une pompe à galets aspire le sang par l'aiguille « artérielle » et le pousse vers le filtre, environ 350 mL par minute. On ajoute un médicament anticoagulant, l'<b>héparine</b>, pour que le sang ne coagule pas dans les tuyaux. Il n'y a qu'environ 200 mL de sang hors du corps à la fois.</p><details><summary>Pour le soignant</summary><p>Débit sang (Qb) habituel 300–400 mL/min selon l'abord. Pression artérielle prépompe surveillée (négative). Anticoagulation : héparine non fractionnée ou HBPM, adaptée au risque hémorragique.</p></details></div></li><li data-step="3"><button type="button"><span class="num">3</span><span><b>Le filtre</b> · le dialyseur</span></button><div class="body"><p>Le sang passe dans des milliers de fibres creuses, fines comme des cheveux, baignées dans un liquide de nettoyage, le <span class="k dia">dialysat</span>. C'est là que le sang est nettoyé (voir la section suivante).</p><details><summary>Pour le soignant</summary><p>Dialyseur capillaire haut flux, ≈ 10 000 fibres, 1,5–2,2 m². Dialysat (Qd ≈ 500 mL/min) à contre-courant du sang.</p></details></div></li><li data-step="4"><button type="button"><span class="num">4</span><span><b>Le retour</b> · rendre le sang</span></button><div class="body"><p>Le sang nettoyé passe dans un <b>piège à bulles</b>, qui arrête toute bulle d'air, puis retourne dans le bras par l'aiguille « veineuse ».</p><details><summary>Pour le soignant</summary><p>Détecteur d'air avec clamp automatique de la ligne veineuse. Pression veineuse surveillée (sténose, infiltration, coagulation du circuit).</p></details></div></li></ol>
     <div class="figs"><div><b>84 L</b><span>de sang passent dans le filtre en une séance</span></div><div><b>≈ 200 mL</b><span>de sang hors du corps à la fois</span></div></div>
     <details class="pro"><summary>Pour le soignant</summary><p>Volume sanguin traité ≈ Qb × durée (350 mL/min × 240 min). Surveillance per-dialytique : tension, pressions artérielle et veineuse, débit, signes de mauvaise tolérance (crampes, hypotension).</p></details>
   </div>
@@ -416,140 +362,469 @@ still.addEventListener("change", pause); pause();
   dose();
 })();
 </script>
-<script type="module">
+<script type="module">// Vues 3D de la page (sections « Où » et « Le circuit »). Module navigateur inliné tel quel par
+// build.mjs ; la configuration (couleurs, étapes, URL du modèle) arrive dans #cfg3d.
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
-const LOOK = {"skin":{"color":"#e9cdb8","opacity":0.12},"skeleton":{"color":"#e6ddd0","opacity":0.35},"artery":{"color":"#d0453f"},"vein":{"color":"#3f6fc4"},"kidney":{"color":"#b5574a"},"urine":{"color":"#d9a36a"},"heart":{"color":"#b8352c"}};
-const KIND = {"kidney_l":"kidney","kidney_r":"kidney","ureter_l":"urine","ureter_r":"urine","bladder":"urine","heart":"heart","aorta":"artery","arteries_abdomen":"artery","arteries_thorax":"artery","arteries_pelvis":"artery","arteries_arm_l":"artery","arteries_arm_r":"artery","arteries_leg_l":"artery","arteries_leg_r":"artery","arteries_head":"artery","carotid_l":"artery","carotid_r":"artery","vena_cava_inferior":"vein","vena_cava_superior":"vein","veins_abdomen":"vein","veins_thorax":"vein","veins_pelvis":"vein","veins_arm_l":"vein","veins_arm_r":"vein","veins_leg_l":"vein","veins_leg_r":"vein"};
-const VIEWS = {"1":{"focus":["kidney_l","kidney_r","ureter_l","ureter_r","bladder"],"frame":["kidney_l","kidney_r","bladder"],"azimuth":180},"2":{"focus":["heart","aorta","arteries_abdomen","vena_cava_inferior","vena_cava_superior","kidney_l","kidney_r"],"frame":["heart","kidney_l","kidney_r"],"azimuth":20},"3":{"focus":["arteries_arm_l","veins_arm_l","heart","aorta","vena_cava_superior"],"frame":["arteries_arm_l","heart"],"azimuth":25}};
-const plan = document.getElementById("corps");
-const box = plan.querySelector(".body3d");
-const canvas = box.querySelector("canvas");
-const status = box.querySelector(".status");
+const CFG = JSON.parse(document.getElementById("cfg3d").textContent);
 const still = matchMedia("(prefers-reduced-motion: reduce)");
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
-async function main() {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  const scene = new THREE.Scene();
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xd8c8bc, 2.2));
-  const sun = new THREE.DirectionalLight(0xffffff, 1.6);
-  sun.position.set(1, 2, 3);
-  scene.add(sun);
-  const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 20);
-  const controls = new OrbitControls(camera, canvas);
-  // Rotation horizontale seulement : le glissé vertical fait défiler la page.
-  controls.enableZoom = false;
-  controls.enablePan = false;
-  controls.enableDamping = true;
-  controls.minPolarAngle = controls.maxPolarAngle = Math.PI * 0.46;
-
-  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const bodies = {};
-  let meshes = {}, current = null;
-  // Un corps par sexe, chargé à la première demande puis gardé en mémoire.
-  async function load(sex) {
-    if (bodies[sex]) return bodies[sex];
-    status.classList.remove("done");
-    status.textContent = "Chargement du corps en 3D…";
-    const gltf = await loader.loadAsync("https://cdn.jsdelivr.net/npm/open-anatomy-3d@0.1.0/models/anatomy-" + sex + ".glb", (e) => {
-      if (e.total) status.textContent = "Chargement du corps en 3D… " + Math.round((e.loaded / e.total) * 100) + " %";
+// Un fichier par sexe, téléchargé une fois pour toute la page ; chaque vue en fait sa copie.
+const sources = {};
+function fetchBody(sex) {
+  if (!sources[sex]) {
+    sources[sex] = loader.loadAsync(CFG.modelUrl + sex + ".glb", (e) => {
+      if (e.total) document.dispatchEvent(new CustomEvent("progress3d", { detail: e.loaded / e.total }));
     });
-    const found = {};
-    gltf.scene.traverse((o) => {
-      if (!o.isMesh) return;
-      const system = o.parent?.name;
-      const kind = KIND[o.name] ?? (system === "skin" || system === "skeleton" ? system : null);
-      if (!kind) { o.visible = false; return; }
-      const look = LOOK[kind];
-      o.material = new THREE.MeshStandardMaterial({ color: look.color, roughness: 0.6, metalness: 0 });
-      o.userData.base = look.opacity ?? 1;
-      // Peau et squelette, transparents, se dessinent après les organes.
-      if (look.opacity) o.renderOrder = system === "skin" ? 2 : 1;
-      found[KIND[o.name] ? o.name : o.uuid] = o;
-    });
-    status.classList.add("done");
-    return (bodies[sex] = { root: gltf.scene, meshes: found });
+    sources[sex].catch(() => delete sources[sex]);
   }
-  async function wear(sex) {
-    const body = await load(sex);
-    if (current) scene.remove(current.root);
-    current = body;
-    meshes = body.meshes;
-    scene.add(body.root);
-    plan.querySelectorAll(".sex button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.sex === sex)));
-  }
-  await wear("male");
+  return sources[sex];
+}
 
-  const boxOf = (keys) => {
-    const b = new THREE.Box3();
-    keys.forEach((k) => meshes[k] && b.expandByObject(meshes[k]));
-    return b;
+function dress(gltf) {
+  const root = gltf.scene.clone(true);
+  const meshes = {}, all = [];
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    const system = o.parent?.name;
+    const named = Boolean(CFG.kind[o.name]);
+    const kind = CFG.kind[o.name] ?? (system === "skin" || system === "skeleton" ? system : null);
+    if (!kind) { o.visible = false; return; }
+    const look = CFG.look[kind];
+    o.material = new THREE.MeshStandardMaterial({ color: look.color, roughness: 0.6 });
+    o.userData = { base: look.opacity ?? 1, named };
+    // Peau et squelette, transparents, se dessinent après le reste.
+    if (look.opacity) o.renderOrder = system === "skin" ? 3 : 2;
+    if (named) meshes[o.name] = o;
+    all.push(o);
+  });
+  root.updateMatrixWorld(true);
+  return { root, meshes, all };
+}
+
+const mat = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.5, ...extra });
+const glass = (color, opacity) => mat(color, { transparent: true, opacity, depthWrite: false, roughness: 0.15 });
+
+function worldVerts(mesh) {
+  const p = mesh.geometry.attributes.position, v = new THREE.Vector3(), out = [];
+  for (let i = 0; i < p.count; i++) out.push(v.fromBufferAttribute(p, i).applyMatrix4(mesh.matrixWorld).clone());
+  return out;
+}
+const centroid = (pts) => pts.reduce((a, p) => a.add(p), V(0, 0, 0)).divideScalar(pts.length || 1);
+
+// Tube le long d'une portion [t0, t1] d'une courbe.
+function tubeOf(curve, t0, t1, radius, material) {
+  const pts = [];
+  for (let i = 0; i <= 80; i++) pts.push(curve.getPointAt(t0 + ((t1 - t0) * i) / 80));
+  const mesh = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 160, radius, 10), material);
+  mesh.renderOrder = 1;
+  return mesh;
+}
+const tAt = (curve, point) => {
+  const pts = curve.getSpacedPoints(800);
+  let best = 0;
+  pts.forEach((p, i) => { if (p.distanceToSquared(point) < pts[best].distanceToSquared(point)) best = i; });
+  return best / 800;
+};
+
+// Particules qui avancent le long d'une courbe, entrent par un bout et sortent par l'autre.
+function flow(curve, count, radius, color, period) {
+  const mesh = new THREE.InstancedMesh(new THREE.SphereGeometry(radius, 10, 8), mat(color, { emissive: color, emissiveIntensity: 0.25 }), count);
+  mesh.renderOrder = 1;
+  const m = new THREE.Matrix4();
+  const tick = (time) => {
+    for (let i = 0; i < count; i++) {
+      const t = (i / count + time / period) % 1;
+      m.setPosition(curve.getPointAt(t));
+      mesh.setMatrixAt(i, m);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
   };
-  let tween = null;
-  function show(n) {
-    const view = VIEWS[n];
-    if (!view) return;
-    Object.entries(meshes).forEach(([key, m]) => {
-      const lit = view.focus.includes(key);
-      const op = KIND[key] ? (lit ? 1 : 0.18) : m.userData.base;
+  tick(0);
+  return { mesh, tick };
+}
+
+// La machine et le circuit sanguin, branchés sur l'avant-bras gauche du corps donné.
+function buildCircuit(body) {
+  const C = CFG.colors;
+  const artery = body.meshes.arteries_arm_l;
+  if (!artery) return null;
+  const verts = worldVerts(artery);
+  const ymin = Math.min(...verts.map((v) => v.y));
+  const band = (y) => centroid(verts.filter((v) => Math.abs(v.y - y) < 0.012));
+  // Main ≈ 19 cm : la fistule radio-céphalique se fait juste au-dessus du poignet.
+  const A = band(ymin + 0.22);
+  const up = band(ymin + 0.34).sub(A).normalize();
+  const side = Math.sign(A.x) || 1;
+  const front = V(0, 0, 1);
+  const skin = 0.035;
+  const P1 = A.clone().addScaledVector(up, 0.035).addScaledVector(front, skin);
+  const P2 = A.clone().addScaledVector(up, 0.13).addScaledVector(front, skin);
+
+  const g = new THREE.Group();
+  const anchors = {};
+  const W = 0.42, D = 0.42, H = 1.22;
+  const mx = A.x + side * 0.62, mz = -0.02;
+  const F = mz + D / 2;
+  // Les éléments de façade sont placés du côté du corps : la pompe vers le patient, le filtre au-delà.
+  const fx = (dx) => mx - side * dx;
+
+  // Caisson, socle et roues.
+  const shell = new THREE.Mesh(new RoundedBoxGeometry(W, H, D, 4, 0.03), mat(C.machine));
+  shell.position.set(mx, 0.14 + H / 2, mz);
+  g.add(shell);
+  const base = new THREE.Mesh(new RoundedBoxGeometry(W + 0.08, 0.05, D + 0.08, 3, 0.015), mat(C.machineLine));
+  base.position.set(mx, 0.09, mz);
+  g.add(base);
+  for (const [x, z] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) {
+    const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.03, 20), mat("#55585f"));
+    wheel.rotation.z = Math.PI / 2;
+    wheel.position.set(mx + x * (W / 2), 0.035, mz + z * (D / 2));
+    g.add(wheel);
+  }
+  // Écran incliné sur le dessus.
+  const screen = new THREE.Group();
+  const bezel = new THREE.Mesh(new RoundedBoxGeometry(0.34, 0.24, 0.03, 3, 0.01), mat("#3a3f4a"));
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.2), mat("#cfe3f1", { emissive: "#8fb8d8", emissiveIntensity: 0.5 }));
+  glow.position.z = 0.016;
+  screen.add(bezel, glow);
+  screen.position.set(mx, 0.14 + H + 0.1, mz + 0.08);
+  screen.rotation.x = -0.35;
+  g.add(screen);
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.1, 12), mat(C.machineLine));
+  stem.position.set(mx, 0.14 + H + 0.03, mz + 0.06);
+  g.add(stem);
+
+  // Pompe à galets : carter, piste et rotor qui tourne.
+  const Cp = V(fx(0.09), 1.0, F);
+  const pump = new THREE.Group();
+  pump.position.copy(Cp);
+  const housing = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.02, 40), mat(C.machineLine));
+  housing.rotation.x = Math.PI / 2;
+  housing.position.z = 0.005;
+  const rotor = new THREE.Group();
+  rotor.position.z = 0.025;
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.02, 20), mat("#6a6e76"));
+  hub.rotation.x = Math.PI / 2;
+  const arm = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.018, 0.012), mat("#8a8e96"));
+  rotor.add(hub, arm);
+  for (const s of [-1, 1]) {
+    const roller = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.022, 20), mat("#e4e4e4"));
+    roller.rotation.x = Math.PI / 2;
+    roller.position.x = s * 0.048;
+    rotor.add(roller);
+  }
+  pump.add(housing, rotor);
+  g.add(pump);
+  anchors.pump = new THREE.Box3().setFromCenterAndSize(Cp.clone().add(V(0, 0.04, 0)), V(0.3, 0.3, 0.1));
+
+  // Seringue d'héparine au-dessus de la pompe.
+  const syringe = new THREE.Group();
+  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.11, 16), glass("#ffffff", 0.6));
+  const plunger = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.06, 12), mat("#9aa0aa"));
+  plunger.position.y = 0.07;
+  syringe.add(barrel, plunger);
+  syringe.rotation.z = (side * Math.PI) / 2;
+  syringe.position.set(fx(0.09), 1.15, F + 0.02);
+  g.add(syringe);
+
+  // Le filtre (dialyseur), debout, tenu à distance de la façade.
+  const dx = fx(-0.11), Dz = F + 0.07, Dy = 0.98, Dh = 0.28;
+  const filter = new THREE.Group();
+  filter.position.set(dx, Dy, Dz);
+  filter.add(new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, Dh, 28, 1, true), glass("#ffffff", 0.35)));
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * Math.PI * 2, r = i ? 0.012 : 0;
+    const fibre = new THREE.Mesh(new THREE.CylinderGeometry(0.0025, 0.0025, Dh - 0.02, 6), mat("#f2c9c3"));
+    fibre.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
+    filter.add(fibre);
+  }
+  for (const [y, color] of [[Dh / 2, C.arterial], [-Dh / 2, C.venous]]) {
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.025, 28), mat(color));
+    cap.position.y = y;
+    filter.add(cap);
+  }
+  const clamp = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.03, Dz - F), mat(C.machineLine));
+  clamp.position.set(0, 0, -(Dz - F) / 2);
+  filter.add(clamp);
+  g.add(filter);
+  anchors.filter = new THREE.Box3().setFromCenterAndSize(V(dx, Dy, Dz), V(0.22, 0.42, 0.1));
+
+  // Piège à bulles sous le filtre.
+  const Ty = 0.74;
+  const trap = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.07, 18), glass(C.venous, 0.45));
+  trap.position.set(dx, Ty, Dz);
+  const detector = new THREE.Mesh(new RoundedBoxGeometry(0.05, 0.05, Dz - F + 0.01, 2, 0.006), mat(C.machineLine));
+  detector.position.set(dx, Ty - 0.07, F + (Dz - F) / 2);
+  g.add(trap, detector);
+
+  // Circuit du sang : bras → pompe → filtre → piège → bras.
+  const arc = (from, to, n = 10) => {
+    const out = [];
+    for (let i = 0; i <= n; i++) {
+      const a = ((from + ((to - from) * i) / n) * Math.PI) / 180;
+      out.push(V(Cp.x + Math.cos(a) * 0.064, Cp.y + Math.sin(a) * 0.064, F + 0.025));
+    }
+    return out;
+  };
+  const toward = (a, b, k) => a.clone().lerp(b, k);
+  const outA = P1.clone().addScaledVector(front, 0.1);
+  const outV = P2.clone().addScaledVector(front, 0.1);
+  // La piste de la pompe s'ouvre côté patient ; le sang entre en bas, fait le tour par le haut.
+  const enter = side > 0 ? 225 : -45;
+  const pumpOut = V(Cp.x + side * 0.085, Cp.y - 0.06, F + 0.03);
+  const blood = new THREE.CatmullRomCurve3([
+    P1.clone().addScaledVector(front, -0.012),
+    P1.clone().addScaledVector(front, 0.03),
+    outA,
+    V(toward(outA, Cp, 0.5).x, 0.72, F + 0.16),
+    V(Cp.x - side * 0.06, Cp.y - 0.12, F + 0.035),
+    ...arc(enter, side > 0 ? enter - 270 : enter + 270, 18),
+    pumpOut,
+    V(dx, Dy + Dh / 2 + 0.1, Dz + 0.02),
+    V(dx, Dy + Dh / 2 + 0.03, Dz),
+    V(dx, Dy, Dz),
+    V(dx, Dy - Dh / 2 - 0.03, Dz),
+    V(dx, Ty + 0.035, Dz),
+    V(dx, Ty - 0.035, Dz),
+    V(dx, Ty - 0.11, Dz + 0.02),
+    V(toward(outV, V(dx, 0, Dz), 0.5).x, 0.6, F + 0.16),
+    outV,
+    P2.clone().addScaledVector(front, 0.03),
+    P2.clone().addScaledVector(front, -0.012),
+  ], false, "centripetal");
+  const tIn = tAt(blood, V(dx, Dy + Dh / 2 + 0.01, Dz));
+  const tOut = tAt(blood, V(dx, Dy - Dh / 2 - 0.01, Dz));
+  g.add(tubeOf(blood, 0, tIn, 0.004, glass(C.arterial, 0.8)));
+  g.add(tubeOf(blood, tOut, 1, 0.004, glass(C.venous, 0.8)));
+  const bloodFlow = flow(blood, 70, 0.0042, "#ffffff", 9);
+  g.add(bloodFlow.mesh);
+
+  // Héparine : un fin tuyau de la seringue vers la ligne artérielle.
+  const hepEnd = blood.getPointAt(tAt(blood, pumpOut) + 0.04);
+  const tip = V(Cp.x + side * 0.06, 1.15, F + 0.02);
+  g.add(tubeOf(new THREE.CatmullRomCurve3([tip, V(tip.x + side * 0.025, 1.14, F + 0.03), hepEnd]), 0, 1, 0.002, mat("#ffffff")));
+
+  // Dialysat : entre en bas du filtre, remonte à contre-courant, ressort en haut vers la machine.
+  const px = dx + side * 0.03;
+  const dial = new THREE.CatmullRomCurve3([
+    V(px + side * 0.03, Dy - Dh / 2 + 0.03, F - 0.01),
+    V(px + side * 0.01, Dy - Dh / 2 + 0.03, Dz - 0.01),
+    V(dx + side * 0.018, Dy - Dh / 2 + 0.04, Dz),
+    V(dx + side * 0.018, Dy + Dh / 2 - 0.04, Dz),
+    V(px + side * 0.01, Dy + Dh / 2 - 0.03, Dz - 0.01),
+    V(px + side * 0.03, Dy + Dh / 2 - 0.03, F - 0.01),
+  ], false, "centripetal");
+  const dIn = tAt(dial, V(dx + side * 0.018, Dy - Dh / 2 + 0.04, Dz));
+  const dOut = tAt(dial, V(dx + side * 0.018, Dy + Dh / 2 - 0.04, Dz));
+  g.add(tubeOf(dial, 0, dIn, 0.0045, glass(C.dialysateLine, 0.9)));
+  g.add(tubeOf(dial, dOut, 1, 0.0045, glass(C.dialysateLine, 0.9)));
+  const dialFlow = flow(dial, 14, 0.0032, "#2f6f97", 4);
+  g.add(dialFlow.mesh);
+
+  // Aiguilles à ailettes et fistule qui frémit.
+  for (const [P, color] of [[P1, C.arterial], [P2, C.venous]]) {
+    const needle = new THREE.Mesh(new THREE.CylinderGeometry(0.0012, 0.0012, 0.035, 6), mat("#c9ccd2", { metalness: 0.6 }));
+    needle.rotation.x = Math.PI / 2;
+    needle.position.copy(P).addScaledVector(front, 0.005);
+    const wings = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.012, 0.003), mat(color));
+    wings.position.copy(P).addScaledVector(front, 0.022);
+    g.add(needle, wings);
+  }
+  const fistula = new THREE.Mesh(new THREE.SphereGeometry(0.007, 16, 12), mat(CFG.colors.capsule));
+  fistula.position.copy(A).addScaledVector(front, 0.022);
+  const thrill = new THREE.Mesh(new THREE.TorusGeometry(0.012, 0.0015, 8, 32), mat(CFG.colors.capsule, { transparent: true }));
+  thrill.position.copy(fistula.position);
+  g.add(fistula, thrill);
+
+  const around = (pts, pad) => new THREE.Box3().setFromPoints(pts).expandByScalar(pad);
+  anchors.arm = around([A, P1, P2, outA, outV], 0.09);
+  anchors.back = around([V(dx, Ty, Dz), P2, outV, V(dx, Dy, Dz)], 0.05);
+  anchors.all = new THREE.Box3().setFromObject(g).union(anchors.arm);
+
+  const pins = [
+    [1, A.clone().addScaledVector(front, 0.05).add(V(-side * 0.05, -0.02, 0))],
+    [2, Cp.clone().add(V(0, 0.11, 0.03))],
+    [3, V(dx - side * 0.07, Dy + 0.08, Dz)],
+    [4, V(dx - side * 0.06, Ty, Dz)],
+  ];
+  const tick = (time) => {
+    rotor.rotation.z = -side * time * 2.6;
+    bloodFlow.tick(time);
+    dialFlow.tick(time);
+    const k = (time % 1);
+    thrill.scale.setScalar(0.6 + 1.8 * k);
+    thrill.material.opacity = 1 - k;
+  };
+  return { group: g, anchors, pins, tick };
+}
+
+class Viewer {
+  constructor(plan, section) {
+    this.plan = plan;
+    this.section = section;
+    this.box = plan.querySelector(".body3d");
+    this.status = this.box.querySelector(".status");
+    this.bodies = {};
+    this.rigs = {};
+    this.step = Number(plan.querySelector(".steps li.on")?.dataset.step ?? 1);
+    this.renderer = new THREE.WebGLRenderer({ canvas: this.box.querySelector("canvas"), antialias: true, alpha: true });
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    this.scene = new THREE.Scene();
+    this.scene.add(new THREE.HemisphereLight(0xffffff, 0xd8c8bc, 2.2));
+    const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+    sun.position.set(1, 2, 3);
+    this.scene.add(sun);
+    this.camera = new THREE.PerspectiveCamera(30, 1, 0.02, 20);
+    this.camera.position.set(0, 1.2, 4);
+    const c = (this.controls = new OrbitControls(this.camera, this.renderer.domElement));
+    // Rotation horizontale seulement : le glissé vertical fait défiler la page.
+    c.enableZoom = false;
+    c.enablePan = false;
+    c.enableDamping = true;
+    c.minPolarAngle = c.maxPolarAngle = Math.PI * 0.46;
+    c.addEventListener("change", () => this.wake());
+    c.addEventListener("start", () => this.wake());
+    this.running = false;
+    this.visible = false;
+    this.clock = new THREE.Clock();
+    new ResizeObserver(() => { this.resize(); this.wake(); }).observe(this.box);
+    new IntersectionObserver(([e]) => { this.visible = e.isIntersecting; this.wake(); }).observe(this.box);
+    this.resize();
+    plan.addEventListener("step", (e) => this.show((this.step = e.detail)));
+    document.addEventListener("progress3d", (e) => {
+      if (!this.body) this.status.textContent = "Chargement du corps en 3D… " + Math.round(e.detail * 100) + " %";
+    });
+  }
+  async wear(sex) {
+    if (!this.bodies[sex]) this.status.classList.remove("done");
+    const gltf = await fetchBody(sex);
+    const body = (this.bodies[sex] ??= dress(gltf));
+    if (this.body) this.scene.remove(this.body.root);
+    if (this.rig) this.scene.remove(this.rig.group);
+    this.body = body;
+    this.scene.add(body.root);
+    if (this.section.circuit) {
+      this.rig = this.rigs[sex] ??= buildCircuit(body);
+      if (this.rig) {
+        this.scene.add(this.rig.group);
+        this.makePins();
+      }
+    }
+    this.status.classList.add("done");
+    this.plan.querySelectorAll(".sex button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.sex === sex)));
+    this.show(this.step, true);
+  }
+  makePins() {
+    this.box.querySelectorAll(".pin3d").forEach((p) => p.remove());
+    this.pinEls = this.rig.pins.map(([n, pos]) => {
+      const el = document.createElement("button");
+      el.type = "button";
+      el.className = "pin3d";
+      el.textContent = n;
+      el.setAttribute("aria-label", "Étape " + n);
+      el.addEventListener("click", () => this.plan.querySelector('.steps li[data-step="' + n + '"] > button')?.click());
+      this.box.append(el);
+      return { n, pos, el };
+    });
+  }
+  frameBox(keys) {
+    const b = new THREE.Box3();
+    for (const k of keys) {
+      if (this.rig?.anchors[k]) b.union(this.rig.anchors[k]);
+      else if (this.body.meshes[k]) b.expandByObject(this.body.meshes[k]);
+    }
+    return b;
+  }
+  show(n, now = false) {
+    const view = this.section.views[n];
+    if (!view || !this.body) return;
+    for (const m of this.body.all) {
+      const op = m.userData.named ? (view.focus.includes(m.name) ? 1 : 0.18) : m.userData.base;
       m.material.opacity = op;
       m.material.transparent = op < 1;
       m.material.depthWrite = op === 1;
-    });
-    const b = boxOf(view.frame);
-    const target = b.getCenter(new THREE.Vector3());
-    const size = b.getSize(new THREE.Vector3());
-    const fit = Math.max(size.y, size.x / camera.aspect) * 0.5 / Math.tan((camera.fov * Math.PI) / 360);
-    const dist = fit * 1.35 + size.z;
-    const a = (view.azimuth * Math.PI) / 180;
-    const pol = controls.minPolarAngle;
-    const to = new THREE.Vector3(Math.sin(a) * Math.sin(pol), Math.cos(pol), Math.cos(a) * Math.sin(pol)).multiplyScalar(dist).add(target);
-    tween = { t0: performance.now(), d: still.matches ? 0 : 900, fromP: camera.position.clone(), fromT: controls.target.clone(), toP: to, toT: target };
-    wake();
-  }
-  const resize = () => {
-    const w = box.clientWidth, h = box.clientHeight;
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-  };
-  let running = false;
-  function frame(now) {
-    if (tween) {
-      const k = tween.d ? Math.min(1, (now - tween.t0) / tween.d) : 1;
-      const e = 1 - Math.pow(1 - k, 3);
-      camera.position.lerpVectors(tween.fromP, tween.toP, e);
-      controls.target.lerpVectors(tween.fromT, tween.toT, e);
-      if (k === 1) tween = null;
     }
-    const moving = controls.update() || tween;
-    renderer.render(scene, camera);
-    running = Boolean(moving);
-    if (running) requestAnimationFrame(frame);
+    this.pinEls?.forEach((p) => p.el.classList.toggle("on", p.n === n));
+    const b = this.frameBox(view.frame);
+    const target = b.getCenter(V(0, 0, 0));
+    const size = b.getSize(V(0, 0, 0));
+    const cam = this.camera;
+    const fit = (Math.max(size.y, size.x / cam.aspect) * 0.5) / Math.tan((cam.fov * Math.PI) / 360);
+    const dist = fit * (view.pad ?? 1.35) + size.z;
+    const a = (view.azimuth * Math.PI) / 180;
+    const pol = this.controls.minPolarAngle;
+    const to = V(Math.sin(a) * Math.sin(pol), Math.cos(pol), Math.cos(a) * Math.sin(pol)).multiplyScalar(dist).add(target);
+    this.tween = { t0: performance.now(), d: now || still.matches ? 0 : 900, fromP: cam.position.clone(), fromT: this.controls.target.clone(), toP: to, toT: target };
+    this.wake();
   }
-  function wake() { if (!running) { running = true; requestAnimationFrame(frame); } }
-  controls.addEventListener("change", wake);
-  controls.addEventListener("start", wake);
-  new ResizeObserver(() => { resize(); wake(); }).observe(box);
-  resize();
-  camera.position.set(0, 1.2, 4);
-  let step = Number(plan.querySelector(".steps li.on")?.dataset.step ?? 1);
-  plan.addEventListener("step", (e) => show((step = e.detail)));
-  show(step);
-  tween && (tween.d = 0);
-  plan.querySelectorAll(".sex button").forEach((b) => b.addEventListener("click", async () => {
-    try { await wear(b.dataset.sex); show(step); }
-    catch (err) { console.warn("corps 3D :", err); status.classList.remove("done"); status.textContent = "Ce corps n'a pas pu se charger."; }
-  }));
+  resize() {
+    const w = this.box.clientWidth, h = this.box.clientHeight;
+    this.renderer.setSize(w, h, false);
+    this.camera.aspect = w / h;
+    this.camera.updateProjectionMatrix();
+  }
+  animated() { return Boolean(this.rig) && this.visible && !still.matches; }
+  wake() {
+    if (this.running) return;
+    this.running = true;
+    requestAnimationFrame((t) => this.frame(t));
+  }
+  frame(now) {
+    const tw = this.tween;
+    if (tw) {
+      const k = tw.d ? Math.min(1, (now - tw.t0) / tw.d) : 1;
+      const e = 1 - Math.pow(1 - k, 3);
+      this.camera.position.lerpVectors(tw.fromP, tw.toP, e);
+      this.controls.target.lerpVectors(tw.fromT, tw.toT, e);
+      if (k === 1) this.tween = null;
+    }
+    const moving = this.controls.update() || this.tween;
+    if (this.rig && this.animated()) this.rig.tick(this.clock.getElapsedTime());
+    this.renderer.render(this.scene, this.camera);
+    this.placePins();
+    this.running = Boolean(moving) || this.animated();
+    if (this.running) requestAnimationFrame((t) => this.frame(t));
+  }
+  placePins() {
+    if (!this.pinEls) return;
+    const w = this.box.clientWidth, h = this.box.clientHeight, v = V(0, 0, 0);
+    for (const p of this.pinEls) {
+      v.copy(p.pos).project(this.camera);
+      const off = v.z > 1 || Math.abs(v.x) > 1 || Math.abs(v.y) > 1;
+      p.el.style.visibility = off ? "hidden" : "visible";
+      p.el.style.transform = "translate(" + ((v.x + 1) / 2) * w + "px," + ((1 - v.y) / 2) * h + "px)";
+    }
+  }
 }
-main().catch((err) => {
-  console.warn("corps 3D :", err);
-  status.textContent = "Le corps en 3D n'a pas pu s'afficher (connexion ou navigateur trop ancien).";
-});
+
+const viewers = [];
+for (const [id, section] of Object.entries(CFG.sections)) {
+  const plan = document.getElementById(id);
+  if (!plan) continue;
+  try {
+    viewers.push(new Viewer(plan, section));
+  } catch (err) {
+    console.warn("3D :", err);
+    plan.querySelector(".body3d .status").textContent = "La vue en 3D n'a pas pu s'afficher (navigateur trop ancien).";
+  }
+}
+async function wearAll(sex) {
+  await Promise.all(viewers.map((v) => v.wear(sex).catch((err) => {
+    console.warn("3D :", err);
+    v.status.classList.remove("done");
+    v.status.textContent = "Le corps en 3D n'a pas pu se charger (connexion ?).";
+  })));
+}
+document.querySelectorAll(".sex button").forEach((b) => b.addEventListener("click", () => wearAll(b.dataset.sex)));
+still.addEventListener("change", () => viewers.forEach((v) => v.wake()));
+wearAll("male");
 </script>
 </body>
 </html>

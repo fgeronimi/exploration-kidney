@@ -1,5 +1,7 @@
-// Section « Où sont les reins » : le corps en 3D d'open-anatomy-3d, chargé depuis jsDelivr
-// (version figée). Three.js passe par une import map : toujours aucune dépendance npm.
+// Vues 3D (sections « Où » et « Le circuit ») : corps d'open-anatomy-3d chargé depuis jsDelivr
+// (version figée), Three.js par import map, toujours aucune dépendance npm. Le code navigateur
+// est dans scene3d.js ; ce fichier fournit textes, couleurs, cadrages et balisage.
+import { readFileSync } from "node:fs";
 import { C } from "../shared/page.mjs";
 
 const THREE_VERSION = "0.170.0";
@@ -18,13 +20,19 @@ export const head = `<script type="importmap">{"imports":{"three":"https://cdn.j
 .sex button { font:600 13px/1 Inter,system-ui,sans-serif; letter-spacing:-.01em; border:0; background:none; color:var(--muted); padding:7px 12px; border-radius:999px; cursor:pointer; }
 .sex button[aria-pressed="true"] { background:var(--ink); color:#fff; }
 .body3d .status.done { display:none; }
+.pin3d { position:absolute; left:-13px; top:-13px; width:26px; height:26px; border-radius:50%; border:1.4px solid var(--ink); background:#fff; color:var(--ink); font:600 12px/1 Inter,system-ui,sans-serif; cursor:pointer; padding:0; z-index:1; }
+.pin3d.on { background:var(--ink); color:#fff; }
+.pin3d:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
 </style>`;
 
-export const art = `<div class="body3d" role="img" aria-label="Corps humain en 3D, peau transparente : le cœur, les deux reins dans le dos sous les côtes, les artères en rouge et les veines en bleu, jusqu'au bras.">
+export const art = (label) => `<div class="body3d" role="img" aria-label="${label}">
   <canvas></canvas><p class="status">Chargement du corps en 3D…</p>
   <div class="sex" role="group" aria-label="Corps affiché"><button type="button" data-sex="male" aria-pressed="true">Homme</button><button type="button" data-sex="female" aria-pressed="false">Femme</button></div>
 </div>
-<p class="hint3d">Faites tourner le corps avec le doigt ou la souris.</p>`;
+<p class="hint3d">Faites tourner la vue avec le doigt ou la souris.</p>`;
+
+export const ART_CORPS = art("Corps humain en 3D, peau transparente : le cœur, les deux reins dans le dos sous les côtes, les artères en rouge et les veines en bleu, jusqu'au bras.");
+export const ART_CIRCUIT = art("Corps en 3D branché à une machine de dialyse : deux aiguilles dans la fistule de l'avant-bras gauche, une ligne rouge vers la pompe à galets, le filtre debout sur la machine, le piège à bulles, puis une ligne bleue qui ramène le sang au bras.");
 
 export const STEPS = [
   {
@@ -74,138 +82,22 @@ const VIEWS = {
   3: { focus: ["arteries_arm_l", "veins_arm_l", "heart", "aorta", "vena_cava_superior"], frame: ["arteries_arm_l", "heart"], azimuth: 25 },
 };
 
-export const module = `
-import * as THREE from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+// Cadrages du circuit : « arm », « pump », « filter », « back » sont des zones calculées par
+// scene3d.js autour de la fistule, de la pompe, du filtre et du retour.
+const ARM = ["arteries_arm_l", "veins_arm_l"];
+const CIRCUIT_VIEWS = {
+  1: { focus: ARM, frame: ["arm"], azimuth: 30 },
+  2: { focus: ARM, frame: ["pump"], azimuth: 10 },
+  3: { focus: ARM, frame: ["filter"], azimuth: 15 },
+  4: { focus: ARM, frame: ["back"], azimuth: 25, pad: 1.2 },
+};
 
-const LOOK = ${JSON.stringify(LOOK)};
-const KIND = ${JSON.stringify(KIND)};
-const VIEWS = ${JSON.stringify(VIEWS)};
-const plan = document.getElementById("corps");
-const box = plan.querySelector(".body3d");
-const canvas = box.querySelector("canvas");
-const status = box.querySelector(".status");
-const still = matchMedia("(prefers-reduced-motion: reduce)");
+export const cfg = `<script type="application/json" id="cfg3d">${JSON.stringify({
+  modelUrl: MODEL_URL,
+  look: LOOK,
+  kind: KIND,
+  colors: { arterial: C.arterial, venous: C.venous, dialysateLine: C.dialysateLine, machine: C.machine, machineLine: C.machineLine, capsule: C.capsule },
+  sections: { corps: { views: VIEWS }, circuit: { views: CIRCUIT_VIEWS, circuit: true } },
+})}</script>`;
 
-async function main() {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  const scene = new THREE.Scene();
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xd8c8bc, 2.2));
-  const sun = new THREE.DirectionalLight(0xffffff, 1.6);
-  sun.position.set(1, 2, 3);
-  scene.add(sun);
-  const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 20);
-  const controls = new OrbitControls(camera, canvas);
-  // Rotation horizontale seulement : le glissé vertical fait défiler la page.
-  controls.enableZoom = false;
-  controls.enablePan = false;
-  controls.enableDamping = true;
-  controls.minPolarAngle = controls.maxPolarAngle = Math.PI * 0.46;
-
-  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const bodies = {};
-  let meshes = {}, current = null;
-  // Un corps par sexe, chargé à la première demande puis gardé en mémoire.
-  async function load(sex) {
-    if (bodies[sex]) return bodies[sex];
-    status.classList.remove("done");
-    status.textContent = "Chargement du corps en 3D…";
-    const gltf = await loader.loadAsync("${MODEL_URL}" + sex + ".glb", (e) => {
-      if (e.total) status.textContent = "Chargement du corps en 3D… " + Math.round((e.loaded / e.total) * 100) + " %";
-    });
-    const found = {};
-    gltf.scene.traverse((o) => {
-      if (!o.isMesh) return;
-      const system = o.parent?.name;
-      const kind = KIND[o.name] ?? (system === "skin" || system === "skeleton" ? system : null);
-      if (!kind) { o.visible = false; return; }
-      const look = LOOK[kind];
-      o.material = new THREE.MeshStandardMaterial({ color: look.color, roughness: 0.6, metalness: 0 });
-      o.userData.base = look.opacity ?? 1;
-      // Peau et squelette, transparents, se dessinent après les organes.
-      if (look.opacity) o.renderOrder = system === "skin" ? 2 : 1;
-      found[KIND[o.name] ? o.name : o.uuid] = o;
-    });
-    status.classList.add("done");
-    return (bodies[sex] = { root: gltf.scene, meshes: found });
-  }
-  async function wear(sex) {
-    const body = await load(sex);
-    if (current) scene.remove(current.root);
-    current = body;
-    meshes = body.meshes;
-    scene.add(body.root);
-    plan.querySelectorAll(".sex button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.sex === sex)));
-  }
-  await wear("male");
-
-  const boxOf = (keys) => {
-    const b = new THREE.Box3();
-    keys.forEach((k) => meshes[k] && b.expandByObject(meshes[k]));
-    return b;
-  };
-  let tween = null;
-  function show(n) {
-    const view = VIEWS[n];
-    if (!view) return;
-    Object.entries(meshes).forEach(([key, m]) => {
-      const lit = view.focus.includes(key);
-      const op = KIND[key] ? (lit ? 1 : 0.18) : m.userData.base;
-      m.material.opacity = op;
-      m.material.transparent = op < 1;
-      m.material.depthWrite = op === 1;
-    });
-    const b = boxOf(view.frame);
-    const target = b.getCenter(new THREE.Vector3());
-    const size = b.getSize(new THREE.Vector3());
-    const fit = Math.max(size.y, size.x / camera.aspect) * 0.5 / Math.tan((camera.fov * Math.PI) / 360);
-    const dist = fit * 1.35 + size.z;
-    const a = (view.azimuth * Math.PI) / 180;
-    const pol = controls.minPolarAngle;
-    const to = new THREE.Vector3(Math.sin(a) * Math.sin(pol), Math.cos(pol), Math.cos(a) * Math.sin(pol)).multiplyScalar(dist).add(target);
-    tween = { t0: performance.now(), d: still.matches ? 0 : 900, fromP: camera.position.clone(), fromT: controls.target.clone(), toP: to, toT: target };
-    wake();
-  }
-  const resize = () => {
-    const w = box.clientWidth, h = box.clientHeight;
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-  };
-  let running = false;
-  function frame(now) {
-    if (tween) {
-      const k = tween.d ? Math.min(1, (now - tween.t0) / tween.d) : 1;
-      const e = 1 - Math.pow(1 - k, 3);
-      camera.position.lerpVectors(tween.fromP, tween.toP, e);
-      controls.target.lerpVectors(tween.fromT, tween.toT, e);
-      if (k === 1) tween = null;
-    }
-    const moving = controls.update() || tween;
-    renderer.render(scene, camera);
-    running = Boolean(moving);
-    if (running) requestAnimationFrame(frame);
-  }
-  function wake() { if (!running) { running = true; requestAnimationFrame(frame); } }
-  controls.addEventListener("change", wake);
-  controls.addEventListener("start", wake);
-  new ResizeObserver(() => { resize(); wake(); }).observe(box);
-  resize();
-  camera.position.set(0, 1.2, 4);
-  let step = Number(plan.querySelector(".steps li.on")?.dataset.step ?? 1);
-  plan.addEventListener("step", (e) => show((step = e.detail)));
-  show(step);
-  tween && (tween.d = 0);
-  plan.querySelectorAll(".sex button").forEach((b) => b.addEventListener("click", async () => {
-    try { await wear(b.dataset.sex); show(step); }
-    catch (err) { console.warn("corps 3D :", err); status.classList.remove("done"); status.textContent = "Ce corps n'a pas pu se charger."; }
-  }));
-}
-main().catch((err) => {
-  console.warn("corps 3D :", err);
-  status.textContent = "Le corps en 3D n'a pas pu s'afficher (connexion ou navigateur trop ancien).";
-});
-`;
+export const module = readFileSync(new URL("./scene3d.js", import.meta.url), "utf8");

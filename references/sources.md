@@ -29,5 +29,6 @@ de la page précise : ne pas diffuser le site comme validé avant ce passage.
 - Séance de dialyse modélisée à un compartiment, sans génération d'urée, sans rebond
   ni recirculation : le Kt/V affiché est un peu optimiste.
 - Les dessins sont des schémas simplifiés (proportions indicatives).
+- Machine 3D : générateur générique, proportions indicatives (pas un modèle de marque).
 - Corps 3D : modèle open-anatomy-3d (BodyParts3D, CC BY 4.0), corps masculin moyen ;
   vaisseaux rénaux non isolés dans le modèle.

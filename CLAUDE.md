@@ -3,7 +3,8 @@
 Support visuel que des soignants utilisent **face aux patients** pour expliquer
 l'hémodialyse : où sont les reins, pourquoi on a besoin de la dialyse, le trajet du
 sang, ce qui se passe dans le filtre. Une seule page qui défile (4 sections à la suite,
-sans onglets) : un corps en 3D (open-anatomy-3d) puis des schémas SVG faits main, animés
+sans onglets). « Où » et « Le circuit » sont en 3D (corps open-anatomy-3d, machine de
+dialyse construite en Three.js) ; « Pourquoi » et « Le filtre » en SVG fait main, animés
 en CSS/SMIL. Aucune dépendance npm. Site statique servi par GitHub Pages depuis `docs/`. Plan : `PLAN.md`.
 
 ## Ton et contenu
@@ -15,7 +16,7 @@ en CSS/SMIL. Aucune dépendance npm. Site statique servi par GitHub Pages depuis
   avec les valeurs chiffrées et les paramètres.
 - **Pas de métaphore machine** pour le corps : essayé avec le skill anatomy (banc
   hydraulique), rejeté car incompréhensible pour un patient. Le seul objet technique
-  dessiné est le vrai générateur de dialyse.
+  dessiné est le vrai générateur de dialyse (en 3D, section circuit).
 - **Le sang garde ses éléments** : le sang normal contient déjà urée et potassium, seul
   l'excès s'accumule. Dans les animations, aucune particule ne disparaît en plein
   champ : elle entre et sort par les bords, ou traverse la membrane. Le sang du
@@ -53,7 +54,9 @@ La section 3D charge Three.js (import map) et le modèle `.glb` (homme ≈ 7,6 M
 
 - `figures/shared/page.mjs` : gabarit (couleurs, CSS, plans, étapes cliquables).
 - `figures/hemodialyse/model.mjs` : modèle pur (stades, réglages, clairance, Kt/V).
-- `figures/hemodialyse/corps3d.mjs` : section 3D (étapes, couleurs, caméra par étape, crédit).
+- `figures/hemodialyse/corps3d.mjs` : textes, couleurs, cadrages et balisage des vues 3D, crédit.
+- `figures/hemodialyse/scene3d.js` : module navigateur inliné tel quel (Three.js) : chargement
+  du corps, une vue par section, machine et lignes construites depuis l'avant-bras gauche.
 - `figures/hemodialyse/build.mjs` : dessins SVG, textes patient/soignant, page autonome.
 - `site/build.mjs` : assemble `docs/` (à venir).
 - `docs/` : site **généré** servi par GitHub Pages (branche `main`, dossier `/docs`).
@@ -66,6 +69,8 @@ La section 3D charge Three.js (import map) et le modèle `.glb` (homme ≈ 7,6 M
   qu'aucune ne sort du cadre ni ne chevauche un trait.
 - Capturer une section avec `--select "#id"`. Les étapes 3D se testent en cliquant leur
   bouton depuis un script injecté dans une copie de la page.
+- Le circuit 3D se cale sur `arteries_arm_l` : fistule à ~22 cm au-dessus du bout des
+  doigts. Vérifier homme et femme après tout changement de cadrage.
 - Dans le modèle 3D, `veins_abdomen` contient aussi le système porte du foie (grosse
   masse bleue) : le laisser en retrait. Les vaisseaux rénaux n'y sont pas isolés.
 - Toujours regarder les captures desktop (1100) et téléphone (390) avant de montrer.
