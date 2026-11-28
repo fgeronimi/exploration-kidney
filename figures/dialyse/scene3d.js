@@ -507,10 +507,11 @@ function buildPD(body) {
 }
 
 class Viewer {
-  constructor(plan, section) {
+  // box : la zone 3D de cette vue (une section a aussi celle de l'aquarium, en mode enfant).
+  constructor(plan, section, box = plan.querySelector(".body3d:not(.aqua3d)")) {
     this.plan = plan;
     this.section = section;
-    this.box = plan.querySelector(".body3d");
+    this.box = box;
     this.status = this.box.querySelector(".status");
     this.bodies = {};
     this.rigs = {};
@@ -527,7 +528,7 @@ class Viewer {
     }, { rootMargin: "300px 0px" }).observe(this.box);
     plan.addEventListener("step", (e) => this.show((this.step = e.detail)));
     document.addEventListener("progress3d", (e) => {
-      if (!this.body) this.status.textContent = "Chargement du corps en 3D… " + Math.round(e.detail * 100) + " %";
+      if (!this.body && !this.section.mode) this.status.textContent = "Chargement du corps en 3D… " + Math.round(e.detail * 100) + " %";
     });
   }
   init() {

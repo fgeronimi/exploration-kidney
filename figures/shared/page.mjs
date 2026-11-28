@@ -37,21 +37,33 @@ const titleHtml = (t) => {
 };
 export const plainTitle = (t) => t.replace(" | ", " ");
 
-const planHtml = (plan, i) => `
+// Deux versions d'un même bloc : le réel, et la métaphore de l'aquarium pour les enfants
+// (plan.kid). Sans version enfant, le bloc est commun aux deux modes.
+const both = (real, kid) => (kid === undefined || kid === real ? real : `<span class="m-real">${real}</span><span class="m-kid">${kid}</span>`);
+const block = (real, kid) => (kid === undefined ? real : `<div class="m-real">${real}</div><div class="m-kid">${kid}</div>`);
+const figsHtml = (figures) =>
+  figures?.length ? `<div class="figs">${figures.map(([n, l, id]) => `<div><b${id ? ` data-fig="${id}"` : ""}>${n}</b><span>${l}</span></div>`).join("")}</div>` : "";
+const bodyHtml = (p, start) => `${p.patient}
+    ${p.steps ? stepsHtml(p.steps, start) : ""}
+    ${figsHtml(p.figures)}`;
+
+const planHtml = (plan, i) => {
+  const kid = plan.kid ?? {};
+  const kicker = both(plan.kicker ?? "", kid.kicker);
+  return `
 <section class="plan" id="${plan.id}" data-plan="${i}" data-start="${plan.start ?? 1}"${plan.branch ? ` data-branch="${plan.branch}"` : ""}>
   <header class="plan-head">
-    ${plan.kicker ? `<p class="kicker">${plan.kicker}</p>` : ""}
-    <h2>${titleHtml(plan.title)}</h2>
+    ${kicker ? `<p class="kicker">${kicker}</p>` : ""}
+    <h2>${both(titleHtml(plan.title), kid.title && titleHtml(kid.title))}</h2>
   </header>
-  <div class="art">${plan.svg}${plan.controls ?? ""}</div>
+  <div class="art">${block(plan.svg, kid.svg)}${block(plan.controls ?? "", kid.controls)}</div>
   <div class="text">
-    ${plan.patient}
-    ${plan.steps ? stepsHtml(plan.steps, plan.start) : ""}
-    ${plan.figures?.length ? `<div class="figs">${plan.figures.map(([n, l, id]) => `<div><b${id ? ` data-fig="${id}"` : ""}>${n}</b><span>${l}</span></div>`).join("")}</div>` : ""}
+    ${block(bodyHtml(plan, plan.start), plan.kid && bodyHtml({ ...plan, figures: undefined, ...kid }, plan.start))}
     ${plan.pro ? `<details class="pro"><summary>Pour le soignant</summary>${plan.pro}</details>` : ""}
   </div>
   ${plan.footer ? `<div class="plan-foot">${plan.footer}</div>` : ""}
 </section>`;
+};
 
 const FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@400;500&display=swap" rel="stylesheet">`;
@@ -63,6 +75,15 @@ html { scroll-behavior:smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } }
 body { margin:0; background:var(--page); transition:background-color .6s; color:var(--ink); letter-spacing:-.015em; font:17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
 main { max-width:1140px; margin:0 auto; padding:0 28px 56px; }
+/* Bandeau fixe : titre et interrupteur réel / aquarium (métaphore pour les 6-10 ans). */
+.topbar { position:sticky; top:0; z-index:10; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:10px 28px; background:color-mix(in srgb, var(--page) 88%, transparent); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border-bottom:1px solid color-mix(in srgb, var(--line) 70%, transparent); transition:background-color .6s; }
+.topbar b { font:500 17px/1.2 Outfit,Inter,sans-serif; letter-spacing:-.02em; }
+.mode { display:flex; background:#fff; border:1px solid var(--line); border-radius:999px; padding:3px; flex:none; }
+.mode button { font:600 13px/1 Inter,system-ui,sans-serif; letter-spacing:-.01em; border:0; background:none; color:var(--muted); padding:8px 14px; border-radius:999px; cursor:pointer; }
+.mode button[aria-pressed="true"] { background:var(--ink); color:#fff; }
+.mode button[data-mode="kid"][aria-pressed="true"] { background:#2f8fb5; }
+body[data-mode="kid"] .m-real, body:not([data-mode="kid"]) .m-kid { display:none !important; }
+.plan { scroll-margin-top:56px; }
 h1, h2, .figs b { font-family:Outfit,Inter,system-ui,sans-serif; font-weight:500; letter-spacing:-.025em; }
 .cont { color:var(--soft); }
 main { position:relative; }
@@ -155,6 +176,9 @@ footer { padding-top:28px; font-size:13px; color:var(--muted); }
 footer a { color:inherit; }
 @media (max-width:760px) {
   main { padding:0 18px 40px; }
+  .topbar { padding:8px 18px; }
+  .topbar b { font-size:15px; }
+  .mode button { padding:8px 11px; }
   .hero { padding:48px 0 32px; }
   .rail, .runner { display:none; }
   .plan { grid-template-columns:minmax(0,1fr); padding:40px 0; }
@@ -191,6 +215,16 @@ document.querySelectorAll(".plan").forEach((plan) => {
   });
   if (plan.dataset.start !== "0") step(1);
 });
+// Mode réel ou aquarium, gardé dans l'URL (?mode=enfant) pour partager le bon lien.
+function mode(m) {
+  document.body.dataset.mode = m;
+  document.querySelectorAll(".mode button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === m)));
+  const url = new URL(location.href);
+  if (m === "kid") url.searchParams.set("mode", "enfant"); else url.searchParams.delete("mode");
+  history.replaceState(null, "", url);
+}
+document.querySelectorAll(".mode button").forEach((b) => b.addEventListener("click", () => mode(b.dataset.mode)));
+mode(new URLSearchParams(location.search).get("mode") === "enfant" ? "kid" : "real");
 // Le parcours (hd, dp) où se trouve le milieu de l'écran teinte le fond et s'allume dans le sélecteur.
 let zones = [];
 function zone() {
@@ -233,7 +267,7 @@ const pause = () => document.querySelectorAll("svg").forEach((s) => (still.match
 still.addEventListener("change", pause); pause();
 `;
 
-export function renderPage({ title, intro, plans, legend, credits = "", head = "", script = "", module = "" }) {
+export function renderPage({ title, intro, kid = {}, plans, legend, credits = "", head = "", script = "", module = "" }) {
   return `<!doctype html>
 <html lang="fr">
 <head>
@@ -245,10 +279,14 @@ ${FONTS}
 ${head}
 </head>
 <body>
+<div class="topbar">
+  <b>${plainTitle(title)}</b>
+  <div class="mode" role="group" aria-label="Façon d'expliquer"><button type="button" data-mode="real" aria-pressed="true">Réel</button><button type="button" data-mode="kid" aria-pressed="false">Aquarium</button></div>
+</div>
 <main>
   <header class="hero">
-    <h1>${titleHtml(title)}</h1>
-    <p>${intro}</p>
+    <h1>${both(titleHtml(title), kid.title && titleHtml(kid.title))}</h1>
+    <p>${both(intro, kid.intro)}</p>
   </header>
   <div class="rail" aria-hidden="true"></div>
   <div class="runner" aria-hidden="true"><svg viewBox="-13 -13 26 26"><ellipse rx="12" ry="12" fill="${C.arterial}"/><ellipse rx="6" ry="6" fill="#b3352f"/></svg></div>

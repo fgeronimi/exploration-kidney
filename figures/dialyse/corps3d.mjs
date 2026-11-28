@@ -31,6 +31,12 @@ export const art = (label) => `<div class="body3d" role="img" aria-label="${labe
 </div>
 <p class="hint3d">Faites tourner la vue avec le doigt ou la souris.</p>`;
 
+// L'aquarium du mode enfant : construit en Three.js (aquarium.js), rien à télécharger.
+export const aquaArt = (label) => `<div class="body3d aqua3d" role="img" aria-label="${label}">
+  <canvas></canvas><p class="status">Préparation de l'aquarium…</p>
+</div>
+<p class="hint3d">Fais tourner l'aquarium avec le doigt ou la souris.</p>`;
+
 export const ART_CORPS = art("Corps humain en 3D, peau transparente : le cœur, les deux reins dans le dos sous les côtes, les artères en rouge et les veines en bleu, jusqu'au bras.");
 export const ART_DP = art("Corps en 3D, peau transparente : un cathéter souple sort du ventre sous le nombril et descend au fond du bassin. Le ventre se remplit d'un liquide bleu clair venu d'une poche accrochée en hauteur, puis se vide dans une poche posée au sol. La nuit, une petite machine posée sur une table fait les échanges.");
 export const ART_CIRCUIT = art("Corps en 3D branché à une machine de dialyse : deux aiguilles dans la fistule de l'avant-bras gauche, une ligne rouge vers la pompe à galets, le filtre debout sur la machine, le piège à bulles, puis une ligne bleue qui ramène le sang au bras.");
@@ -102,14 +108,42 @@ const DP_VIEWS = {
   5: { focus: GUT, frame: ["apd"], azimuth: -30, pad: 1.15, mode: "apd", level: [0.05, 1], flow: "apd" },
 };
 
+// Mode enfant, par section : « real » (l'aquarium et ses deux filtres), « why » (filtres
+// réglés par le curseur #dfg), « hd » (grand filtre branché à côté), « pd » (sachet d'eau
+// propre). Les cadrages sont des zones calculées par aquarium.js ; les vues suivent les
+// mêmes numéros d'étape que le réel.
+const AQUA = {
+  corps: { mode: "real", views: {
+    1: { frame: ["filters"], azimuth: -25 },
+    2: { frame: ["pump"], azimuth: 25 },
+  } },
+  pourquoi: { mode: "why", views: { 0: { frame: ["tank"], azimuth: 12, pad: 1.1 } } },
+  circuit: { mode: "hd", views: {
+    0: { frame: ["hd"], azimuth: 20, pad: 1.05 },
+    1: { frame: ["valve"], azimuth: 40 },
+    2: { frame: ["pump"], azimuth: 30 },
+    3: { frame: ["big"], azimuth: 25 },
+    4: { frame: ["back"], azimuth: 20 },
+  } },
+  echanges: { mode: "pd", views: {
+    0: { frame: ["capd"], azimuth: -20, pad: 1.05, level: 0.6 },
+    1: { frame: ["exit"], azimuth: -15, level: 0.6 },
+    2: { frame: ["capd"], azimuth: -20, pad: 1.05, level: [0.05, 1], flow: "fill" },
+    3: { frame: ["bag"], azimuth: -10, level: 1, charge: true },
+    4: { frame: ["capd"], azimuth: -20, pad: 1.05, level: [1, 0.05], flow: "drain" },
+    5: { frame: ["apd"], azimuth: 20, pad: 1.05, mode: "apd", level: [0.05, 1], flow: "apd" },
+  } },
+};
+
 export const cfg = `<script type="application/json" id="cfg3d">${JSON.stringify({
   modelUrl: MODEL_URL,
   look: LOOK,
   kind: KIND,
-  colors: { waste: C.waste, arterial: C.arterial, venous: C.venous, dialysateLine: C.dialysateLine, machine: C.machine, machineLine: C.machineLine, capsule: C.capsule },
+  colors: { waste: C.waste, potassium: C.potassium, dialysate: C.dialysate, arterial: C.arterial, venous: C.venous, dialysateLine: C.dialysateLine, machine: C.machine, machineLine: C.machineLine, capsule: C.capsule },
   sections: { corps: { views: VIEWS }, circuit: { views: CIRCUIT_VIEWS, circuit: true },
     echanges: { views: DP_VIEWS, pd: true, extraKind: { small_intestine: "gut", colon: "gut" } },
   },
+  aqua: AQUA,
 })}</script>`;
 
-export const module = readFileSync(new URL("./scene3d.js", import.meta.url), "utf8");
+export const module = readFileSync(new URL("./scene3d.js", import.meta.url), "utf8") + readFileSync(new URL("./aquarium.js", import.meta.url), "utf8");

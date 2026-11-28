@@ -30,8 +30,8 @@ export const COMPARE_PATIENT = `<p>Il y a deux façons de remplacer le travail d
   <p>La suite de la page montre les deux, l'une après l'autre.</p>`;
 
 export const COMPARE_SWITCH = `<nav class="parcours" aria-label="Aller à un parcours">
-    <a href="#circuit" data-zone="hd">Voir l'hémodialyse</a>
-    <a href="#echanges" data-zone="dp">Voir la dialyse péritonéale</a>
+    <a href="#circuit" data-zone="hd"><span class="m-real">Voir l'hémodialyse</span><span class="m-kid">Voir le grand filtre</span></a>
+    <a href="#echanges" data-zone="dp"><span class="m-real">Voir la dialyse péritonéale</span><span class="m-kid">Voir l'eau dans le ventre</span></a>
   </nav>`;
 
 export const COMPARE_PRO = `<p>Choix partagé, après information sur toutes les options (HD en centre, unité d'autodialyse, HD à domicile, DPCA, DPA, greffe, traitement conservateur). La DP préserve mieux la fonction rénale résiduelle au début.</p>

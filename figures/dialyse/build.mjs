@@ -6,6 +6,7 @@ import { C, fr, pin, renderPage } from "../shared/page.mjs";
 import * as Corps from "./corps3d.mjs";
 import * as DP from "./dp.mjs";
 import * as P from "./model-dp.mjs";
+import * as Kid from "./enfant.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -246,6 +247,7 @@ const FILTER_STEPS = [
 const PLANS = [
   {
     id: "corps",
+    kid: Kid.CORPS,
     title: "Les reins | et le sang dans le corps",
     svg: Corps.ART_CORPS,
     patient: `<p>Avant de parler de dialyse, voici où se trouvent les reins et comment le sang y arrive. La peau est rendue transparente. Sur chaque schéma, touchez les numéros pour avancer étape par étape.</p>`,
@@ -253,9 +255,10 @@ const PLANS = [
   },
   {
     id: "pourquoi",
+    kid: Kid.POURQUOI,
     title: "Quand les reins | ne suffisent plus",
     svg: why(),
-    controls: `<div class="control"><label for="dfg">Débit de filtration des reins (DFG) <output id="dfg-out">120 mL/min</output></label><input id="dfg" type="range" min="5" max="120" step="1" value="120"></div>`,
+    controls: `<div class="control"><label for="dfg"><span class="m-real">Débit de filtration des reins (DFG)</span><span class="m-kid">Les filtres marchent à</span> <output id="dfg-out" class="m-real">120 mL/min</output><output class="m-kid" data-kid-dfg>100 %</output></label><input id="dfg" type="range" min="5" max="120" step="1" value="120"></div>`,
     patient: `<p>Quand les reins filtrent moins bien, ce qu'ils devraient éliminer reste dans le sang : les <span class="k was">déchets</span> comme l'urée, le <span class="k pot">potassium</span>, l'<span class="k" style="color:${C.water}">eau</span> en trop. Faites glisser le curseur.</p>
       <p data-stage-text>${STAGE_TEXT.G1}</p>
       <p>Quand le débit de filtration descend autour de 15 mL/min, il faut un traitement qui prenne le relais : la <b>dialyse</b>, sous l'une de ses deux formes (section suivante), ou la <b>greffe de rein</b>.</p>`,
@@ -268,6 +271,7 @@ const PLANS = [
   },
   {
     id: "choix",
+    kid: Kid.CHOIX,
     title: "Deux façons | de dialyser",
     svg: DP.COMPARE_ART,
     patient: DP.COMPARE_PATIENT,
@@ -276,6 +280,7 @@ const PLANS = [
   },
   {
     id: "circuit",
+    kid: Kid.CIRCUIT,
     branch: "hd",
     kicker: "Hémodialyse",
     title: "Le trajet du sang | pendant la séance",
@@ -291,6 +296,7 @@ const PLANS = [
   },
   {
     id: "filtre",
+    kid: Kid.FILTRE,
     branch: "hd",
     kicker: "Hémodialyse",
     title: "Ce qui se passe | dans le filtre",
@@ -307,6 +313,7 @@ const PLANS = [
   },
   {
     id: "echanges",
+    kid: Kid.ECHANGES,
     branch: "dp",
     kicker: "Dialyse péritonéale",
     title: "Le ventre | comme filtre",
@@ -322,6 +329,7 @@ const PLANS = [
   },
   {
     id: "membrane",
+    kid: Kid.MEMBRANE,
     branch: "dp",
     kicker: "Dialyse péritonéale",
     title: "Ce qui se passe | à travers le ventre",
@@ -348,6 +356,9 @@ const script = `
   const stageText = plan.querySelector("[data-stage-text]");
   const figDfg = plan.querySelector('[data-fig="dfg"]');
   const figStade = plan.querySelector('[data-fig="stade"]');
+  const KID_TEXT = ${JSON.stringify(Kid.STAGE)};
+  const kidDfg = plan.querySelector("[data-kid-dfg]");
+  const kidStage = plan.querySelector("[data-kid-stage]");
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   function update() {
     const dfg = Number(input.value);
@@ -365,6 +376,8 @@ const script = `
     figDfg.textContent = dfg + " mL/min";
     figStade.textContent = stade;
     stageText.textContent = TEXT[stade];
+    kidDfg.textContent = Math.round((dfg / 120) * 100) + " %";
+    kidStage.textContent = KID_TEXT[stade];
   }
   const asked = new URLSearchParams(location.search).get("dfg");
   if (asked) input.value = asked;
@@ -399,6 +412,7 @@ const css = `<style>
 const html = renderPage({
   title: "Comment marche | la dialyse",
   intro: "Où sont les reins, pourquoi on a besoin de la dialyse, puis les deux façons de la faire : l'hémodialyse et la dialyse péritonéale.",
+  kid: Kid.HERO,
   plans: PLANS,
   legend: "Schémas simplifiés, chiffres indicatifs pour un adulte.",
   credits: Corps.CREDIT,
