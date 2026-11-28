@@ -21,11 +21,15 @@ SVG, animés, sans dépendance. Site statique (thème clair) sur GitHub Pages, r
   ajout d'une section 3D « Où » avec open-anatomy-3d (reins, cœur, aorte, veine cave,
   vaisseaux du bras).
 
+- 28/11/2026 : ajout de la **dialyse péritonéale** (DPCA et DPA) : section commune
+  « Deux façons de dialyser » puis deux parcours (`?parcours=dp`) ; échanges en 3D,
+  membrane du péritoine en SVG ; modèle `model-dp.mjs`, sources P1–P8.
+
 ## Fait
 
-- `figures/hemodialyse/model.mjs` : stades KDIGO, réglages de séance, clairance
+- `figures/dialyse/model.mjs` : stades KDIGO, réglages de séance, clairance
   (Michaels), Kt/V et URR à un compartiment, UF, composition du dialysat.
-- `figures/hemodialyse/build.mjs` → `hemodialyse.html`, 4 sections :
+- `figures/dialyse/build.mjs` → `dialyse.html` (dossier renommé le 28/11/2026, page HD + DP) :
   0. **Où** (`corps3d.mjs`) : corps 3D, peau transparente ; étapes reins, sang
      (aorte, veine cave), bras de la fistule.
   1. **Pourquoi** : curseur de DFG, accumulation d'urée, potassium, eau ; échelle G1–G5.

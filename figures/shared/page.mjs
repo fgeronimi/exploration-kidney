@@ -38,9 +38,9 @@ const titleHtml = (t) => {
 export const plainTitle = (t) => t.replace(" | ", " ");
 
 const planHtml = (plan, i) => `
-<section class="plan" id="${plan.id}" data-plan="${i}" data-start="${plan.start ?? 1}">
+<section class="plan" id="${plan.id}" data-plan="${i}" data-start="${plan.start ?? 1}"${plan.branch ? ` data-branch="${plan.branch}"` : ""}>
   <header class="plan-head">
-    <p class="kicker">${String(i + 1).padStart(2, "0")} · ${plan.kicker}</p>
+    <p class="kicker">${plan.num ?? String(i + 1).padStart(2, "0")} · ${plan.kicker}</p>
     <h2>${titleHtml(plan.title)}</h2>
   </header>
   <div class="art">${plan.svg}${plan.controls ?? ""}</div>
@@ -131,16 +131,29 @@ svg .zoom:hover { stroke-width:2.2; }
 .pin.on circle { fill:var(--ink); }
 .pin.on text { fill:#fff; }
 .pin:focus { outline:none; } .pin:focus-visible circle { stroke-width:3; }
+/* Deux parcours sur la même page : seules les sections du parcours choisi s'affichent. */
+body[data-parcours="hd"] .plan[data-branch="dp"], body[data-parcours="dp"] .plan[data-branch="hd"] { display:none; }
+.parcours { display:flex; flex-wrap:wrap; gap:4px; margin:18px 0 6px; background:#fff; border:1px solid var(--line); border-radius:999px; padding:4px; width:fit-content; max-width:100%; }
+.parcours button { font:600 14px/1 Inter,system-ui,sans-serif; letter-spacing:-.01em; border:0; background:none; color:var(--muted); padding:10px 16px; border-radius:999px; cursor:pointer; }
+.parcours button[aria-pressed="true"] { background:var(--ink); color:#fff; }
+.compare { font-size:15px; }
+.compare-head, .compare-row { display:grid; grid-template-columns:7.5em minmax(0,1fr) minmax(0,1fr); gap:14px; overflow-wrap:anywhere; padding:12px 0; }
+.compare-head b { font:500 21px/1.1 Outfit,Inter,sans-serif; letter-spacing:-.025em; }
+.compare-row span { font-size:13px; font-weight:600; color:var(--muted); padding-top:2px; }
+.compare-row p { margin:0; color:#3d414d; }
 footer { padding-top:28px; font-size:13px; color:var(--muted); }
 footer a { color:inherit; }
 @media (max-width:760px) {
   main { padding:0 18px 40px; }
   .hero { padding:48px 0 32px; }
   .rail, .runner { display:none; }
-  .plan { grid-template-columns:1fr; padding:40px 0; }
+  .plan { grid-template-columns:minmax(0,1fr); padding:40px 0; }
+  .parcours { border-radius:18px; }
+  .parcours button { padding:10px 12px; border-radius:14px; }
   .plan-head { margin-bottom:28px; }
   .art { padding:0 0 20px; }
   .text { padding:20px 0 0; }
+  .compare-head, .compare-row { grid-template-columns:4.8em minmax(0,1fr) minmax(0,1fr); gap:10px; font-size:14px; }
 }
 @media (prefers-reduced-motion: reduce) { .flow, .spin { animation:none; } }
 `;
@@ -167,12 +180,23 @@ document.querySelectorAll(".plan").forEach((plan) => {
   });
   if (plan.dataset.start !== "0") step(1);
 });
+// Parcours hémodialyse (hd) ou dialyse péritonéale (dp), gardé dans l'URL : ?parcours=dp.
+function parcours(p) {
+  document.body.dataset.parcours = p;
+  document.querySelectorAll("[data-parcours]:not(body)").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.parcours === p)));
+  const url = new URL(location.href);
+  url.searchParams.set("parcours", p);
+  history.replaceState(null, "", url);
+}
+document.querySelectorAll("button[data-parcours]").forEach((b) => b.addEventListener("click", () => parcours(b.dataset.parcours)));
+parcours(new URLSearchParams(location.search).get("parcours") === "dp" ? "dp" : "hd");
 // Le fil court d'un titre de section au suivant sans les traverser ; le globule suit le milieu
 // de l'écran le long du fil et s'efface en passant sous un titre.
 const rail = document.querySelector(".rail"), runner = document.querySelector(".runner");
 let heads = [], end = 0;
 function layoutRail() {
-  const all = [...document.querySelectorAll(".plan")];
+  // Les sections de l'autre parcours sont masquées (offsetParent nul) : le fil les ignore.
+  const all = [...document.querySelectorAll(".plan")].filter((p) => p.offsetParent);
   if (!all.length) return;
   heads = all.map((p) => { const h = p.querySelector(".plan-head"); return [p.offsetTop + h.offsetTop, p.offsetTop + h.offsetTop + h.offsetHeight]; });
   const z = all[all.length - 1];
@@ -209,7 +233,7 @@ ${FONTS}
 <style>${CSS}</style>
 ${head}
 </head>
-<body>
+<body data-parcours="hd">
 <main>
   <header class="hero">
     <h1>${titleHtml(title)}</h1>

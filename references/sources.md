@@ -5,7 +5,7 @@ qu'un néphrologue n'a pas relu la valeur et l'édition exacte de la source. Les
 valeurs ont été posées d'après les références classiques ci-dessous, sans relecture
 de la page précise : ne pas diffuser le site comme validé avant ce passage.
 
-## Hémodialyse — `figures/hemodialyse/model.mjs`
+## Hémodialyse — `figures/dialyse/model.mjs`
 
 | Clé | Valeur | Source | Statut |
 |---|---|---|---|
@@ -23,12 +23,28 @@ de la page précise : ne pas diffuser le site comme validé avant ce passage.
 | D13 | FAV radio-céphalique distale en première intention, bras non dominant | KDOQI Vascular Access 2019 ; HAS | à vérifier |
 | D6 | Dialysat Na⁺ ~138–140, K⁺ 2, HCO₃⁻ 32–35, Ca²⁺ 1,25–1,5 mmol/L | Daugirdas ; pratiques SFNDT | à vérifier |
 
+## Dialyse péritonéale — `figures/dialyse/model-dp.mjs`
+
+| Clé | Valeur | Source | Statut |
+|---|---|---|---|
+| P1 | Volume d'un échange ≈ 2 L (1,5–2,5 L chez l'adulte) | ISPD 2020, *Prescribing high-quality goal-directed PD* ; Daugirdas | à vérifier |
+| P2 | DPCA : ≈ 4 échanges par jour, stase 4–6 h, ≈ 30 min par échange | Daugirdas ; SFNDT / RDPLF | à vérifier |
+| P3 | DPA : cycleuse la nuit, 8–10 h, 3–5 cycles | Daugirdas ; ISPD 2020 | à vérifier |
+| P4 | PET : D/P créatinine moyen à 4 h ≈ 0,65 ; D/P urée ≈ 0,9 | Twardowski et al., *Perit Dial Bull* 1987 | à vérifier |
+| P5 | Kt/V urée hebdomadaire total ≥ 1,7 | KDOQI PD Adequacy 2006 ; ISPD 2006 (ISPD 2020 : objectifs centrés sur le patient) | à vérifier |
+| P6 | Poches à 1,36 / 2,27 / 3,86 % de glucose ; icodextrine pour la longue stase | Daugirdas ; résumés des caractéristiques des produits | à vérifier |
+| P7 | Cathéter de Tenckhoff à deux manchons ; ≈ 2 semaines avant utilisation | ISPD Catheter-related guidelines 2019 (Crabtree et al.) | à vérifier |
+| P8 | Choix partagé entre techniques ; freins usuels à la DP | HAS, guide du parcours de soins MRC ; ISPD 2020 | à vérifier |
+
 ## Simplifications assumées (à dire dans les encarts soignant)
 
 - Accumulation d'urée, de potassium et d'eau au plan 1 : schématique, pas proportionnelle.
 - Séance de dialyse modélisée à un compartiment, sans génération d'urée, sans rebond
   ni recirculation : le Kt/V affiché est un peu optimiste.
 - Les dessins sont des schémas simplifiés (proportions indicatives).
+- D/P de la DP : une seule exponentielle calée sur les moyennes du PET à 4 h ; le
+  transport péritonéal réel varie d'un patient à l'autre.
+- Liquide de DP en 3D : volume approché (le péritoine n'est pas dans le modèle 3D).
 - Machine 3D : générateur générique, proportions indicatives (pas un modèle de marque).
 - Corps 3D : modèle open-anatomy-3d (BodyParts3D, CC BY 4.0), corps masculin moyen ;
   vaisseaux rénaux non isolés dans le modèle.

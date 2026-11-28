@@ -32,6 +32,7 @@ export const art = (label) => `<div class="body3d" role="img" aria-label="${labe
 <p class="hint3d">Faites tourner la vue avec le doigt ou la souris.</p>`;
 
 export const ART_CORPS = art("Corps humain en 3D, peau transparente : le cœur, les deux reins dans le dos sous les côtes, les artères en rouge et les veines en bleu, jusqu'au bras.");
+export const ART_DP = art("Corps en 3D, peau transparente : un cathéter souple sort du ventre sous le nombril et descend au fond du bassin. Le ventre se remplit d'un liquide bleu clair venu d'une poche accrochée en hauteur, puis se vide dans une poche posée au sol. La nuit, une petite machine posée sur une table fait les échanges.");
 export const ART_CIRCUIT = art("Corps en 3D branché à une machine de dialyse : deux aiguilles dans la fistule de l'avant-bras gauche, une ligne rouge vers la pompe à galets, le filtre debout sur la machine, le piège à bulles, puis une ligne bleue qui ramène le sang au bras.");
 
 export const STEPS = [
@@ -64,6 +65,7 @@ const LOOK = {
   kidney: { color: "#b5574a" },
   urine: { color: "#d9a36a" },
   heart: { color: "#b8352c" },
+  gut: { color: "#e2b2a3" },
 };
 const KIND = {
   kidney_l: "kidney", kidney_r: "kidney", ureter_l: "urine", ureter_r: "urine", bladder: "urine", heart: "heart",
@@ -94,12 +96,27 @@ const CIRCUIT_VIEWS = {
   4: { focus: ARM, frame: ["back"], azimuth: 25, pad: 1.2 },
 };
 
+// Dialyse péritonéale : « belly », « exit », « capd », « apd » sont des zones calculées par
+// scene3d.js (ventre, sortie du cathéter, poches, cycleuse). level = niveau du liquide visé
+// (0 vide, 1 plein), [départ, arrivée] pour l'animer ; flow = flux qui coule pendant ce temps.
+const GUT = ["small_intestine", "colon", "bladder", "kidney_l", "kidney_r"];
+const DP_VIEWS = {
+  0: { focus: GUT, frame: ["capd"], azimuth: 30, pad: 1.15, mode: "capd", level: 0.6 },
+  1: { focus: GUT, frame: ["exit"], azimuth: 20, mode: "capd", level: 0.6 },
+  2: { focus: GUT, frame: ["capd"], azimuth: 30, pad: 1.15, mode: "capd", level: [0.05, 1], flow: "fill" },
+  3: { focus: GUT, frame: ["belly"], azimuth: 20, mode: "capd", level: 1 },
+  4: { focus: GUT, frame: ["capd"], azimuth: 30, pad: 1.15, mode: "capd", level: [1, 0.05], flow: "drain" },
+  5: { focus: GUT, frame: ["apd"], azimuth: -30, pad: 1.15, mode: "apd", level: [0.05, 1], flow: "apd" },
+};
+
 export const cfg = `<script type="application/json" id="cfg3d">${JSON.stringify({
   modelUrl: MODEL_URL,
   look: LOOK,
   kind: KIND,
-  colors: { arterial: C.arterial, venous: C.venous, dialysateLine: C.dialysateLine, machine: C.machine, machineLine: C.machineLine, capsule: C.capsule },
-  sections: { corps: { views: VIEWS }, circuit: { views: CIRCUIT_VIEWS, circuit: true } },
+  colors: { waste: C.waste, arterial: C.arterial, venous: C.venous, dialysateLine: C.dialysateLine, machine: C.machine, machineLine: C.machineLine, capsule: C.capsule },
+  sections: { corps: { views: VIEWS }, circuit: { views: CIRCUIT_VIEWS, circuit: true },
+    echanges: { views: DP_VIEWS, pd: true, extraKind: { small_intestine: "gut", colon: "gut" } },
+  },
 })}</script>`;
 
 export const module = readFileSync(new URL("./scene3d.js", import.meta.url), "utf8");

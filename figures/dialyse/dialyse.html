@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Comment marche l'hémodialyse</title>
+<title>Comment marche la dialyse</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -82,16 +82,29 @@ svg .zoom:hover { stroke-width:2.2; }
 .pin.on circle { fill:var(--ink); }
 .pin.on text { fill:#fff; }
 .pin:focus { outline:none; } .pin:focus-visible circle { stroke-width:3; }
+/* Deux parcours sur la même page : seules les sections du parcours choisi s'affichent. */
+body[data-parcours="hd"] .plan[data-branch="dp"], body[data-parcours="dp"] .plan[data-branch="hd"] { display:none; }
+.parcours { display:flex; flex-wrap:wrap; gap:4px; margin:18px 0 6px; background:#fff; border:1px solid var(--line); border-radius:999px; padding:4px; width:fit-content; max-width:100%; }
+.parcours button { font:600 14px/1 Inter,system-ui,sans-serif; letter-spacing:-.01em; border:0; background:none; color:var(--muted); padding:10px 16px; border-radius:999px; cursor:pointer; }
+.parcours button[aria-pressed="true"] { background:var(--ink); color:#fff; }
+.compare { font-size:15px; }
+.compare-head, .compare-row { display:grid; grid-template-columns:7.5em minmax(0,1fr) minmax(0,1fr); gap:14px; overflow-wrap:anywhere; padding:12px 0; }
+.compare-head b { font:500 21px/1.1 Outfit,Inter,sans-serif; letter-spacing:-.025em; }
+.compare-row span { font-size:13px; font-weight:600; color:var(--muted); padding-top:2px; }
+.compare-row p { margin:0; color:#3d414d; }
 footer { padding-top:28px; font-size:13px; color:var(--muted); }
 footer a { color:inherit; }
 @media (max-width:760px) {
   main { padding:0 18px 40px; }
   .hero { padding:48px 0 32px; }
   .rail, .runner { display:none; }
-  .plan { grid-template-columns:1fr; padding:40px 0; }
+  .plan { grid-template-columns:minmax(0,1fr); padding:40px 0; }
+  .parcours { border-radius:18px; }
+  .parcours button { padding:10px 12px; border-radius:14px; }
   .plan-head { margin-bottom:28px; }
   .art { padding:0 0 20px; }
   .text { padding:20px 0 0; }
+  .compare-head, .compare-row { grid-template-columns:4.8em minmax(0,1fr) minmax(0,1fr); gap:10px; font-size:14px; }
 }
 @media (prefers-reduced-motion: reduce) { .flow, .spin { animation:none; } }
 </style>
@@ -109,17 +122,18 @@ footer a { color:inherit; }
 .pin3d { position:absolute; left:-13px; top:-13px; width:26px; height:26px; border-radius:50%; border:1.4px solid var(--ink); background:#fff; color:var(--ink); font:600 12px/1 Inter,system-ui,sans-serif; cursor:pointer; padding:0; z-index:1; }
 .pin3d.on { background:var(--ink); color:#fff; }
 .pin3d:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
-</style><script type="application/json" id="cfg3d">{"modelUrl":"https://cdn.jsdelivr.net/npm/open-anatomy-3d@0.1.0/models/anatomy-","look":{"skin":{"color":"#e9cdb8","opacity":0.12},"skeleton":{"color":"#e6ddd0","opacity":0.35},"artery":{"color":"#d0453f"},"vein":{"color":"#3f6fc4"},"kidney":{"color":"#b5574a"},"urine":{"color":"#d9a36a"},"heart":{"color":"#b8352c"}},"kind":{"kidney_l":"kidney","kidney_r":"kidney","ureter_l":"urine","ureter_r":"urine","bladder":"urine","heart":"heart","aorta":"artery","arteries_abdomen":"artery","arteries_thorax":"artery","arteries_pelvis":"artery","arteries_arm_l":"artery","arteries_arm_r":"artery","arteries_leg_l":"artery","arteries_leg_r":"artery","arteries_head":"artery","carotid_l":"artery","carotid_r":"artery","vena_cava_inferior":"vein","vena_cava_superior":"vein","veins_abdomen":"vein","veins_thorax":"vein","veins_pelvis":"vein","veins_arm_l":"vein","veins_arm_r":"vein","veins_leg_l":"vein","veins_leg_r":"vein"},"colors":{"arterial":"#d0453f","venous":"#3f6fc4","dialysateLine":"#8cb9d6","machine":"#e9e6e1","machineLine":"#b8b2aa","capsule":"#a9625a"},"sections":{"corps":{"views":{"1":{"focus":["kidney_l","kidney_r","ureter_l","ureter_r","bladder"],"frame":["kidney_l","kidney_r","bladder"],"azimuth":180},"2":{"focus":["heart","aorta","arteries_abdomen","vena_cava_inferior","vena_cava_superior","kidney_l","kidney_r"],"frame":["heart","kidney_l","kidney_r"],"azimuth":20},"3":{"focus":["arteries_arm_l","veins_arm_l","heart","aorta","vena_cava_superior"],"frame":["arteries_arm_l","heart"],"azimuth":25}}},"circuit":{"views":{"0":{"focus":["arteries_arm_l","veins_arm_l"],"frame":["back"],"azimuth":25,"pad":1.2},"1":{"focus":["arteries_arm_l","veins_arm_l"],"frame":["arm"],"azimuth":30},"2":{"focus":["arteries_arm_l","veins_arm_l"],"frame":["pump"],"azimuth":10},"3":{"focus":["arteries_arm_l","veins_arm_l"],"frame":["filter"],"azimuth":15},"4":{"focus":["arteries_arm_l","veins_arm_l"],"frame":["back"],"azimuth":25,"pad":1.2}},"circuit":true}}}</script>
+</style><script type="application/json" id="cfg3d">{"modelUrl":"https://cdn.jsdelivr.net/npm/open-anatomy-3d@0.1.0/models/anatomy-","look":{"skin":{"color":"#e9cdb8","opacity":0.12},"skeleton":{"color":"#e6ddd0","opacity":0.35},"artery":{"color":"#d0453f"},"vein":{"color":"#3f6fc4"},"kidney":{"color":"#b5574a"},"urine":{"color":"#d9a36a"},"heart":{"color":"#b8352c"},"gut":{"color":"#e2b2a3"}},"kind":{"kidney_l":"kidney","kidney_r":"kidney","ureter_l":"urine","ureter_r":"urine","bladder":"urine","heart":"heart","aorta":"artery","arteries_abdomen":"artery","arteries_thorax":"artery","arteries_pelvis":"artery","arteries_arm_l":"artery","arteries_arm_r":"artery","arteries_leg_l":"artery","arteries_leg_r":"artery","arteries_head":"artery","carotid_l":"artery","carotid_r":"artery","vena_cava_inferior":"vein","vena_cava_superior":"vein","veins_abdomen":"vein","veins_thorax":"vein","veins_pelvis":"vein","veins_arm_l":"vein","veins_arm_r":"vein","veins_leg_l":"vein","veins_leg_r":"vein"},"colors":{"waste":"#8a5bb5","arterial":"#d0453f","venous":"#3f6fc4","dialysateLine":"#8cb9d6","machine":"#e9e6e1","machineLine":"#b8b2aa","capsule":"#a9625a"},"sections":{"corps":{"views":{"1":{"focus":["kidney_l","kidney_r","ureter_l","ureter_r","bladder"],"frame":["kidney_l","kidney_r","bladder"],"azimuth":180},"2":{"focus":["heart","aorta","arteries_abdomen","vena_cava_inferior","vena_cava_superior","kidney_l","kidney_r"],"frame":["heart","kidney_l","kidney_r"],"azimuth":20},"3":{"focus":["arteries_arm_l","veins_arm_l","heart","aorta","vena_cava_superior"],"frame":["arteries_arm_l","heart"],"azimuth":25}}},"circuit":{"views":{"0":{"focus":["arteries_arm_l","veins_arm_l"],"frame":["back"],"azimuth":25,"pad":1.2},"1":{"focus":["arteries_arm_l","veins_arm_l"],"frame":["arm"],"azimuth":30},"2":{"focus":["arteries_arm_l","veins_arm_l"],"frame":["pump"],"azimuth":10},"3":{"focus":["arteries_arm_l","veins_arm_l"],"frame":["filter"],"azimuth":15},"4":{"focus":["arteries_arm_l","veins_arm_l"],"frame":["back"],"azimuth":25,"pad":1.2}},"circuit":true},"echanges":{"views":{"0":{"focus":["small_intestine","colon","bladder","kidney_l","kidney_r"],"frame":["capd"],"azimuth":30,"pad":1.15,"mode":"capd","level":0.6},"1":{"focus":["small_intestine","colon","bladder","kidney_l","kidney_r"],"frame":["exit"],"azimuth":20,"mode":"capd","level":0.6},"2":{"focus":["small_intestine","colon","bladder","kidney_l","kidney_r"],"frame":["capd"],"azimuth":30,"pad":1.15,"mode":"capd","level":[0.05,1],"flow":"fill"},"3":{"focus":["small_intestine","colon","bladder","kidney_l","kidney_r"],"frame":["belly"],"azimuth":20,"mode":"capd","level":1},"4":{"focus":["small_intestine","colon","bladder","kidney_l","kidney_r"],"frame":["capd"],"azimuth":30,"pad":1.15,"mode":"capd","level":[1,0.05],"flow":"drain"},"5":{"focus":["small_intestine","colon","bladder","kidney_l","kidney_r"],"frame":["apd"],"azimuth":-30,"pad":1.15,"mode":"apd","level":[0.05,1],"flow":"apd"}},"pd":true,"extraKind":{"small_intestine":"gut","colon":"gut"}}}}</script>
 <style>
 .pt { transition: opacity .5s; }
 .kid { transition: opacity .4s; }
 .marker { transition: transform .25s; }
+.pool { transition: opacity .5s; }
 </style></head>
-<body>
+<body data-parcours="hd">
 <main>
   <header class="hero">
-    <h1>Comment marche <span class="cont">l'hémodialyse</span></h1>
-    <p>Où sont les reins, pourquoi on a besoin de la dialyse, le trajet du sang et ce qui se passe dans le filtre.</p>
+    <h1>Comment marche <span class="cont">la dialyse</span></h1>
+    <p>Où sont les reins, pourquoi on a besoin de la dialyse, puis les deux façons de la faire : l'hémodialyse et la dialyse péritonéale.</p>
   </header>
   <div class="rail" aria-hidden="true"></div>
   <div class="runner" aria-hidden="true"><svg viewBox="-13 -13 26 26"><ellipse rx="12" ry="12" fill="#d0453f"/><ellipse rx="6" ry="6" fill="#b3352f"/></svg></div>
@@ -180,16 +194,38 @@ footer a { color:inherit; }
   <div class="text">
     <p>Quand les reins filtrent moins bien, ce qu'ils devraient éliminer reste dans le sang : les <span class="k was">déchets</span> comme l'urée, le <span class="k pot">potassium</span>, l'<span class="k" style="color:#5a9bd8">eau</span> en trop. Faites glisser le curseur.</p>
       <p data-stage-text>Souvent aucun symptôme.</p>
-      <p>Quand le débit de filtration descend autour de 15 mL/min, il faut un traitement qui prenne le relais : l'<b>hémodialyse</b> (cette page), la dialyse péritonéale ou la greffe de rein.</p>
+      <p>Quand le débit de filtration descend autour de 15 mL/min, il faut un traitement qui prenne le relais : la <b>dialyse</b>, sous l'une de ses deux formes (section suivante), ou la <b>greffe de rein</b>.</p>
     
     <div class="figs"><div><b data-fig="dfg">120 mL/min</b><span>débit de filtration (DFG)</span></div><div><b data-fig="stade">G1</b><span>stade de la maladie rénale</span></div></div>
     <details class="pro"><summary>Pour le soignant</summary><p>Stades KDIGO selon le DFG (mL/min/1,73 m²) : G1 ≥ 90, G2 60–89, G3a 45–59, G3b 30–44, G4 15–29, G5 &lt; 15. La décision de débuter la dialyse repose sur la clinique (symptômes urémiques, surcharge hydrosodée, hyperkaliémie, acidose, dénutrition) plutôt que sur un seuil de DFG seul.</p>
       <p>La dialyse remplace l'épuration et l'équilibre hydrique, pas les fonctions endocrines : anémie (EPO), troubles minéraux et osseux (vitamine D, phosphore) restent à traiter. L'accumulation dessinée est schématique.</p></details>
   </div>
 </section>
-<section class="plan" id="circuit" data-plan="2" data-start="0">
+<section class="plan" id="choix" data-plan="2" data-start="1">
   <header class="plan-head">
-    <p class="kicker">03 · Le circuit</p>
+    <p class="kicker">03 · Deux façons</p>
+    <h2>Deux façons <span class="cont">de dialyser</span></h2>
+  </header>
+  <div class="art"><div class="compare">
+  <div class="compare-head"><span></span><b>Hémodialyse</b><b>Dialyse péritonéale</b></div>
+  <div class="compare-row"><span>Où</span><p>À l'hôpital ou dans un centre, parfois à domicile</p><p>À la maison, ou là où l'on se trouve (travail, vacances)</p></div><div class="compare-row"><span>Quand</span><p>3 séances de 4 h par semaine, en général</p><p>Tous les jours : 4 échanges dans la journée, ou une machine la nuit</p></div><div class="compare-row"><span>L'accès</span><p>Une fistule au bras, piquée à chaque séance</p><p>Un petit tuyau souple (cathéter) qui sort du ventre</p></div><div class="compare-row"><span>Qui fait les gestes</span><p>L'équipe soignante, le plus souvent</p><p>Vous ou un proche, après une formation ; une infirmière peut aider</p></div><div class="compare-row"><span>À savoir</span><p>Les jours sans séance, on surveille ce qu'on boit et mange</p><p>Il faut de la place pour les poches et une hygiène rigoureuse</p></div>
+</div></div>
+  <div class="text">
+    <p>Il y a deux façons de remplacer le travail des reins par une dialyse. Les deux nettoient le sang et retirent l'eau en trop. Elles diffèrent par l'endroit, le rythme, et ce que l'on fait soi-même.</p>
+  <p>Aucune n'est meilleure pour tout le monde : le choix se fait avec l'équipe, selon votre santé et votre façon de vivre. On peut aussi passer de l'une à l'autre. La <b>greffe de rein</b> se discute en parallèle.</p>
+  <div class="parcours" role="group" aria-label="Parcours affiché">
+    <button type="button" data-parcours="hd" aria-pressed="true">Voir l'hémodialyse</button>
+    <button type="button" data-parcours="dp" aria-pressed="false">Voir la dialyse péritonéale</button>
+  </div>
+    
+    
+    <details class="pro"><summary>Pour le soignant</summary><p>Choix partagé, après information sur toutes les options (HD en centre, unité d'autodialyse, HD à domicile, DPCA, DPA, greffe, traitement conservateur). La DP préserve mieux la fonction rénale résiduelle au début.</p>
+  <p>Freins habituels à la DP : chirurgie abdominale lourde ou adhérences, hernie non traitée, stomie, impossibilité de faire les échanges sans aide (une DP assistée par infirmier est possible), logement inadapté. Freins à l'HD : abord vasculaire impossible, mauvaise tolérance hémodynamique.</p></details>
+  </div>
+</section>
+<section class="plan" id="circuit" data-plan="3" data-start="0" data-branch="hd">
+  <header class="plan-head">
+    <p class="kicker">04 · Hémodialyse · le circuit</p>
     <h2>Le trajet du sang <span class="cont">pendant la séance</span></h2>
   </header>
   <div class="art"><div class="body3d" role="img" aria-label="Corps en 3D branché à une machine de dialyse : deux aiguilles dans la fistule de l'avant-bras gauche, une ligne rouge vers la pompe à galets, le filtre debout sur la machine, le piège à bulles, puis une ligne bleue qui ramène le sang au bras.">
@@ -204,9 +240,9 @@ footer a { color:inherit; }
     <details class="pro"><summary>Pour le soignant</summary><p>Volume sanguin traité ≈ Qb × durée (350 mL/min × 240 min). Surveillance per-dialytique : tension, pressions artérielle et veineuse, débit, signes de mauvaise tolérance (crampes, hypotension).</p></details>
   </div>
 </section>
-<section class="plan" id="filtre" data-plan="3" data-start="1">
+<section class="plan" id="filtre" data-plan="4" data-start="1" data-branch="hd">
   <header class="plan-head">
-    <p class="kicker">04 · Le filtre</p>
+    <p class="kicker">05 · Hémodialyse · le filtre</p>
     <h2>Ce qui se passe <span class="cont">dans le filtre</span></h2>
   </header>
   <div class="art">
@@ -246,8 +282,63 @@ footer a { color:inherit; }
     <details class="pro"><summary>Pour le soignant</summary><p>Calcul à un compartiment, patient de 70 kg (V ≈ 41 L), sans génération d'urée ni rebond : le Kt/V affiché est un peu optimiste. Cibles : spKt/V ≥ 1,2 par séance, idéalement ≈ 1,4, à 3 séances par semaine.</p></details>
   </div>
 </section>
+<section class="plan" id="echanges" data-plan="5" data-start="0" data-branch="dp">
+  <header class="plan-head">
+    <p class="kicker">04 · Dialyse péritonéale · les échanges</p>
+    <h2>Le ventre <span class="cont">comme filtre</span></h2>
+  </header>
+  <div class="art"><div class="body3d" role="img" aria-label="Corps en 3D, peau transparente : un cathéter souple sort du ventre sous le nombril et descend au fond du bassin. Le ventre se remplit d'un liquide bleu clair venu d'une poche accrochée en hauteur, puis se vide dans une poche posée au sol. La nuit, une petite machine posée sur une table fait les échanges.">
+  <canvas></canvas><p class="status">Chargement du corps en 3D…</p>
+  <div class="sex" role="group" aria-label="Corps affiché"><button type="button" data-sex="male" aria-pressed="true">Homme</button><button type="button" data-sex="female" aria-pressed="false">Femme</button></div>
+</div>
+<p class="hint3d">Faites tourner la vue avec le doigt ou la souris.</p></div>
+  <div class="text">
+    <p>Ici, pas de sang qui sort du corps : on fait entrer un liquide de nettoyage dans le ventre, on le laisse quelques heures, puis on le vide. Touchez les numéros sur le dessin.</p>
+    <ol class="steps"><li data-step="1"><button type="button"><span class="num">1</span><span><b>Le cathéter</b> · l'accès au ventre</span></button><div class="body"><p>Lors d'une petite opération, on place un tuyau souple et fin, le <b>cathéter</b>. Une partie est dans le ventre, au fond du bassin ; l'autre sort de la peau, sur le côté, sous le nombril. On attend en général environ 2 semaines avant de s'en servir. L'endroit où il sort de la peau se nettoie et se surveille chaque jour : c'est la principale porte d'entrée des infections.</p><details><summary>Pour le soignant</summary><p>Cathéter de Tenckhoff à deux manchons (profond dans le muscle grand droit, superficiel sous-cutané), extrémité dans le cul-de-sac de Douglas, émergence orientée vers le bas. Délai avant utilisation conseillé d'environ 14 jours, sauf démarrage urgent à petits volumes en décubitus.</p></details></div></li><li data-step="2"><button type="button"><span class="num">2</span><span><b>Remplir</b> · l'infusion</span></button><div class="body"><p>On branche une poche de liquide de dialyse, tiède, d'environ <b>2 litres</b>. Placée en hauteur, elle se vide dans le ventre par simple gravité, en une dizaine de minutes. Le ventre se remplit comme une poche d'eau : c'est une sensation de ventre plein, pas une douleur.</p><details><summary>Pour le soignant</summary><p>Volume habituel 1,5–2,5 L selon la tolérance et la surface corporelle. Système en Y à double poche, purge avant remplissage pour limiter le risque de péritonite.</p></details></div></li><li data-step="3"><button type="button"><span class="num">3</span><span><b>Attendre</b> · la stase</span></button><div class="body"><p>Le liquide reste dans le ventre 4 à 6 heures, pendant que vous vivez normalement. À travers la paroi du ventre, il se charge des déchets du sang et attire l'eau en trop (voir la section suivante).</p><details><summary>Pour le soignant</summary><p>Stase diurne de 4–6 h en DPCA ; stase longue nocturne, souvent avec icodextrine pour maintenir l'ultrafiltration.</p></details></div></li><li data-step="4"><button type="button"><span class="num">4</span><span><b>Vider</b> · le drainage</span></button><div class="body"><p>On vide le liquide usé, chargé de déchets, dans une poche posée au sol : là encore, c'est la gravité qui fait le travail. Puis on remplit avec une poche neuve. Un échange complet prend environ 30 minutes, 4 fois par jour : c'est la <b>DPCA</b>.</p><details><summary>Pour le soignant</summary><p>Le liquide drainé doit être clair : un liquide trouble, avec ou sans douleur abdominale ou fièvre, fait évoquer une péritonite et justifie un appel immédiat à l'équipe.</p></details></div></li><li data-step="5"><button type="button"><span class="num">5</span><span><b>La nuit, avec une machine</b> · la DPA</span></button><div class="body"><p>Autre façon de faire : une petite machine, la <b>cycleuse</b>, fait les échanges toute seule pendant la nuit, pendant 8 à 10 heures de sommeil. On s'y branche le soir et on se débranche le matin. Les journées restent libres, parfois avec du liquide gardé dans le ventre.</p><details><summary>Pour le soignant</summary><p>DPA : 3 à 5 cycles nocturnes, stase diurne possible (« dernier remplissage »). Adéquation : Kt/V urée hebdomadaire total ≥ 1,7, associé à l'état clinique et à la volémie.</p></details></div></li></ol>
+    <div class="figs"><div><b>≈ 2 L</b><span>de liquide par échange</span></div><div><b>4 × / jour</b><span>en DPCA, ou la nuit en DPA</span></div></div>
+    <details class="pro"><summary>Pour le soignant</summary><p>DPCA : échanges manuels diurnes ; DPA : cycleuse nocturne. Surveillance : aspect du liquide drainé, émergence du cathéter, poids, tension, ultrafiltration quotidienne, diurèse résiduelle.</p></details>
+  </div>
+</section>
+<section class="plan" id="membrane" data-plan="6" data-start="1" data-branch="dp">
+  <header class="plan-head">
+    <p class="kicker">05 · Dialyse péritonéale · la membrane</p>
+    <h2>Ce qui se passe <span class="cont">à travers le ventre</span></h2>
+  </header>
+  <div class="art">
+  <svg viewBox="0 0 400 360" role="img" aria-labelledby="dpm">
+    <title id="dpm">Gros plan sur la paroi du ventre : en haut un petit vaisseau où le sang circule, au milieu la membrane (le péritoine), en bas le liquide de dialyse. L'urée, le potassium et l'eau en trop passent du sang vers le liquide ; le glucose du liquide attire l'eau, et une partie passe dans le sang ; les globules restent dans le sang.</title>
+    <g class="seg" data-step="1 4"><rect x="0" y="66" width="400" height="78" fill="#fae2de"/>
+      <path class="flow slow" d="M0,140 L400,140" style="stroke:#e9a39b;stroke-width:2"/>
+      <text x="8" y="58" class="zone">petit vaisseau dans la paroi du ventre · sang →</text></g>
+    <rect x="0" y="144" width="400" height="44" fill="#f4e7df"/>
+    <text x="8" y="171" class="zone">tissu de la paroi</text>
+    <g class="seg" data-step="2 3"><rect x="0" y="194" width="400" height="140" fill="#cfe6f4"/>
+      <text x="392" y="326" text-anchor="end" class="zone">liquide de dialyse, dans le ventre</text><circle class="pool" data-th="0.017" cx="371.4" cy="272.5" r="2.4" fill="#8a5bb5" opacity=".55"/><circle class="pool" data-th="0.050" cx="268.1" cy="268.0" r="2.4" fill="#8a5bb5" opacity=".55"/><circle class="pool" data-th="0.083" cx="334.2" cy="259.7" r="2.4" fill="#8a5bb5" opacity=".55"/><circle class="pool" data-th="0.117" cx="362.5" cy="321.8" r="2.4" fill="#8a5bb5" opacity=".55"/><circle class="pool" data-th="0.150" cx="171.7" cy="301.2" r="2.4" fill="#8a5bb5" opacity=".55"/><circle class="pool" data-th="0.183" cx="203.0" cy="236.8" r="2.4" fill="#8a5bb5" opacity=".55"/><circle class="pool" data-th="0.217" cx="28.2" cy="217.7" r="2.4" fill="#8a5bb5" opacity=".55"/><circle class="pool" data-th="0.250" cx="324.3" cy="224.0" r="2.4" fill="#8a5bb5" opacity=".55"/><circle class="pool" data-th="0.283" cx="143.3" cy="272.6" r="2.4" fill="#8a5bb5" opacity=".55"/><circle class="pool" data-th="0.317" cx="153.1" cy="263.9" r="2.4" fill="#8a5bb5" opacity=".55"/><circle class="pool" data-th="0.350" cx="50.3" cy="253.7" r="2.4" fill="#8a5bb5" opacity=".55"/><circle class="pool" data-th="0.383" cx="76.3" cy="275.0" r="2.4" fill="#8a5bb5" opacity=".55"/><circle class="pool" data-th="0.417" cx="219.3" cy="313.7" r="2.4" fill="#8a5bb5" opacity=".55"/><circle class="pool" data-th="0.450" cx="47.4" cy="319.7" r="2.4" fill="#8a5bb5" opacity=".55"/><circle class="pool" data-th="0.483" cx="387.7" cy="297.2" r="2.4" fill="#8a5bb5" opacity=".55"/><circle class="pool" data-th="0.517" cx="224.8" cy="252.6" r="2.4" fill="#8a5bb5" opacity=".55"/><circle class="pool" data-th="0.550" cx="337.2" cy="283.1" r="2.4" fill="#8a5bb5" opacity=".55"/><circle class="pool" data-th="0.583" cx="200.9" cy="245.6" r="2.4" fill="#8a5bb5" opacity=".55"/><circle class="pool" data-th="0.617" cx="212.5" cy="240.2" r="2.4" fill="#8a5bb5" opacity=".55"/><circle class="pool" data-th="0.650" cx="375.7" cy="274.6" r="2.4" fill="#8a5bb5" opacity=".55"/><circle class="pool" data-th="0.683" cx="355.9" cy="228.2" r="2.4" fill="#8a5bb5" opacity=".55"/><circle class="pool" data-th="0.717" cx="70.5" cy="317.8" r="2.4" fill="#8a5bb5" opacity=".55"/><circle class="pool" data-th="0.750" cx="272.5" cy="243.7" r="2.4" fill="#8a5bb5" opacity=".55"/><circle class="pool" data-th="0.783" cx="324.1" cy="252.0" r="2.4" fill="#8a5bb5" opacity=".55"/><circle class="pool" data-th="0.817" cx="344.0" cy="265.2" r="2.4" fill="#8a5bb5" opacity=".55"/><circle class="pool" data-th="0.850" cx="203.4" cy="237.4" r="2.4" fill="#8a5bb5" opacity=".55"/><circle class="pool" data-th="0.883" cx="48.2" cy="299.8" r="2.4" fill="#8a5bb5" opacity=".55"/><circle class="pool" data-th="0.917" cx="341.9" cy="240.9" r="2.4" fill="#8a5bb5" opacity=".55"/><circle class="pool" data-th="0.950" cx="297.8" cy="249.4" r="2.4" fill="#8a5bb5" opacity=".55"/><circle class="pool" data-th="0.983" cx="337.5" cy="259.8" r="2.4" fill="#8a5bb5" opacity=".55"/></g>
+    <path d="M0,66 L400,66 M0,144 L400,144" stroke="#d98f86" stroke-width="2"/>
+    <path d="M0,194 L400,194" stroke="#8c7a70" stroke-width="4" stroke-dasharray="7 4"/>
+    <text x="8" y="210" class="zone">membrane (péritoine)</text>
+    <g class="drop"><ellipse rx="9" ry="5.5" fill="#d0453f"/><animateMotion dur="8s" begin="0.00s" repeatCount="indefinite" path="M-20,78.0 L420,78.0"/></g><g class="drop"><ellipse rx="9" ry="5.5" fill="#d0453f"/><animateMotion dur="8s" begin="-1.14s" repeatCount="indefinite" path="M-20,102.1 L420,102.1"/></g><g class="drop"><ellipse rx="9" ry="5.5" fill="#d0453f"/><animateMotion dur="8s" begin="-2.29s" repeatCount="indefinite" path="M-20,94.8 L420,94.8"/></g><g class="drop"><ellipse rx="9" ry="5.5" fill="#d0453f"/><animateMotion dur="8s" begin="-3.43s" repeatCount="indefinite" path="M-20,80.4 L420,80.4"/></g><g class="drop"><ellipse rx="9" ry="5.5" fill="#d0453f"/><animateMotion dur="8s" begin="-4.57s" repeatCount="indefinite" path="M-20,124.5 L420,124.5"/></g><g class="drop"><ellipse rx="9" ry="5.5" fill="#d0453f"/><animateMotion dur="8s" begin="-5.71s" repeatCount="indefinite" path="M-20,100.1 L420,100.1"/></g><g class="drop"><ellipse rx="9" ry="5.5" fill="#d0453f"/><animateMotion dur="8s" begin="-6.86s" repeatCount="indefinite" path="M-20,105.9 L420,105.9"/></g><g class="drop"><circle r="2.6" fill="#8a5bb5"/><animateMotion dur="9s" begin="0.00s" repeatCount="indefinite" path="M-12,103.2 L40.0,103.2 L58.0,258.9 L412,264.9"/></g><g class="drop"><circle r="2.6" fill="#8a5bb5"/><animateMotion dur="9s" begin="-1.13s" repeatCount="indefinite" path="M-12,93.2 L194.5,93.2 L212.5,230.5 L412,236.5"/></g><g class="drop"><circle r="2.6" fill="#8a5bb5"/><animateMotion dur="9s" begin="-2.25s" repeatCount="indefinite" path="M-12,116.5 L99.0,116.5 L117.0,221.7 L412,227.7"/></g><g class="drop"><circle r="2.6" fill="#8a5bb5"/><animateMotion dur="9s" begin="-3.38s" repeatCount="indefinite" path="M-12,98.5 L253.5,98.5 L271.5,271.9 L412,277.9"/></g><g class="drop"><circle r="2.6" fill="#8a5bb5"/><animateMotion dur="9s" begin="-4.50s" repeatCount="indefinite" path="M-12,122.6 L158.0,122.6 L176.0,248.9 L412,254.9"/></g><g class="drop"><circle r="2.6" fill="#8a5bb5"/><animateMotion dur="9s" begin="-5.63s" repeatCount="indefinite" path="M-12,82.6 L62.5,82.6 L80.5,230.4 L412,236.4"/></g><g class="drop"><circle r="2.6" fill="#8a5bb5"/><animateMotion dur="9s" begin="-6.75s" repeatCount="indefinite" path="M-12,117.7 L217.0,117.7 L235.0,272.3 L412,278.3"/></g><g class="drop"><circle r="2.6" fill="#8a5bb5"/><animateMotion dur="9s" begin="-7.88s" repeatCount="indefinite" path="M-12,107.9 L121.5,107.9 L139.5,259.6 L412,265.6"/></g><g class="drop"><circle r="2.6" fill="#8a5bb5"/><animateMotion dur="8s" begin="-0.80s" repeatCount="indefinite" path="M-12,90.7 L412,90.7"/></g><g class="drop"><circle r="2.6" fill="#8a5bb5"/><animateMotion dur="8s" begin="-2.80s" repeatCount="indefinite" path="M-12,94.6 L412,94.6"/></g><g class="drop"><circle r="2.6" fill="#8a5bb5"/><animateMotion dur="8s" begin="-4.80s" repeatCount="indefinite" path="M-12,121.0 L412,121.0"/></g><g class="drop"><circle r="2.6" fill="#8a5bb5"/><animateMotion dur="8s" begin="-6.80s" repeatCount="indefinite" path="M-12,78.6 L412,78.6"/></g><g class="drop"><circle r="3" fill="#3c9a6a"/><animateMotion dur="9.5s" begin="-1.19s" repeatCount="indefinite" path="M-12,88.4 L117.3,88.4 L135.3,270.5 L412,276.5"/></g><g class="drop"><circle r="3" fill="#3c9a6a"/><animateMotion dur="9.5s" begin="-3.56s" repeatCount="indefinite" path="M-12,116.5 L271.8,116.5 L289.8,207.5 L412,213.5"/></g><g class="drop"><circle r="3" fill="#3c9a6a"/><animateMotion dur="9.5s" begin="-5.94s" repeatCount="indefinite" path="M-12,98.7 L176.2,98.7 L194.2,305.3 L412,311.3"/></g><g class="drop"><circle r="3" fill="#3c9a6a"/><animateMotion dur="9.5s" begin="-8.31s" repeatCount="indefinite" path="M-12,106.2 L80.7,106.2 L98.7,216.9 L412,222.9"/></g><g class="drop"><circle r="3" fill="#3c9a6a"/><animateMotion dur="8s" begin="-0.53s" repeatCount="indefinite" path="M-12,111.0 L412,111.0"/></g><g class="drop"><circle r="3" fill="#3c9a6a"/><animateMotion dur="8s" begin="-3.20s" repeatCount="indefinite" path="M-12,129.8 L412,129.8"/></g><g class="drop"><circle r="3" fill="#3c9a6a"/><animateMotion dur="8s" begin="-5.87s" repeatCount="indefinite" path="M-12,95.3 L412,95.3"/></g><g class="drop"><circle r="3.4" fill="#5a9bd8"/><animateMotion dur="8.5s" begin="-0.43s" repeatCount="indefinite" path="M-12,126.7 L78.6,126.7 L96.6,208.1 L412,214.1"/></g><g class="drop"><circle r="3.4" fill="#5a9bd8"/><animateMotion dur="8.5s" begin="-2.13s" repeatCount="indefinite" path="M-12,116.7 L233.1,116.7 L251.1,296.5 L412,302.5"/></g><g class="drop"><circle r="3.4" fill="#5a9bd8"/><animateMotion dur="8.5s" begin="-3.83s" repeatCount="indefinite" path="M-12,129.3 L137.6,129.3 L155.6,238.1 L412,244.1"/></g><g class="drop"><circle r="3.4" fill="#5a9bd8"/><animateMotion dur="8.5s" begin="-5.53s" repeatCount="indefinite" path="M-12,87.0 L42.1,87.0 L60.1,295.5 L412,301.5"/></g><g class="drop"><circle r="3.4" fill="#5a9bd8"/><animateMotion dur="8.5s" begin="-7.22s" repeatCount="indefinite" path="M-12,129.2 L196.6,129.2 L214.6,288.0 L412,294.0"/></g><g class="drop"><rect x="-3.2" y="-3.2" width="6.4" height="6.4" rx="1.2" transform="rotate(45)" fill="#c9a227"/><animateMotion dur="11s" begin="0.00s" repeatCount="indefinite" path="M-12,318.0 L60.0,318.0 L74.0,121.2 L412,121.2"/></g><g class="drop"><rect x="-3.2" y="-3.2" width="6.4" height="6.4" rx="1.2" transform="rotate(45)" fill="#c9a227"/><animateMotion dur="14s" begin="-1.56s" repeatCount="indefinite" path="M-12,254.3 L412,258.3"/></g><g class="drop"><rect x="-3.2" y="-3.2" width="6.4" height="6.4" rx="1.2" transform="rotate(45)" fill="#c9a227"/><animateMotion dur="14s" begin="-3.11s" repeatCount="indefinite" path="M-12,234.6 L412,238.6"/></g><g class="drop"><rect x="-3.2" y="-3.2" width="6.4" height="6.4" rx="1.2" transform="rotate(45)" fill="#c9a227"/><animateMotion dur="11s" begin="-3.67s" repeatCount="indefinite" path="M-12,274.9 L265.0,274.9 L279.0,79.3 L412,79.3"/></g><g class="drop"><rect x="-3.2" y="-3.2" width="6.4" height="6.4" rx="1.2" transform="rotate(45)" fill="#c9a227"/><animateMotion dur="14s" begin="-6.22s" repeatCount="indefinite" path="M-12,312.6 L412,316.6"/></g><g class="drop"><rect x="-3.2" y="-3.2" width="6.4" height="6.4" rx="1.2" transform="rotate(45)" fill="#c9a227"/><animateMotion dur="14s" begin="-7.78s" repeatCount="indefinite" path="M-12,299.1 L412,303.1"/></g><g class="drop"><rect x="-3.2" y="-3.2" width="6.4" height="6.4" rx="1.2" transform="rotate(45)" fill="#c9a227"/><animateMotion dur="11s" begin="-7.33s" repeatCount="indefinite" path="M-12,245.4 L229.9,245.4 L243.9,125.2 L412,125.2"/></g><g class="drop"><rect x="-3.2" y="-3.2" width="6.4" height="6.4" rx="1.2" transform="rotate(45)" fill="#c9a227"/><animateMotion dur="14s" begin="-10.89s" repeatCount="indefinite" path="M-12,206.1 L412,210.1"/></g><g class="drop"><rect x="-3.2" y="-3.2" width="6.4" height="6.4" rx="1.2" transform="rotate(45)" fill="#c9a227"/><animateMotion dur="14s" begin="-12.44s" repeatCount="indefinite" path="M-12,280.6 L412,284.6"/></g>
+    <g transform="translate(14 352)">
+      <circle cx="4" cy="-4" r="3" fill="#8a5bb5"/><text x="11" y="0">urée</text>
+      <circle cx="48" cy="-4" r="3" fill="#3c9a6a"/><text x="55" y="0">potassium</text>
+      <circle cx="120" cy="-4" r="3.4" fill="#5a9bd8"/><text x="127" y="0">eau</text>
+      <rect x="153" y="-7.2" width="6" height="6" rx="1.2" transform="rotate(45 156 -4.2)" fill="#c9a227"/><text x="165" y="0">glucose</text>
+      <ellipse cx="224" cy="-4" rx="6" ry="4" fill="#d0453f"/><text x="233" y="0">globule</text>
+    </g>
+    <g class="pin" data-step="1" transform="translate(300 194)" tabindex="0" role="button" aria-label="Étape 1"><circle r="11"/><text y="4" text-anchor="middle">1</text></g>
+    <g class="pin" data-step="2" transform="translate(60 260)" tabindex="0" role="button" aria-label="Étape 2"><circle r="11"/><text y="4" text-anchor="middle">2</text></g>
+    <g class="pin" data-step="3" transform="translate(200 300)" tabindex="0" role="button" aria-label="Étape 3"><circle r="11"/><text y="4" text-anchor="middle">3</text></g>
+    <g class="pin" data-step="4" transform="translate(360 100)" tabindex="0" role="button" aria-label="Étape 4"><circle r="11"/><text y="4" text-anchor="middle">4</text></g>
+  </svg><div class="control"><label for="stase">Temps passé dans le ventre <output id="stase-out">4 h 00</output></label><input id="stase" type="range" min="0" max="480" step="15" value="240"></div></div>
+  <div class="text">
+    <p>La paroi du ventre fait le travail du filtre. Touchez les numéros sur le dessin, et faites varier le temps passé par le liquide dans le ventre.</p>
+    <ol class="steps"><li data-step="1" class="on"><button type="button"><span class="num">1</span><span><b>Échanger</b> · la diffusion</span></button><div class="body"><p>Le ventre est tapissé d'une fine membrane pleine de petits vaisseaux, le <b>péritoine</b>. Elle joue le rôle du filtre : l'<span class="k was">urée</span>, le <span class="k pot">potassium</span> et les autres déchets passent du sang vers le liquide, où il y en a moins. Les globules, trop gros, restent dans le sang.</p><details><summary>Pour le soignant</summary><p>Transport diffusif à travers l'endothélium capillaire et l'interstitium (modèle à trois pores). La surface et la perméabilité varient d'un patient à l'autre : le PET les caractérise.</p></details></div></li><li data-step="2"><button type="button"><span class="num">2</span><span><b>Attirer l'eau</b> · l'ultrafiltration par osmose</span></button><div class="body"><p>Le liquide contient du sucre (<span class="k" style="color:#c9a227">glucose</span>). Comme il est plus concentré que le sang, il attire l'<span class="k" style="color:#5a9bd8">eau</span> en trop à travers la membrane. Plus la poche est sucrée, plus elle retire d'eau.</p><details><summary>Pour le soignant</summary><p>Poches à 1,36 / 2,27 / 3,86 % de glucose. L'icodextrine (polymère peu absorbé) maintient l'ultrafiltration pendant les longues stases. Les solutions hypertoniques abîment le péritoine à long terme : on les réserve au besoin.</p></details></div></li><li data-step="3"><button type="button"><span class="num">3</span><span><b>Se saturer</b> · l'équilibre</span></button><div class="body"><p>Au fil des heures, le liquide se rapproche du sang : il se charge de moins en moins vite. C'est pour cela qu'on le change plusieurs fois par jour. Faites glisser le curseur pour voir à quel point il est chargé.</p><details><summary>Pour le soignant</summary><p>Courbe affichée : D/P(t) = 1 − e^(−t/τ), τ calé sur les D/P moyens à 4 h du PET (urée ≈ 0,9, créatinine ≈ 0,65). Les transporteurs rapides s'équilibrent plus tôt et perdent leur ultrafiltration : stases courtes, DPA.</p></details></div></li><li data-step="4"><button type="button"><span class="num">4</span><span><b>Le sucre absorbé</b> · un effet à connaître</span></button><div class="body"><p>Une partie du sucre du liquide passe dans le sang. Cela apporte des calories : on peut prendre du poids, et chez une personne diabétique, le traitement est parfois à ajuster.</p><details><summary>Pour le soignant</summary><p>Absorption de glucose variable selon la prescription et le transport ; surveiller poids, glycémie, bilan lipidique. L'icodextrine interfère avec certains lecteurs de glycémie (GDH-PQQ).</p></details></div></li></ol>
+    <div class="figs"><div><b data-fig="dpu">90 %</b><span>le liquide s'est chargé en urée, par rapport au sang</span></div><div><b data-fig="dpc">65 %</b><span>pareil pour la créatinine, plus lente</span></div></div>
+    <details class="pro"><summary>Pour le soignant</summary><p>Courbe à une exponentielle calée sur les D/P moyens du PET à 4 h : indicative, le transport péritonéal varie d'un patient à l'autre. Adéquation : Kt/V urée hebdomadaire total ≥ 1,7, à interpréter avec la clinique.</p></details>
+  </div>
+</section>
   <footer>
-    <p><span class="k art">rouge</span> sang qui sort du bras · <span class="k vei">bleu</span> sang qui revient · <span class="k dia">bleu clair</span> dialysat. Schémas simplifiés, chiffres indicatifs pour un adulte.</p>
+    <p><span class="k art">rouge</span> sang qui sort du bras · <span class="k vei">bleu</span> sang qui revient · <span class="k dia">bleu clair</span> liquide de dialyse · <span class="k" style="color:#c9a227">doré</span> glucose. Schémas simplifiés, chiffres indicatifs pour un adulte.</p>
     <p>Support pédagogique. Ne remplace ni l'avis du médecin ni les recommandations en vigueur.</p>
     <p>Corps en 3D : <a href="https://github.com/MervinR07/open-anatomy-3d">open-anatomy-3d</a>, d'après BodyParts3D © The Database Center for Life Science (CC BY 4.0) ; organes féminins : Human Reference Atlas 3D, HuBMAP (CC BY 4.0) ; corps féminin : MakeHuman (CC0). Modèle sous licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr">CC BY 4.0</a>, modifié ici : couleurs, transparence et structures masquées.</p>
   </footer>
@@ -274,12 +365,23 @@ document.querySelectorAll(".plan").forEach((plan) => {
   });
   if (plan.dataset.start !== "0") step(1);
 });
+// Parcours hémodialyse (hd) ou dialyse péritonéale (dp), gardé dans l'URL : ?parcours=dp.
+function parcours(p) {
+  document.body.dataset.parcours = p;
+  document.querySelectorAll("[data-parcours]:not(body)").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.parcours === p)));
+  const url = new URL(location.href);
+  url.searchParams.set("parcours", p);
+  history.replaceState(null, "", url);
+}
+document.querySelectorAll("button[data-parcours]").forEach((b) => b.addEventListener("click", () => parcours(b.dataset.parcours)));
+parcours(new URLSearchParams(location.search).get("parcours") === "dp" ? "dp" : "hd");
 // Le fil court d'un titre de section au suivant sans les traverser ; le globule suit le milieu
 // de l'écran le long du fil et s'efface en passant sous un titre.
 const rail = document.querySelector(".rail"), runner = document.querySelector(".runner");
 let heads = [], end = 0;
 function layoutRail() {
-  const all = [...document.querySelectorAll(".plan")];
+  // Les sections de l'autre parcours sont masquées (offsetParent nul) : le fil les ignore.
+  const all = [...document.querySelectorAll(".plan")].filter((p) => p.offsetParent);
   if (!all.length) return;
   heads = all.map((p) => { const h = p.querySelector(".plan-head"); return [p.offsetTop + h.offsetTop, p.offsetTop + h.offsetTop + h.offsetHeight]; });
   const z = all[all.length - 1];
@@ -361,8 +463,28 @@ still.addEventListener("change", pause); pause();
   duree.addEventListener("input", dose); qb.addEventListener("input", dose);
   dose();
 })();
+
+(() => {
+  const plan = document.getElementById("membrane");
+  if (!plan) return;
+  const T = {"creatinine":0.65,"uree":0.9};
+  const dp = (h, s) => 1 - Math.exp(-h / (-4 / Math.log(1 - T[s])));
+  const input = plan.querySelector("#stase");
+  const pool = [...plan.querySelectorAll(".pool")];
+  const fmt = (n) => Math.round(n * 100) + " %";
+  function update() {
+    const min = Number(input.value), h = min / 60;
+    plan.querySelector("#stase-out").textContent = Math.floor(min / 60) + " h " + String(min % 60).padStart(2, "0");
+    const u = dp(h, "uree");
+    plan.querySelector('[data-fig="dpu"]').textContent = fmt(u);
+    plan.querySelector('[data-fig="dpc"]').textContent = fmt(dp(h, "creatinine"));
+    pool.forEach((p) => (p.style.opacity = Number(p.dataset.th) < u ? 0.55 : 0));
+  }
+  input.addEventListener("input", update);
+  update();
+})();
 </script>
-<script type="module">// Vues 3D de la page (sections « Où » et « Le circuit »). Module navigateur inliné tel quel par
+<script type="module">// Vues 3D de la page (« Où », « Le circuit », « Les échanges » de la dialyse péritonéale). Module navigateur inliné tel quel par
 // build.mjs ; la configuration (couleurs, étapes, URL du modèle) arrive dans #cfg3d.
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -387,14 +509,16 @@ function fetchBody(sex) {
   return sources[sex];
 }
 
-function dress(gltf) {
+// extra : structures montrées en plus dans une seule vue (les intestins pour la DP).
+function dress(gltf, extra = {}) {
   const root = gltf.scene.clone(true);
-  const meshes = {}, all = [];
+  const kinds = { ...CFG.kind, ...extra };
+  const meshes = {}, all = [], skin = [];
   root.traverse((o) => {
     if (!o.isMesh) return;
     const system = o.parent?.name;
-    const named = Boolean(CFG.kind[o.name]);
-    const kind = CFG.kind[o.name] ?? (system === "skin" || system === "skeleton" ? system : null);
+    const named = Boolean(kinds[o.name]);
+    const kind = kinds[o.name] ?? (system === "skin" || system === "skeleton" ? system : null);
     if (!kind) { o.visible = false; return; }
     const look = CFG.look[kind];
     o.material = new THREE.MeshStandardMaterial({ color: look.color, roughness: 0.6 });
@@ -402,10 +526,11 @@ function dress(gltf) {
     // Peau et squelette, transparents, se dessinent après le reste.
     if (look.opacity) o.renderOrder = system === "skin" ? 3 : 2;
     if (named) meshes[o.name] = o;
+    if (system === "skin") skin.push(o);
     all.push(o);
   });
   root.updateMatrixWorld(true);
-  return { root, meshes, all };
+  return { root, meshes, all, skin };
 }
 
 const mat = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.5, ...extra });
@@ -434,20 +559,40 @@ const tAt = (curve, point) => {
 };
 
 // Particules qui avancent le long d'une courbe, entrent par un bout et sortent par l'autre.
+// À l'arrêt (active = false), celles qui sont en route finissent leur trajet et sortent ;
+// aucune ne disparaît en plein tuyau.
 function flow(curve, count, radius, color, period) {
   const mesh = new THREE.InstancedMesh(new THREE.SphereGeometry(radius, 10, 8), mat(color, { emissive: color, emissiveIntensity: 0.25 }), count);
   mesh.renderOrder = 1;
-  const m = new THREE.Matrix4();
-  const tick = (time) => {
+  const m = new THREE.Matrix4(), hidden = new THREE.Matrix4().makeScale(0, 0, 0);
+  const t = Array.from({ length: count }, (_, i) => i / count);
+  const out = Array(count).fill(false);
+  const f = { mesh, active: true };
+  let last = null;
+  f.tick = (time) => {
+    const dt = last === null ? 0 : Math.min(0.1, time - last);
+    last = time;
     for (let i = 0; i < count; i++) {
-      const t = (i / count + time / period) % 1;
-      m.setPosition(curve.getPointAt(t));
+      if (out[i]) {
+        if (!f.active) { mesh.setMatrixAt(i, hidden); continue; }
+        out[i] = false;
+        t[i] = -i / count;
+      }
+      t[i] += dt / period;
+      if (t[i] >= 1) {
+        if (f.active) t[i] -= 1;
+        else { out[i] = true; mesh.setMatrixAt(i, hidden); continue; }
+      }
+      if (t[i] < 0) { mesh.setMatrixAt(i, hidden); continue; }
+      m.setPosition(curve.getPointAt(t[i]));
       mesh.setMatrixAt(i, m);
     }
     mesh.instanceMatrix.needsUpdate = true;
   };
-  tick(0);
-  return { mesh, tick };
+  // Arrêt immédiat, tuyau vide : utilisé quand la vue change d'un coup (pas en animation).
+  f.empty = () => { out.fill(true); t.fill(0); f.active = false; for (let i = 0; i < count; i++) mesh.setMatrixAt(i, hidden); mesh.instanceMatrix.needsUpdate = true; };
+  f.tick(0);
+  return f;
 }
 
 // La machine et le circuit sanguin, branchés sur l'avant-bras gauche du corps donné.
@@ -665,6 +810,186 @@ function buildCircuit(body) {
   return { group: g, anchors, pins, tick };
 }
 
+// Dialyse péritonéale : cathéter, liquide dans le ventre, poches (DPCA) ou cycleuse (DPA).
+// Tout est placé à partir des repères du corps (reins, vessie, peau du ventre).
+function buildPD(body) {
+  const C = CFG.colors;
+  const { kidney_l: kl, kidney_r: kr, bladder } = body.meshes;
+  if (!kl || !kr || !bladder || !body.skin.length) return null;
+  const centerOf = (o) => new THREE.Box3().setFromObject(o).getCenter(V(0, 0, 0));
+  const K = centerOf(kl).add(centerOf(kr)).multiplyScalar(0.5);
+  const B = centerOf(bladder);
+  const skin = body.skin.flatMap(worldVerts);
+  const frontAt = (x, y, r = 0.015) => {
+    const near = skin.filter((v) => Math.abs(v.x - x) < r && Math.abs(v.y - y) < r);
+    return near.length ? Math.max(...near.map((v) => v.z)) : null;
+  };
+  const reach = Math.max(...skin.filter((v) => v.y > 0.6 && v.y < 1.2).map((v) => Math.abs(v.x)));
+  // Nombril : quelques centimètres sous le milieu des reins (L3–L4), à la surface du ventre.
+  const yN = K.y - 0.07;
+  const zF = frontAt(0, yN) ?? K.z + 0.15;
+  const side = 1;
+  const E = V(side * 0.07, yN - 0.05, 0);
+  E.z = (frontAt(E.x, E.y) ?? zF) + 0.002;
+  const I = V(side * 0.035, yN - 0.02, zF - 0.035);
+  const tm = V(side * 0.055, yN - 0.03, zF - 0.012);
+  const T = V(0, B.y + 0.015, B.z - 0.05);
+  const mid = V(side * 0.02, (I.y + T.y) / 2, zF - 0.07);
+  const out1 = E.clone().add(V(side * 0.005, -0.04, 0.03));
+  const Cn = E.clone().add(V(side * 0.02, -0.12, 0.07));
+  const Y = Cn.clone().add(V(side * 0.07, -0.06, 0.05));
+  const inside = [E, tm, I, mid, T];
+
+  const g = new THREE.Group();
+  const capd = new THREE.Group(), apd = new THREE.Group();
+  g.add(capd, apd);
+
+  // Cathéter : sous la peau (tunnel), puis dans le ventre jusqu'au bas du bassin.
+  const cath = new THREE.CatmullRomCurve3([out1, ...inside], false, "centripetal");
+  g.add(tubeOf(cath, 0, 1, 0.0032, glass("#ffffff", 0.9)));
+  const coil = new THREE.Mesh(new THREE.TorusGeometry(0.012, 0.0032, 8, 32), glass("#ffffff", 0.9));
+  coil.position.copy(T);
+  coil.rotation.y = Math.PI / 2;
+  g.add(coil);
+  const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.012, 14), mat("#d9cfc0"));
+  cuff.position.copy(tm);
+  g.add(cuff);
+
+  // Liquide dans le ventre : un volume dont le niveau monte et descend (plan de coupe).
+  const R = V(0.105, Math.max(0.09, (K.y - B.y) / 2 + 0.02), 0.07);
+  const L = V(0, (K.y + B.y) / 2 - 0.01, zF - 0.09);
+  const cut = new THREE.Plane(V(0, -1, 0), L.y);
+  const pool = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 28), mat("#8fc3e6", { transparent: true, opacity: 0.5, depthWrite: false, clippingPlanes: [cut], side: THREE.DoubleSide }));
+  pool.scale.copy(R);
+  pool.position.copy(L);
+  pool.renderOrder = 1;
+  g.add(pool);
+
+  // DPCA : poche neuve sur une potence, poche de vidange au sol, raccord en Y.
+  const px = side * (reach + 0.22), pz = 0.12;
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 1.85, 12), mat("#9aa0aa", { metalness: 0.5 }));
+  pole.position.set(px, 0.925, pz);
+  const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.025, 30), mat("#7d828b"));
+  foot.position.set(px, 0.0125, pz);
+  const hook = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.008, 0.008), mat("#9aa0aa"));
+  hook.position.set(px - side * 0.06, 1.82, pz);
+  capd.add(pole, foot, hook);
+  const bag = (w, h, d, color) => {
+    const grp = new THREE.Group();
+    grp.add(new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, Math.min(d, w) / 2.2), glass(color, 0.55)));
+    grp.add(new THREE.Mesh(new RoundedBoxGeometry(w + 0.006, h + 0.006, d * 0.4, 2, 0.003), glass("#ffffff", 0.35)));
+    return grp;
+  };
+  const full = bag(0.17, 0.25, 0.04, "#9fcbe8");
+  const fullAt = V(px - side * 0.12, 1.66, pz);
+  full.position.copy(fullAt);
+  const drainBag = bag(0.25, 0.17, 0.035, "#cbb8dd");
+  drainBag.rotation.x = -Math.PI / 2;
+  const drainAt = V(side * (reach + 0.02), 0.022, 0.32);
+  drainBag.position.copy(drainAt);
+  capd.add(full, drainBag);
+  const yJoint = new THREE.Mesh(new THREE.SphereGeometry(0.01, 14, 10), mat("#ffffff"));
+  yJoint.position.copy(Y);
+  const connector = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.03, 14), mat("#b9bec6", { metalness: 0.5 }));
+  connector.position.copy(Cn);
+  g.add(connector);
+  capd.add(yJoint);
+
+  const fillPath = new THREE.CatmullRomCurve3([
+    V(fullAt.x, fullAt.y - 0.13, pz), V(fullAt.x, fullAt.y - 0.4, pz + 0.02),
+    V(Y.x + side * 0.12, Y.y + 0.12, Y.z + 0.06), Y, Cn, out1, ...inside,
+  ], false, "centripetal");
+  const drainPath = new THREE.CatmullRomCurve3([
+    ...[...inside].reverse(), out1, Cn, Y,
+    V(Y.x + side * 0.05, Y.y - 0.22, Y.z + 0.08), V(drainAt.x, 0.12, drainAt.z), V(drainAt.x, 0.04, drainAt.z),
+  ], false, "centripetal");
+  const tY = tAt(fillPath, Y);
+  capd.add(tubeOf(fillPath, 0, tY, 0.0035, glass(C.dialysateLine, 0.85)));
+  capd.add(tubeOf(drainPath, tAt(drainPath, Y), 1, 0.0035, glass("#b79fcf", 0.85)));
+  g.add(tubeOf(new THREE.CatmullRomCurve3([Cn, out1]), 0, 1, 0.0035, glass("#ffffff", 0.9)));
+  capd.add(tubeOf(new THREE.CatmullRomCurve3([Y, Cn]), 0, 1, 0.0035, glass("#ffffff", 0.9)));
+
+  // DPA : cycleuse sur une table de chevet, de l'autre côté du corps.
+  const tx = -side * (reach + 0.32), tz = 0.05, top = 0.68;
+  const table = new THREE.Mesh(new RoundedBoxGeometry(0.42, 0.03, 0.4, 2, 0.01), mat("#d8cfc4"));
+  table.position.set(tx, top, tz);
+  apd.add(table);
+  for (const [dx, dz] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, top, 10), mat("#bfb4a7"));
+    leg.position.set(tx + dx * 0.18, top / 2, tz + dz * 0.17);
+    apd.add(leg);
+  }
+  const cycler = new THREE.Mesh(new RoundedBoxGeometry(0.32, 0.16, 0.3, 3, 0.02), mat(C.machine));
+  cycler.position.set(tx, top + 0.095, tz);
+  const tray = new THREE.Mesh(new RoundedBoxGeometry(0.26, 0.03, 0.22, 2, 0.01), mat(C.machineLine));
+  tray.position.set(tx, top + 0.19, tz);
+  const warm = bag(0.22, 0.03, 0.18, "#9fcbe8");
+  warm.position.set(tx, top + 0.215, tz);
+  const panel = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.06), mat("#cfe3f1", { emissive: "#8fb8d8", emissiveIntensity: 0.5 }));
+  panel.position.set(tx - side * 0.05, top + 0.11, tz + 0.151);
+  apd.add(cycler, tray, warm, panel);
+  const port = V(tx + side * 0.16, top + 0.07, tz + 0.08);
+  const apdPath = new THREE.CatmullRomCurve3([
+    port, V(port.x + side * 0.12, top - 0.02, tz + 0.2), V(0, Cn.y - 0.12, Cn.z + 0.2), Cn, out1, ...inside,
+  ], false, "centripetal");
+  apd.add(tubeOf(apdPath, 0, tAt(apdPath, Cn), 0.0035, glass(C.dialysateLine, 0.85)));
+
+  const flows = {
+    fill: flow(fillPath, 26, 0.0045, "#2f6f97", 7),
+    drain: flow(drainPath, 26, 0.0045, C.waste, 7),
+    apd: flow(apdPath, 26, 0.0045, "#2f6f97", 7),
+  };
+  capd.add(flows.fill.mesh, flows.drain.mesh);
+  apd.add(flows.apd.mesh);
+  Object.values(flows).forEach((f) => f.empty());
+
+  const around = (pts, pad) => new THREE.Box3().setFromPoints(pts).expandByScalar(pad);
+  const belly = around([E, T, I, L.clone().add(R), L.clone().sub(R)], 0.05);
+  const anchors = {
+    belly,
+    exit: around([E, out1, Cn, tm], 0.07),
+    capd: belly.clone().union(around([fullAt, drainAt, V(px, 1.85, pz)], 0.12)),
+    apd: belly.clone().union(around([port, V(tx, top + 0.25, tz), V(tx, top, tz)], 0.2)),
+  };
+  const pins = [
+    [1, E.clone().add(V(side * 0.05, 0.02, 0.04))],
+    [2, fullAt.clone().add(V(-side * 0.13, 0.08, 0)), "capd"],
+    [3, L.clone().add(V(-0.13, 0.02, R.z))],
+    [4, drainAt.clone().add(V(0, 0.1, 0)), "capd"],
+    [5, V(tx, top + 0.32, tz), "apd"],
+  ];
+
+  // Niveau du liquide (0 vide, 1 plein) qui tend vers la cible de l'étape ; le flux coule
+  // tant que le niveau change.
+  const rig = { group: g, anchors, pins, mode: "capd", level: 0.6, target: 0.6, flow: null, rate: 1 / 6 };
+  const applyLevel = () => { cut.constant = L.y - R.y + 2 * R.y * rig.level; };
+  rig.setView = (view, now) => {
+    rig.mode = view.mode ?? "capd";
+    capd.visible = rig.mode === "capd";
+    apd.visible = rig.mode === "apd";
+    const [from, to] = Array.isArray(view.level) ? view.level : [null, view.level ?? 0.6];
+    if (from !== null && !now) rig.level = from;
+    rig.target = to;
+    rig.flow = view.flow ?? null;
+    if (now || still.matches) { rig.level = to; Object.values(flows).forEach((f) => f.empty()); }
+    applyLevel();
+  };
+  let last = null;
+  rig.tick = (time) => {
+    const dt = last === null ? 0 : Math.min(0.1, time - last);
+    last = time;
+    const moving = Math.abs(rig.target - rig.level) > 0.002;
+    if (moving) rig.level += Math.sign(rig.target - rig.level) * Math.min(Math.abs(rig.target - rig.level), rig.rate * dt);
+    applyLevel();
+    for (const [name, f] of Object.entries(flows)) {
+      f.active = moving && rig.flow === name;
+      f.tick(time);
+    }
+  };
+  applyLevel();
+  return rig;
+}
+
 class Viewer {
   constructor(plan, section) {
     this.plan = plan;
@@ -674,7 +999,31 @@ class Viewer {
     this.bodies = {};
     this.rigs = {};
     this.step = Number(plan.querySelector(".steps li.on")?.dataset.step ?? 0);
-    this.renderer = new THREE.WebGLRenderer({ canvas: this.box.querySelector("canvas"), antialias: true, alpha: true });
+    this.sex = "male";
+    this.ready = false;
+    this.visible = false;
+    // Le contexte WebGL n'est créé qu'à l'approche de la section : trois vues 3D sur la page,
+    // dont une masquée selon le parcours, c'est trop de mémoire pour un téléphone.
+    new IntersectionObserver(([e]) => {
+      this.visible = e.isIntersecting;
+      if (this.visible && !this.ready) this.init();
+      else this.wake();
+    }, { rootMargin: "300px 0px" }).observe(this.box);
+    plan.addEventListener("step", (e) => this.show((this.step = e.detail)));
+    document.addEventListener("progress3d", (e) => {
+      if (!this.body) this.status.textContent = "Chargement du corps en 3D… " + Math.round(e.detail * 100) + " %";
+    });
+  }
+  init() {
+    try {
+      this.renderer = new THREE.WebGLRenderer({ canvas: this.box.querySelector("canvas"), antialias: true, alpha: true });
+    } catch (err) {
+      console.warn("3D :", err);
+      this.status.textContent = "La vue en 3D n'a pas pu s'afficher (navigateur trop ancien).";
+      return;
+    }
+    this.ready = true;
+    this.renderer.localClippingEnabled = true;
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     this.scene = new THREE.Scene();
     this.scene.add(new THREE.HemisphereLight(0xffffff, 0xd8c8bc, 2.2));
@@ -692,26 +1041,32 @@ class Viewer {
     c.addEventListener("change", () => this.wake());
     c.addEventListener("start", () => this.wake());
     this.running = false;
-    this.visible = false;
     this.clock = new THREE.Clock();
     new ResizeObserver(() => { this.resize(); this.wake(); }).observe(this.box);
-    new IntersectionObserver(([e]) => { this.visible = e.isIntersecting; this.wake(); }).observe(this.box);
     this.resize();
-    plan.addEventListener("step", (e) => this.show((this.step = e.detail)));
-    document.addEventListener("progress3d", (e) => {
-      if (!this.body) this.status.textContent = "Chargement du corps en 3D… " + Math.round(e.detail * 100) + " %";
-    });
+    this.wear(this.sex).catch((err) => this.fail(err));
+  }
+  fail(err) {
+    console.warn("3D :", err);
+    this.status.classList.remove("done");
+    this.status.textContent = "Le corps en 3D n'a pas pu se charger (connexion ?).";
   }
   async wear(sex) {
+    this.sex = sex;
+    this.plan.querySelectorAll(".sex button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.sex === sex)));
+    if (!this.ready) return;
     if (!this.bodies[sex]) this.status.classList.remove("done");
     const gltf = await fetchBody(sex);
-    const body = (this.bodies[sex] ??= dress(gltf));
+    if (this.sex !== sex) return;
+    const body = (this.bodies[sex] ??= dress(gltf, this.section.extraKind));
     if (this.body) this.scene.remove(this.body.root);
     if (this.rig) this.scene.remove(this.rig.group);
     this.body = body;
     this.scene.add(body.root);
-    if (this.section.circuit) {
-      this.rig = this.rigs[sex] ??= buildCircuit(body);
+    const build = this.section.circuit ? buildCircuit : this.section.pd ? buildPD : null;
+    this.rig = null;
+    if (build) {
+      this.rig = this.rigs[sex] ??= build(body);
       if (this.rig) {
         this.scene.add(this.rig.group);
         this.makePins();
@@ -723,7 +1078,7 @@ class Viewer {
   }
   makePins() {
     this.box.querySelectorAll(".pin3d").forEach((p) => p.remove());
-    this.pinEls = this.rig.pins.map(([n, pos]) => {
+    this.pinEls = this.rig.pins.map(([n, pos, mode]) => {
       const el = document.createElement("button");
       el.type = "button";
       el.className = "pin3d";
@@ -731,7 +1086,7 @@ class Viewer {
       el.setAttribute("aria-label", "Étape " + n);
       el.addEventListener("click", () => this.plan.querySelector('.steps li[data-step="' + n + '"] > button')?.click());
       this.box.append(el);
-      return { n, pos, el };
+      return { n, pos, el, mode };
     });
   }
   frameBox(keys) {
@@ -744,13 +1099,14 @@ class Viewer {
   }
   show(n, now = false) {
     const view = this.section.views[n];
-    if (!view || !this.body) return;
+    if (!view || !this.body || !this.ready) return;
     for (const m of this.body.all) {
       const op = m.userData.named ? (view.focus.includes(m.name) ? 1 : 0.18) : m.userData.base;
       m.material.opacity = op;
       m.material.transparent = op < 1;
       m.material.depthWrite = op === 1;
     }
+    this.rig?.setView?.(view, now);
     this.pinEls?.forEach((p) => p.el.classList.toggle("on", p.n === n));
     const b = this.frameBox(view.frame);
     const target = b.getCenter(V(0, 0, 0));
@@ -772,7 +1128,7 @@ class Viewer {
   }
   animated() { return Boolean(this.rig) && this.visible && !still.matches; }
   wake() {
-    if (this.running) return;
+    if (this.running || !this.ready) return;
     this.running = true;
     requestAnimationFrame((t) => this.frame(t));
   }
@@ -797,7 +1153,7 @@ class Viewer {
     const w = this.box.clientWidth, h = this.box.clientHeight, v = V(0, 0, 0);
     for (const p of this.pinEls) {
       v.copy(p.pos).project(this.camera);
-      const off = v.z > 1 || Math.abs(v.x) > 1 || Math.abs(v.y) > 1;
+      const off = v.z > 1 || Math.abs(v.x) > 1 || Math.abs(v.y) > 1 || (p.mode && p.mode !== this.rig.mode);
       p.el.style.visibility = off ? "hidden" : "visible";
       p.el.style.transform = "translate(" + ((v.x + 1) / 2) * w + "px," + ((1 - v.y) / 2) * h + "px)";
     }
@@ -808,23 +1164,12 @@ const viewers = [];
 for (const [id, section] of Object.entries(CFG.sections)) {
   const plan = document.getElementById(id);
   if (!plan) continue;
-  try {
-    viewers.push(new Viewer(plan, section));
-  } catch (err) {
-    console.warn("3D :", err);
-    plan.querySelector(".body3d .status").textContent = "La vue en 3D n'a pas pu s'afficher (navigateur trop ancien).";
-  }
+  viewers.push(new Viewer(plan, section));
 }
-async function wearAll(sex) {
-  await Promise.all(viewers.map((v) => v.wear(sex).catch((err) => {
-    console.warn("3D :", err);
-    v.status.classList.remove("done");
-    v.status.textContent = "Le corps en 3D n'a pas pu se charger (connexion ?).";
-  })));
-}
+// Le choix Homme / Femme vaut pour toutes les vues, y compris celles pas encore créées.
+const wearAll = (sex) => viewers.forEach((v) => v.wear(sex).catch((err) => v.fail(err)));
 document.querySelectorAll(".sex button").forEach((b) => b.addEventListener("click", () => wearAll(b.dataset.sex)));
 still.addEventListener("change", () => viewers.forEach((v) => v.wake()));
-wearAll("male");
 </script>
 </body>
 </html>

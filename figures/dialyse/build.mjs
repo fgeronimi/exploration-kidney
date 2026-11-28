@@ -4,6 +4,8 @@ import { fileURLToPath } from "node:url";
 import * as M from "./model.mjs";
 import { C, fr, pin, renderPage } from "../shared/page.mjs";
 import * as Corps from "./corps3d.mjs";
+import * as DP from "./dp.mjs";
+import * as P from "./model-dp.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -258,7 +260,7 @@ const PLANS = [
     controls: `<div class="control"><label for="dfg">Débit de filtration des reins (DFG) <output id="dfg-out">120 mL/min</output></label><input id="dfg" type="range" min="5" max="120" step="1" value="120"></div>`,
     patient: `<p>Quand les reins filtrent moins bien, ce qu'ils devraient éliminer reste dans le sang : les <span class="k was">déchets</span> comme l'urée, le <span class="k pot">potassium</span>, l'<span class="k" style="color:${C.water}">eau</span> en trop. Faites glisser le curseur.</p>
       <p data-stage-text>${STAGE_TEXT.G1}</p>
-      <p>Quand le débit de filtration descend autour de 15 mL/min, il faut un traitement qui prenne le relais : l'<b>hémodialyse</b> (cette page), la dialyse péritonéale ou la greffe de rein.</p>`,
+      <p>Quand le débit de filtration descend autour de 15 mL/min, il faut un traitement qui prenne le relais : la <b>dialyse</b>, sous l'une de ses deux formes (section suivante), ou la <b>greffe de rein</b>.</p>`,
     figures: [
       ["120 mL/min", "débit de filtration (DFG)", "dfg"],
       ["G1", "stade de la maladie rénale", "stade"],
@@ -267,8 +269,18 @@ const PLANS = [
       <p>La dialyse remplace l'épuration et l'équilibre hydrique, pas les fonctions endocrines : anémie (EPO), troubles minéraux et osseux (vitamine D, phosphore) restent à traiter. L'accumulation dessinée est schématique.</p>`,
   },
   {
+    id: "choix",
+    kicker: "Deux façons",
+    title: "Deux façons | de dialyser",
+    svg: DP.COMPARE_ART,
+    patient: DP.COMPARE_PATIENT,
+    pro: DP.COMPARE_PRO,
+  },
+  {
     id: "circuit",
-    kicker: "Le circuit",
+    branch: "hd",
+    num: "04",
+    kicker: "Hémodialyse · le circuit",
     title: "Le trajet du sang | pendant la séance",
     svg: Corps.ART_CIRCUIT,
     start: 0,
@@ -282,7 +294,9 @@ const PLANS = [
   },
   {
     id: "filtre",
-    kicker: "Le filtre",
+    branch: "hd",
+    num: "05",
+    kicker: "Hémodialyse · le filtre",
     title: "Ce qui se passe | dans le filtre",
     svg: fibre(),
     controls: `<div class="control"><label for="duree">Durée de la séance <output id="duree-out">4 h 00</output></label><input id="duree" type="range" min="0" max="300" step="15" value="${M.REGLAGES.dureeMin}">
@@ -294,6 +308,35 @@ const PLANS = [
       [fr(s0.ktv, 2), "Kt/V (dose de dialyse)", "ktv"],
     ],
     pro: `<p>Calcul à un compartiment, patient de 70 kg (V ≈ ${fr(M.EAU_TOTALE_PAR_KG * 70)} L), sans génération d'urée ni rebond : le Kt/V affiché est un peu optimiste. Cibles : spKt/V ≥ ${fr(M.KTV.minimum, 1)} par séance, idéalement ≈ ${fr(M.KTV.cible, 1)}, à 3 séances par semaine.</p>`,
+  },
+  {
+    id: "echanges",
+    branch: "dp",
+    num: "04",
+    kicker: "Dialyse péritonéale · les échanges",
+    title: "Le ventre | comme filtre",
+    svg: Corps.ART_DP,
+    start: 0,
+    patient: `<p>Ici, pas de sang qui sort du corps : on fait entrer un liquide de nettoyage dans le ventre, on le laisse quelques heures, puis on le vide. Touchez les numéros sur le dessin.</p>`,
+    steps: DP.EXCHANGE_STEPS,
+    figures: [
+      [`≈ ${fr(P.VOLUME_ECHANGE / 1000)} L`, "de liquide par échange"],
+      [`${P.DPCA.echangesParJour} × / jour`, "en DPCA, ou la nuit en DPA"],
+    ],
+    pro: `<p>DPCA : échanges manuels diurnes ; DPA : cycleuse nocturne. Surveillance : aspect du liquide drainé, émergence du cathéter, poids, tension, ultrafiltration quotidienne, diurèse résiduelle.</p>`,
+  },
+  {
+    id: "membrane",
+    branch: "dp",
+    num: "05",
+    kicker: "Dialyse péritonéale · la membrane",
+    title: "Ce qui se passe | à travers le ventre",
+    svg: DP.membrane(),
+    controls: DP.MEMBRANE_CONTROLS,
+    patient: `<p>La paroi du ventre fait le travail du filtre. Touchez les numéros sur le dessin, et faites varier le temps passé par le liquide dans le ventre.</p>`,
+    steps: DP.MEMBRANE_STEPS,
+    figures: DP.MEMBRANE_FIGURES,
+    pro: `<p>Courbe à une exponentielle calée sur les D/P moyens du PET à 4 h : indicative, le transport péritonéal varie d'un patient à l'autre. Adéquation : Kt/V urée hebdomadaire total ≥ ${fr(P.KTV_HEBDO_MIN, 1)}, à interpréter avec la clinique.</p>`,
   },
 ];
 
@@ -350,24 +393,25 @@ const script = `
   duree.addEventListener("input", dose); qb.addEventListener("input", dose);
   dose();
 })();
-`;
+` + DP.membraneScript;
 
 const css = `<style>
 .pt { transition: opacity .5s; }
 .kid { transition: opacity .4s; }
 .marker { transition: transform .25s; }
+.pool { transition: opacity .5s; }
 </style>`;
 
 const html = renderPage({
-  title: "Comment marche | l'hémodialyse",
-  intro: "Où sont les reins, pourquoi on a besoin de la dialyse, le trajet du sang et ce qui se passe dans le filtre.",
+  title: "Comment marche | la dialyse",
+  intro: "Où sont les reins, pourquoi on a besoin de la dialyse, puis les deux façons de la faire : l'hémodialyse et la dialyse péritonéale.",
   plans: PLANS,
-  legend: `<span class="k art">rouge</span> sang qui sort du bras · <span class="k vei">bleu</span> sang qui revient · <span class="k dia">bleu clair</span> dialysat. Schémas simplifiés, chiffres indicatifs pour un adulte.`,
+  legend: `<span class="k art">rouge</span> sang qui sort du bras · <span class="k vei">bleu</span> sang qui revient · <span class="k dia">bleu clair</span> liquide de dialyse · <span class="k" style="color:${DP.GLUCOSE_COLOR}">doré</span> glucose. Schémas simplifiés, chiffres indicatifs pour un adulte.`,
   credits: Corps.CREDIT,
   head: Corps.head + Corps.cfg,
   script,
   module: Corps.module,
 }).replace("</head>", `${css}</head>`);
 
-writeFileSync(join(HERE, "hemodialyse.html"), html);
-console.log("wrote hemodialyse.html", `${(html.length / 1024).toFixed(0)} KB`);
+writeFileSync(join(HERE, "dialyse.html"), html);
+console.log("wrote dialyse.html", `${(html.length / 1024).toFixed(0)} KB`);

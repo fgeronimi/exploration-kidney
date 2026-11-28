@@ -1,11 +1,12 @@
 # exploration-kidney
 
 Support visuel que des soignants utilisent **face aux patients** pour expliquer
-l'hémodialyse : où sont les reins, pourquoi on a besoin de la dialyse, le trajet du
-sang, ce qui se passe dans le filtre. Une seule page qui défile (4 sections à la suite,
-sans onglets). « Où » et « Le circuit » sont en 3D (corps open-anatomy-3d, machine de
-dialyse construite en Three.js) ; « Pourquoi » et « Le filtre » en SVG fait main, animés
-en CSS/SMIL. Aucune dépendance npm. Site statique servi par GitHub Pages depuis `docs/`. Plan : `PLAN.md`.
+la dialyse : où sont les reins, pourquoi on a besoin de la dialyse, puis les deux
+techniques. Une seule page qui défile, sans onglets : 3 sections communes (Où, Pourquoi,
+Deux façons), puis un **parcours** au choix, hémodialyse (circuit, filtre) ou dialyse
+péritonéale (échanges, membrane). Les vues « Où », « Le circuit » et « Les échanges » sont
+en 3D (corps open-anatomy-3d, machine, poches et cycleuse construites en Three.js) ; les
+autres en SVG fait main, animés en CSS/SMIL. Aucune dépendance npm. Site statique servi par GitHub Pages depuis `docs/`. Plan : `PLAN.md`.
 
 ## Ton et contenu
 
@@ -22,7 +23,8 @@ en CSS/SMIL. Aucune dépendance npm. Site statique servi par GitHub Pages depuis
   champ : elle entre et sort par les bords, ou traverse la membrane. Le sang du
   corps n'est pas un flux infini : au plan 1, il tourne dans une boucle fermée.
 - Code couleur fixe : rouge = artères / sang qui sort du bras, bleu = veines / sang qui revient, bleu clair
-  = dialysat, violet = urée, vert = potassium, bleu = eau, orange = bicarbonate.
+  = dialysat / liquide de DP, violet = urée (et liquide de DP usé), vert = potassium,
+  bleu = eau, orange = bicarbonate, doré = glucose.
 - Thème clair uniquement (projection, impression).
 - La page porte : « Support pédagogique. Ne remplace ni l'avis du médecin ni les
   recommandations en vigueur. »
@@ -33,31 +35,37 @@ en CSS/SMIL. Aucune dépendance npm. Site statique servi par GitHub Pages depuis
 
 ## Vérité des chiffres
 
-- Tout chiffre affiché vient de `figures/hemodialyse/model.mjs`.
-- Chaque valeur a sa source dans `references/sources.md` (KDIGO, KDOQI, SFNDT,
-  Daugirdas). Pas de source = pas de chiffre.
+- Tout chiffre affiché vient de `figures/dialyse/model.mjs` (HD, stades) ou
+  `figures/dialyse/model-dp.mjs` (DP).
+- Chaque valeur a sa source dans `references/sources.md` (KDIGO, KDOQI, ISPD,
+  SFNDT, Daugirdas). Pas de source = pas de chiffre.
 
 ## Commandes
 
 ```sh
-node figures/hemodialyse/build.mjs     # écrit figures/hemodialyse/hemodialyse.html
+node figures/dialyse/build.mjs         # écrit figures/dialyse/dialyse.html
 node site/build.mjs                    # assemble docs/ (à venir)
-node scripts/capture.mjs "file://$PWD/figures/hemodialyse/hemodialyse.html" --select "#circuit" --out shots/circuit.png
+node scripts/capture.mjs "file://$PWD/figures/dialyse/dialyse.html" --select "#circuit" --out shots/circuit.png
 ```
 
 Node ≥ 20.10, aucune dépendance npm. Chrome requis pour `capture.mjs`. Sections :
-`#corps`, `#pourquoi`, `#circuit`, `#filtre` ; `?dfg=12` règle le curseur de `#pourquoi`.
-La section 3D charge Three.js (import map) et le modèle `.glb` (homme ≈ 7,6 Mo, femme
-≈ 8,1 Mo, chargée au premier clic sur « Femme ») depuis jsDelivr, versions figées : il faut le réseau, et `--wait 9000` en capture.
+`#corps`, `#pourquoi`, `#choix`, puis `#circuit`, `#filtre` (parcours HD, par défaut) ou
+`#echanges`, `#membrane` (parcours DP, `?parcours=dp`) ; `?dfg=12` règle le curseur de
+`#pourquoi`. Les vues 3D chargent Three.js (import map) et le modèle `.glb` (homme ≈ 7,6 Mo, femme
+≈ 8,1 Mo, chargée au premier clic sur « Femme ») depuis jsDelivr, versions figées : il faut le réseau, et `--wait 12000` en capture. Chaque vue ne crée son
+contexte WebGL qu'à l'approche de sa section.
 
 ## Architecture
 
 - `figures/shared/page.mjs` : gabarit (couleurs, CSS, plans, étapes cliquables).
-- `figures/hemodialyse/model.mjs` : modèle pur (stades, réglages, clairance, Kt/V).
-- `figures/hemodialyse/corps3d.mjs` : textes, couleurs, cadrages et balisage des vues 3D, crédit.
-- `figures/hemodialyse/scene3d.js` : module navigateur inliné tel quel (Three.js) : chargement
-  du corps, une vue par section, machine et lignes construites depuis l'avant-bras gauche.
-- `figures/hemodialyse/build.mjs` : dessins SVG, textes patient/soignant, page autonome.
+- `figures/dialyse/model.mjs` : modèle pur HD (stades, réglages, clairance, Kt/V).
+- `figures/dialyse/model-dp.mjs` : modèle pur DP (volumes, rythmes, D/P du PET).
+- `figures/dialyse/dp.mjs` : comparatif, étapes DP, dessin de la membrane du péritoine.
+- `figures/dialyse/corps3d.mjs` : textes, couleurs, cadrages et balisage des vues 3D, crédit.
+- `figures/dialyse/scene3d.js` : module navigateur inliné tel quel (Three.js) : chargement
+  du corps, une vue par section ; machine HD calée sur l'avant-bras gauche ; cathéter,
+  liquide, poches et cycleuse de DP calés sur les reins, la vessie et la peau du ventre.
+- `figures/dialyse/build.mjs` : dessins SVG, textes patient/soignant, page autonome.
 - `site/build.mjs` : assemble `docs/` (à venir).
 - `docs/` : site **généré** servi par GitHub Pages (branche `main`, dossier `/docs`).
 - `scripts/capture.mjs` : captures headless Chrome, reprises d'anatomy (MIT, `scripts/LICENSE-anatomy`).
@@ -73,5 +81,7 @@ La section 3D charge Three.js (import map) et le modèle `.glb` (homme ≈ 7,6 M
   doigts. Vérifier homme et femme après tout changement de cadrage.
 - Dans le modèle 3D, `veins_abdomen` contient aussi le système porte du foie (grosse
   masse bleue) : le laisser en retrait. Les vaisseaux rénaux n'y sont pas isolés.
+- Le péritoine n'existe pas dans le modèle : le liquide de DP est un volume approché entre
+  reins et vessie, rempli par un plan de coupe (`localClippingEnabled`).
 - Toujours regarder les captures desktop (1100) et téléphone (390) avant de montrer.
 - `shots/` est jetable et ignoré par git.

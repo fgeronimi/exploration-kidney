@@ -1,14 +1,16 @@
-# Comment marche l'hémodialyse
+# Comment marche la dialyse
 
 Support visuel pour les soignants, à utiliser avec les patients, sur une seule page :
-où sont les reins (corps en 3D), pourquoi on a besoin de la dialyse, le trajet du sang pendant la séance, et ce qui se passe dans le filtre.
+où sont les reins (corps en 3D), pourquoi on a besoin de la dialyse, puis
+l'hémodialyse (circuit, filtre) ou la dialyse péritonéale (échanges DPCA et DPA,
+membrane du péritoine), au choix.
 Schémas interactifs, texte patient et encarts « Pour le soignant ».
 
 > Support pédagogique. Ne remplace ni l'avis du médecin ni les recommandations en vigueur.
 > Chiffres en attente de relecture médicale : voir [`references/sources.md`](references/sources.md).
 
 ```sh
-node figures/hemodialyse/build.mjs   # écrit figures/hemodialyse/hemodialyse.html
+node figures/dialyse/build.mjs   # écrit figures/dialyse/dialyse.html
 ```
 
 Script de capture repris d'[anatomy](https://github.com/wheresryan22/anatomy) (MIT, voir `scripts/LICENSE-anatomy`).
