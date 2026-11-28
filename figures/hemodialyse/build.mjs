@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as M from "./model.mjs";
 import { C, fr, pin, renderPage } from "../shared/page.mjs";
+import * as Corps from "./corps3d.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -311,7 +312,16 @@ const FILTER_STEPS = [
 
 const PLANS = [
   {
-    kicker: "1 · Pourquoi",
+    id: "corps",
+    kicker: "Où",
+    title: "Les reins et le sang dans le corps",
+    svg: Corps.art,
+    patient: `<p>Avant de parler de dialyse, voici où se trouvent les reins et comment le sang y arrive. La peau est rendue transparente. Touchez les étapes.</p>`,
+    steps: Corps.STEPS,
+  },
+  {
+    id: "pourquoi",
+    kicker: "Pourquoi",
     title: "Quand les reins ne suffisent plus",
     svg: why(),
     controls: `<div class="control"><label for="dfg">Débit de filtration des reins (DFG) <output id="dfg-out">120 mL/min</output></label><input id="dfg" type="range" min="5" max="120" step="1" value="120"></div>`,
@@ -324,10 +334,10 @@ const PLANS = [
     ],
     pro: `<p>Stades KDIGO selon le DFG (mL/min/1,73 m²) : G1 ≥ 90, G2 60–89, G3a 45–59, G3b 30–44, G4 15–29, G5 &lt; 15. La décision de débuter la dialyse repose sur la clinique (symptômes urémiques, surcharge hydrosodée, hyperkaliémie, acidose, dénutrition) plutôt que sur un seuil de DFG seul.</p>
       <p>La dialyse remplace l'épuration et l'équilibre hydrique, pas les fonctions endocrines : anémie (EPO), troubles minéraux et osseux (vitamine D, phosphore) restent à traiter. L'accumulation dessinée est schématique.</p>`,
-    next: "Voir le circuit de dialyse",
   },
   {
-    kicker: "2 · Le circuit",
+    id: "circuit",
+    kicker: "Le circuit",
     title: "Le trajet du sang pendant la séance",
     svg: circuit(),
     patient: `<p>Une séance dure en général <b>${M.REGLAGES.dureeMin / 60} heures, ${M.REGLAGES.seancesParSemaine} fois par semaine</b>. Le sang sort du bras, est nettoyé par la machine et revient, en continu. Touchez les numéros sur le dessin.</p>`,
@@ -337,10 +347,10 @@ const PLANS = [
       [`≈ ${M.VOLUME_CIRCUIT} mL`, "de sang hors du corps à la fois"],
     ],
     pro: `<p>Volume sanguin traité ≈ Qb × durée (${M.REGLAGES.qb} mL/min × ${M.REGLAGES.dureeMin} min). Surveillance per-dialytique : tension, pressions artérielle et veineuse, débit, signes de mauvaise tolérance (crampes, hypotension).</p>`,
-    next: "Zoomer dans le filtre",
   },
   {
-    kicker: "3 · Le filtre",
+    id: "filtre",
+    kicker: "Le filtre",
     title: "Ce qui se passe dans le filtre",
     svg: fibre(),
     controls: `<div class="control"><label for="duree">Durée de la séance <output id="duree-out">4 h 00</output></label><input id="duree" type="range" min="0" max="300" step="15" value="${M.REGLAGES.dureeMin}">
@@ -352,7 +362,6 @@ const PLANS = [
       [fr(s0.ktv, 2), "Kt/V (dose de dialyse)", "ktv"],
     ],
     pro: `<p>Calcul à un compartiment, patient de 70 kg (V ≈ ${fr(M.EAU_TOTALE_PAR_KG * 70)} L), sans génération d'urée ni rebond : le Kt/V affiché est un peu optimiste. Cibles : spKt/V ≥ ${fr(M.KTV.minimum, 1)} par séance, idéalement ≈ ${fr(M.KTV.cible, 1)}, à 3 séances par semaine.</p>`,
-    next: null,
   },
 ];
 
@@ -361,7 +370,7 @@ const script = `
   const STAGES = ${JSON.stringify(M.STADES.map(({ stade, min }) => ({ stade, min })))};
   const TEXT = ${JSON.stringify(STAGE_TEXT)};
   const SCALE = ${JSON.stringify(SCALE)};
-  const plan = document.querySelector('[data-plan="0"]');
+  const plan = document.getElementById("pourquoi");
   const input = plan.querySelector("#dfg");
   const out = plan.querySelector("#dfg-out");
   const pts = [...plan.querySelectorAll(".pt")];
@@ -395,7 +404,7 @@ const script = `
 
   const clairance = ${M.clairance.toString()};
   const KOA = ${M.KOA_UREE}, QD = ${M.REGLAGES.qd}, V = ${M.EAU_TOTALE_PAR_KG * 70 * 1000};
-  const f = document.querySelector('[data-plan="2"]');
+  const f = document.getElementById("filtre");
   const duree = f.querySelector("#duree"), qb = f.querySelector("#qb");
   const fmt = (n, d) => n.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
   function dose() {
@@ -422,10 +431,13 @@ const css = `<style>
 
 const html = renderPage({
   title: "Comment marche l'hémodialyse",
-  intro: "Pourquoi on en a besoin, le trajet du sang, et ce qui se passe dans le filtre. Flèches ← → ou boutons pour avancer.",
+  intro: "Où sont les reins, pourquoi on a besoin de la dialyse, le trajet du sang et ce qui se passe dans le filtre.",
   plans: PLANS,
   legend: `<span class="k art">rouge</span> sang qui sort du bras · <span class="k vei">bleu</span> sang qui revient · <span class="k dia">bleu clair</span> dialysat. Schémas simplifiés, chiffres indicatifs pour un adulte.`,
+  credits: Corps.CREDIT,
+  head: Corps.head,
   script,
+  module: Corps.module,
 }).replace("</head>", `${css}</head>`);
 
 writeFileSync(join(HERE, "hemodialyse.html"), html);

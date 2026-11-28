@@ -11,13 +11,8 @@ body { margin:0; background:var(--page); color:var(--ink); font:16px/1.55 system
 main { max-width:1040px; margin:0 auto; padding:28px 20px 48px; }
 header h1 { font-size:28px; margin:0 0 4px; letter-spacing:-.01em; }
 header p { margin:0; color:var(--muted); }
-nav.tabs { display:flex; gap:8px; margin:22px 0 14px; flex-wrap:wrap; }
-nav.tabs button { font:inherit; font-size:14px; border:1px solid var(--line); background:#fff; color:var(--muted); padding:7px 14px; border-radius:999px; cursor:pointer; }
-nav.tabs button[aria-selected="true"] { background:var(--ink); color:#fff; border-color:var(--ink); }
-.stage { position:relative; background:var(--card); border:1px solid var(--line); border-radius:18px; box-shadow:0 1px 2px #0000000a,0 8px 24px -12px #00000022; overflow:hidden; }
-.plan { display:none; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:8px; padding:22px; }
-.plan.on { display:grid; animation:enter .5s cubic-bezier(.2,.7,.2,1); }
-@keyframes enter { from { opacity:0; transform:scale(.96); } to { opacity:1; transform:none; } }
+header { margin-bottom:22px; }
+.plan { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:8px; padding:22px; margin:0 0 22px; background:var(--card); border:1px solid var(--line); border-radius:18px; box-shadow:0 1px 2px #0000000a,0 8px 24px -12px #00000022; scroll-margin-top:16px; }
 .art svg { width:100%; height:auto; display:block; }
 .text { padding:6px 8px; }
 .kicker { margin:0; font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:var(--accent); font-weight:600; }
@@ -37,7 +32,6 @@ details { margin:8px 0; }
 details summary { cursor:pointer; font-size:14px; font-weight:600; color:var(--accent); }
 details p, details li { font-size:14px; color:#4a484e; }
 details.pro { border-top:1px solid var(--line); padding-top:10px; }
-.next { font:inherit; font-weight:600; margin-top:8px; border:0; background:var(--ink); color:#fff; padding:10px 16px; border-radius:10px; cursor:pointer; }
 .steps { list-style:none; padding:0; margin:6px 0 0; }
 .steps li { border:1px solid var(--line); border-radius:12px; margin:6px 0; background:#fff; }
 .steps li > button { all:unset; display:flex; gap:10px; align-items:center; width:100%; padding:9px 12px; cursor:pointer; box-sizing:border-box; }
@@ -72,9 +66,18 @@ svg .zoom:hover { stroke-width:2.2; }
 .pin.on circle { fill:var(--accent); }
 .pin.on text { fill:#fff; }
 .pin:focus { outline:none; } .pin:focus-visible circle { stroke-width:3; }
-footer { margin-top:18px; font-size:13px; color:var(--muted); }
+footer { margin-top:4px; font-size:13px; color:var(--muted); }
+footer a { color:inherit; }
 @media (max-width:760px) { .plan { grid-template-columns:1fr; padding:14px; } h2 { font-size:21px; } }
-@media (prefers-reduced-motion: reduce) { .flow, .spin { animation:none; } .plan.on { animation:none; } .drop { display:none; } }
+@media (prefers-reduced-motion: reduce) { .flow, .spin { animation:none; } .drop { display:none; } }
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<style>
+.body3d { position:relative; width:100%; aspect-ratio:4/5; max-height:560px; border-radius:14px; background:linear-gradient(#fbf7f3,#f3ece5); overflow:hidden; }
+.body3d canvas { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:pan-y; cursor:grab; }
+.body3d canvas:active { cursor:grabbing; }
+.body3d .status { position:absolute; inset:auto 0 12px; text-align:center; font-size:14px; color:var(--muted); }
+.hint3d { margin:8px 8px 0; font-size:14px; color:var(--muted); }
 </style>
 <style>
 .pt { transition: opacity .5s; }
@@ -88,11 +91,24 @@ footer { margin-top:18px; font-size:13px; color:var(--muted); }
 <main>
   <header>
     <h1>Comment marche l'hémodialyse</h1>
-    <p>Pourquoi on en a besoin, le trajet du sang, et ce qui se passe dans le filtre. Flèches ← → ou boutons pour avancer.</p>
+    <p>Où sont les reins, pourquoi on a besoin de la dialyse, le trajet du sang et ce qui se passe dans le filtre.</p>
   </header>
-  <nav class="tabs" role="tablist"><button role="tab" aria-selected="true">1 · Pourquoi</button><button role="tab" aria-selected="false">2 · Le circuit</button><button role="tab" aria-selected="false">3 · Le filtre</button></nav>
-  <div class="stage">
-<section class="plan on" data-plan="0" aria-hidden="false">
+  
+<section class="plan" id="corps" data-plan="0">
+  <div class="art"><div class="body3d" role="img" aria-label="Corps humain en 3D, peau transparente : le cœur, les deux reins dans le dos sous les côtes, les artères en rouge et les veines en bleu, jusqu'au bras.">
+  <canvas></canvas><p class="status">Chargement du corps en 3D…</p>
+</div>
+<p class="hint3d">Faites tourner le corps avec le doigt ou la souris.</p></div>
+  <div class="text">
+    <p class="kicker">1 · Où</p>
+    <h2>Les reins et le sang dans le corps</h2>
+    <p>Avant de parler de dialyse, voici où se trouvent les reins et comment le sang y arrive. La peau est rendue transparente. Touchez les étapes.</p>
+    <ol class="steps"><li data-step="1" class="on"><button type="button"><span class="num">1</span><span><b>Les reins</b> · reins</span></button><div class="body"><p>Deux reins, à peu près de la taille d'un poing, dans le dos, sous les dernières côtes, de chaque côté de la colonne. Ils filtrent le sang en continu et fabriquent l'urine, qui descend vers la vessie.</p><details><summary>Pour le soignant</summary><p>Organes rétropéritonéaux, en regard de T12–L3 ; le rein droit est un peu plus bas que le gauche (foie). Uretères vers la vessie.</p></details></div></li><li data-step="2"><button type="button"><span class="num">2</span><span><b>Le sang qui y passe</b> · aorte, veine cave</span></button><div class="body"><p>Le cœur pousse le sang dans une grosse <span class="k art">artère</span> (l'aorte) qui descend le long de la colonne. Une branche part vers chaque rein. Le sang filtré repart par une <span class="k vei">veine</span> vers la grosse veine (veine cave), qui remonte au cœur. C'est une boucle : le même sang repasse sans cesse dans les reins.</p><details><summary>Pour le soignant</summary><p>Artères rénales issues de l'aorte abdominale vers L1–L2 ; veines rénales vers la veine cave inférieure. Le modèle 3D ne détaille pas les vaisseaux rénaux : ils sont inclus dans les vaisseaux de l'abdomen.</p></details></div></li><li data-step="3"><button type="button"><span class="num">3</span><span><b>Le bras de la fistule</b> · fistule artério-veineuse</span></button><div class="body"><p>Pour la dialyse, le chirurgien relie une artère et une veine du bras, souvent à l'avant-bras, du côté de la main qu'on utilise le moins. C'est la fistule : on y pique à chaque séance pour faire passer le sang dans la machine. La suite de la page montre ce trajet.</p><details><summary>Pour le soignant</summary><p>FAV radio-céphalique distale en première intention, sinon huméro-céphalique ou huméro-basilique ; bras non dominant de préférence. Pas de tension, prise de sang ni perfusion sur ce bras.</p></details></div></li></ol>
+    
+    
+  </div>
+</section>
+<section class="plan" id="pourquoi" data-plan="1">
   <div class="art">
   <svg viewBox="0 0 400 360" role="img" aria-labelledby="h1t">
     <title id="h1t">En haut, un vaisseau sanguin en boucle où le même sang tourne : quand la filtration baisse, des déchets (urée), du potassium et de l'eau s'y accumulent. En bas, deux reins qui pâlissent et une échelle du débit de filtration de 0 à 120 mL/min, découpée en stades G1 à G5.</title>
@@ -125,7 +141,7 @@ footer { margin-top:18px; font-size:13px; color:var(--muted); }
     </g>
   </svg><div class="control"><label for="dfg">Débit de filtration des reins (DFG) <output id="dfg-out">120 mL/min</output></label><input id="dfg" type="range" min="5" max="120" step="1" value="120"></div></div>
   <div class="text">
-    <p class="kicker">1 · Pourquoi</p>
+    <p class="kicker">2 · Pourquoi</p>
     <h2>Quand les reins ne suffisent plus</h2>
     <p>Quand les reins filtrent moins bien, ce qu'ils devraient éliminer reste dans le sang : les <span class="k was">déchets</span> comme l'urée, le <span class="k pot">potassium</span>, l'<span class="k" style="color:#5a9bd8">eau</span> en trop. Faites glisser le curseur.</p>
       <p data-stage-text>Souvent aucun symptôme.</p>
@@ -134,10 +150,9 @@ footer { margin-top:18px; font-size:13px; color:var(--muted); }
     <div class="figs"><div><b data-fig="dfg">120 mL/min</b><span>débit de filtration (DFG)</span></div><div><b data-fig="stade">G1</b><span>stade de la maladie rénale</span></div></div>
     <details class="pro"><summary>Pour le soignant</summary><p>Stades KDIGO selon le DFG (mL/min/1,73 m²) : G1 ≥ 90, G2 60–89, G3a 45–59, G3b 30–44, G4 15–29, G5 &lt; 15. La décision de débuter la dialyse repose sur la clinique (symptômes urémiques, surcharge hydrosodée, hyperkaliémie, acidose, dénutrition) plutôt que sur un seuil de DFG seul.</p>
       <p>La dialyse remplace l'épuration et l'équilibre hydrique, pas les fonctions endocrines : anémie (EPO), troubles minéraux et osseux (vitamine D, phosphore) restent à traiter. L'accumulation dessinée est schématique.</p></details>
-    <button class="next" type="button" data-go="1">Voir le circuit de dialyse →</button>
   </div>
 </section>
-<section class="plan" data-plan="1" aria-hidden="true">
+<section class="plan" id="circuit" data-plan="2">
   <div class="art">
   <svg viewBox="0 0 400 360" role="img" aria-labelledby="h2t">
     <title id="h2t">Le circuit de l'hémodialyse : le sang sort de la fistule du bras par une aiguille, passe dans une pompe à galets, reçoit de l'héparine, traverse le dialyseur de haut en bas pendant que le dialysat le traverse de bas en haut, passe par un piège à bulles et retourne dans le bras par une seconde aiguille.</title>
@@ -198,16 +213,15 @@ footer { margin-top:18px; font-size:13px; color:var(--muted); }
     <g class="pin" data-step="4" transform="translate(356 274)" tabindex="0" role="button" aria-label="Étape 4"><circle r="11"/><text y="4" text-anchor="middle">4</text></g>
   </svg></div>
   <div class="text">
-    <p class="kicker">2 · Le circuit</p>
+    <p class="kicker">3 · Le circuit</p>
     <h2>Le trajet du sang pendant la séance</h2>
     <p>Une séance dure en général <b>4 heures, 3 fois par semaine</b>. Le sang sort du bras, est nettoyé par la machine et revient, en continu. Touchez les numéros sur le dessin.</p>
     <ol class="steps"><li data-step="1" class="on"><button type="button"><span class="num">1</span><span><b>La fistule</b> · l'accès au sang</span></button><div class="body"><p>Une petite opération relie une artère et une veine du bras : c'est la <b>fistule artério-veineuse</b>. La veine grossit et devient assez solide pour être piquée à chaque séance, avec deux aiguilles. En posant les doigts dessus, on sent un frémissement : c'est bon signe. Sur ce bras : pas de prise de tension, pas de prise de sang, rien de serré, et on vérifie le frémissement chaque jour.</p><details><summary>Pour le soignant</summary><p>Fistule distale radio-céphalique en première intention quand le réseau le permet, maturation de plusieurs semaines. Ponction « artérielle » côté anastomose, ponction « veineuse » vers le cœur, espacées pour limiter la recirculation. Alternatives : pontage prothétique, cathéter veineux central.</p></details></div></li><li data-step="2"><button type="button"><span class="num">2</span><span><b>La pompe</b> · faire sortir le sang</span></button><div class="body"><p>Une pompe à galets aspire le sang par l'aiguille « artérielle » et le pousse vers le filtre, environ 350 mL par minute. On ajoute un médicament anticoagulant, l'<b>héparine</b>, pour que le sang ne coagule pas dans les tuyaux. Il n'y a qu'environ 200 mL de sang hors du corps à la fois.</p><details><summary>Pour le soignant</summary><p>Débit sang (Qb) habituel 300–400 mL/min selon l'abord. Pression artérielle prépompe surveillée (négative). Anticoagulation : héparine non fractionnée ou HBPM, adaptée au risque hémorragique.</p></details></div></li><li data-step="3"><button type="button"><span class="num">3</span><span><b>Le filtre</b> · le dialyseur</span></button><div class="body"><p>Le sang passe dans des milliers de fibres creuses, fines comme des cheveux, baignées dans un liquide de nettoyage, le <span class="k dia">dialysat</span>. C'est là que le sang est nettoyé (voir le plan 3).</p><details><summary>Pour le soignant</summary><p>Dialyseur capillaire haut flux, ≈ 10 000 fibres, 1,5–2,2 m². Dialysat (Qd ≈ 500 mL/min) à contre-courant du sang.</p></details></div></li><li data-step="4"><button type="button"><span class="num">4</span><span><b>Le retour</b> · rendre le sang</span></button><div class="body"><p>Le sang nettoyé passe dans un <b>piège à bulles</b>, qui arrête toute bulle d'air, puis retourne dans le bras par l'aiguille « veineuse ».</p><details><summary>Pour le soignant</summary><p>Détecteur d'air avec clamp automatique de la ligne veineuse. Pression veineuse surveillée (sténose, infiltration, coagulation du circuit).</p></details></div></li></ol>
     <div class="figs"><div><b>84 L</b><span>de sang passent dans le filtre en une séance</span></div><div><b>≈ 200 mL</b><span>de sang hors du corps à la fois</span></div></div>
     <details class="pro"><summary>Pour le soignant</summary><p>Volume sanguin traité ≈ Qb × durée (350 mL/min × 240 min). Surveillance per-dialytique : tension, pressions artérielle et veineuse, débit, signes de mauvaise tolérance (crampes, hypotension).</p></details>
-    <button class="next" type="button" data-go="2">Zoomer dans le filtre →</button>
   </div>
 </section>
-<section class="plan" data-plan="2" aria-hidden="true">
+<section class="plan" id="filtre" data-plan="3">
   <div class="art">
   <svg viewBox="0 0 400 360" role="img" aria-labelledby="h3t">
     <title id="h3t">Gros plan sur une fibre du dialyseur : le sang circule de gauche à droite dans la fibre, le dialysat de droite à gauche autour d'elle. Les petites molécules (urée, potassium) et l'eau en trop traversent la paroi poreuse vers le dialysat ; les globules et les protéines restent dans le sang ; le bicarbonate passe du dialysat vers le sang.</title>
@@ -239,48 +253,34 @@ footer { margin-top:18px; font-size:13px; color:var(--muted); }
   </svg><div class="control"><label for="duree">Durée de la séance <output id="duree-out">4 h 00</output></label><input id="duree" type="range" min="0" max="300" step="15" value="240">
       <label for="qb">Débit de sang (Qb) <output id="qb-out">350 mL/min</output></label><input id="qb" type="range" min="200" max="450" step="10" value="350"></div></div>
   <div class="text">
-    <p class="kicker">3 · Le filtre</p>
+    <p class="kicker">4 · Le filtre</p>
     <h2>Ce qui se passe dans le filtre</h2>
     <p>Chaque fibre du filtre fait le même travail. Touchez les numéros sur le dessin, et jouez avec la durée de la séance.</p>
     <ol class="steps"><li data-step="1" class="on"><button type="button"><span class="num">1</span><span><b>Échanger</b> · la diffusion</span></button><div class="body"><p>Le sang et le dialysat sont séparés par une membrane percée de pores minuscules. Les petites molécules en excès dans le sang, comme l'<span class="k was">urée</span> et le <span class="k pot">potassium</span>, passent vers le dialysat, où il y en a peu. Les globules et les protéines, trop gros, restent dans le sang.</p><details><summary>Pour le soignant</summary><p>Transfert diffusif selon le gradient de concentration, efficace pour les petites molécules. Les membranes haut flux laissent aussi passer en partie les moyennes molécules (β2-microglobuline), surtout en hémodiafiltration.</p></details></div></li><li data-step="2"><button type="button"><span class="num">2</span><span><b>À contre-courant</b> · sang et dialysat en sens inverse</span></button><div class="body"><p>Le sang et le dialysat circulent en sens opposé. Le sang rencontre ainsi toujours un dialysat plus propre que lui, et l'échange reste efficace sur toute la longueur du filtre.</p><details><summary>Pour le soignant</summary><p>Clairance de l'urée (modèle de Michaels, KoA ≈ 700 mL/min) : ≈ 256 mL/min à Qb 350 / Qd 500. Elle plafonne quand Qb augmente : le KoA du dialyseur limite.</p></details></div></li><li data-step="3"><button type="button"><span class="num">3</span><span><b>Retirer l'eau</b> · l'ultrafiltration</span></button><div class="body"><p>Entre deux séances, l'<span class="k" style="color:#5a9bd8">eau</span> bue s'accumule, car les reins urinent peu ou plus. La machine crée une légère aspiration qui fait passer l'eau en trop à travers la membrane, pour revenir au « poids sec ». Retirer trop d'eau trop vite donne des crampes ou une baisse de tension : d'où l'intérêt de limiter la prise de poids entre deux séances.</p><details><summary>Pour le soignant</summary><p>Ultrafiltration par gradient de pression transmembranaire. Pour 2 kg à retirer en 4 h chez un patient de 70 kg : 7,1 mL/kg/h, sous le seuil de 13 mL/kg/h associé à plus de complications.</p></details></div></li><li data-step="4"><button type="button"><span class="num">4</span><span><b>Corriger</b> · ce que le dialysat apporte</span></button><div class="body"><p>Le dialysat n'est pas de l'eau pure : il contient du sel, un peu de potassium et du <b>bicarbonate</b>, dosés pour ramener le sang vers des valeurs normales sans changement trop brutal.</p><details><summary>Pour le soignant</summary><p>Composition usuelle (mmol/L) : Na⁺ 140, K⁺ 2, HCO₃⁻ 35, Ca²⁺ 1,5, adaptée au patient. Eau de qualité ultrapure.</p></details></div></li></ol>
     <div class="figs"><div><b data-fig="urr">78 %</b><span>de l'urée retirée pendant la séance</span></div><div><b data-fig="ktv">1,52</b><span>Kt/V (dose de dialyse)</span></div></div>
     <details class="pro"><summary>Pour le soignant</summary><p>Calcul à un compartiment, patient de 70 kg (V ≈ 41 L), sans génération d'urée ni rebond : le Kt/V affiché est un peu optimiste. Cibles : spKt/V ≥ 1,2 par séance, idéalement ≈ 1,4, à 3 séances par semaine.</p></details>
-    
   </div>
-</section></div>
+</section>
   <footer>
     <p><span class="k art">rouge</span> sang qui sort du bras · <span class="k vei">bleu</span> sang qui revient · <span class="k dia">bleu clair</span> dialysat. Schémas simplifiés, chiffres indicatifs pour un adulte.</p>
     <p>Support pédagogique. Ne remplace ni l'avis du médecin ni les recommandations en vigueur.</p>
+    <p>Corps en 3D : <a href="https://github.com/MervinR07/open-anatomy-3d">open-anatomy-3d</a>, d'après BodyParts3D © The Database Center for Life Science (CC BY 4.0) ; organes féminins : Human Reference Atlas 3D, HuBMAP (CC BY 4.0) ; corps féminin : MakeHuman (CC0). Modèle sous licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr">CC BY 4.0</a>, modifié ici : couleurs, transparence et structures masquées.</p>
   </footer>
 </main>
 <script>
-const plans = [...document.querySelectorAll(".plan")];
-const tabs = [...document.querySelectorAll("nav.tabs button")];
 const still = matchMedia("(prefers-reduced-motion: reduce)");
-function go(i) {
-  i = Math.max(0, Math.min(plans.length - 1, i));
-  plans.forEach((p, n) => { p.classList.toggle("on", n === i); p.setAttribute("aria-hidden", String(n !== i)); });
-  tabs.forEach((t, n) => t.setAttribute("aria-selected", String(n === i)));
-  history.replaceState(null, "", "#plan-" + (i + 1));
-}
-document.addEventListener("click", (e) => {
-  const target = e.target.closest("[data-go]");
-  if (target) go(Number(target.dataset.go));
-});
-tabs.forEach((t, n) => t.addEventListener("click", () => go(n)));
-document.addEventListener("keydown", (e) => {
-  if (e.target.closest("input,textarea,summary,select")) return;
-  const now = plans.findIndex((p) => p.classList.contains("on"));
-  if (e.key === "ArrowRight") go(now + 1);
-  if (e.key === "ArrowLeft") go(now - 1);
-});
-plans.filter((plan) => plan.querySelector(".steps")).forEach((plan) => {
+document.querySelectorAll(".plan").forEach((plan) => {
+  if (!plan.querySelector(".steps")) return;
   const art = plan.querySelector(".art svg");
   const step = (n) => {
     plan.querySelectorAll(".steps li").forEach((li) => li.classList.toggle("on", li.dataset.step === String(n)));
     plan.querySelectorAll(".pin").forEach((p) => p.classList.toggle("on", p.dataset.step === String(n)));
-    art.classList.add("focus");
-    art.querySelectorAll(".seg").forEach((s) => s.classList.toggle("hot", (s.dataset.step || "").split(" ").includes(String(n))));
+    if (art) {
+      art.classList.add("focus");
+      art.querySelectorAll(".seg").forEach((s) => s.classList.toggle("hot", (s.dataset.step || "").split(" ").includes(String(n))));
+    }
+    // Les vues qui ne sont pas en SVG (la 3D) écoutent cet événement.
+    plan.dispatchEvent(new CustomEvent("step", { detail: Number(n) }));
   };
   plan.querySelectorAll(".steps li > button").forEach((b) => b.addEventListener("click", () => step(b.parentElement.dataset.step)));
   plan.querySelectorAll(".pin").forEach((p) => {
@@ -289,8 +289,6 @@ plans.filter((plan) => plan.querySelector(".steps")).forEach((plan) => {
   });
   step(1);
 });
-const start = /#plan-(\d)/.exec(location.hash);
-go(start ? Number(start[1]) - 1 : 0);
 const pause = () => document.querySelectorAll("svg").forEach((s) => (still.matches ? s.pauseAnimations() : s.unpauseAnimations()));
 still.addEventListener("change", pause); pause();
 
@@ -298,7 +296,7 @@ still.addEventListener("change", pause); pause();
   const STAGES = [{"stade":"G1","min":90},{"stade":"G2","min":60},{"stade":"G3a","min":45},{"stade":"G3b","min":30},{"stade":"G4","min":15},{"stade":"G5","min":0}];
   const TEXT = {"G1":"Souvent aucun symptôme.","G2":"Souvent aucun symptôme.","G3a":"Peu de symptômes. On surveille la tension, la prise de sang et les doses de médicaments.","G3b":"Peu de symptômes. On surveille la tension, la prise de sang et les doses de médicaments.","G4":"Fatigue, anémie possibles. C'est le moment de préparer la suite : choix du traitement, fistule, bilan de greffe.","G5":"Fatigue, nausées, démangeaisons, gonflements, potassium trop élevé : la dialyse ou la greffe se discutent, selon les symptômes."};
   const SCALE = {"x0":150,"x1":380,"y":232,"h":16};
-  const plan = document.querySelector('[data-plan="0"]');
+  const plan = document.getElementById("pourquoi");
   const input = plan.querySelector("#dfg");
   const out = plan.querySelector("#dfg-out");
   const pts = [...plan.querySelectorAll(".pt")];
@@ -337,7 +335,7 @@ still.addEventListener("change", pause); pause();
   return (qb * (e - 1)) / (e - qb / qd);
 };
   const KOA = 700, QD = 500, V = 40599.99999999999;
-  const f = document.querySelector('[data-plan="2"]');
+  const f = document.getElementById("filtre");
   const duree = f.querySelector("#duree"), qb = f.querySelector("#qb");
   const fmt = (n, d) => n.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
   function dose() {
@@ -351,6 +349,118 @@ still.addEventListener("change", pause); pause();
   duree.addEventListener("input", dose); qb.addEventListener("input", dose);
   dose();
 })();
+</script>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+const LOOK = {"skin":{"color":"#e9cdb8","opacity":0.12},"skeleton":{"color":"#e6ddd0","opacity":0.35},"artery":{"color":"#d0453f"},"vein":{"color":"#3f6fc4"},"kidney":{"color":"#b5574a"},"urine":{"color":"#d9a36a"},"heart":{"color":"#b8352c"}};
+const KIND = {"kidney_l":"kidney","kidney_r":"kidney","ureter_l":"urine","ureter_r":"urine","bladder":"urine","heart":"heart","aorta":"artery","arteries_abdomen":"artery","arteries_thorax":"artery","arteries_pelvis":"artery","arteries_arm_l":"artery","arteries_arm_r":"artery","arteries_leg_l":"artery","arteries_leg_r":"artery","arteries_head":"artery","carotid_l":"artery","carotid_r":"artery","vena_cava_inferior":"vein","vena_cava_superior":"vein","veins_abdomen":"vein","veins_thorax":"vein","veins_pelvis":"vein","veins_arm_l":"vein","veins_arm_r":"vein","veins_leg_l":"vein","veins_leg_r":"vein"};
+const VIEWS = {"1":{"focus":["kidney_l","kidney_r","ureter_l","ureter_r","bladder"],"frame":["kidney_l","kidney_r","bladder"],"azimuth":180},"2":{"focus":["heart","aorta","arteries_abdomen","vena_cava_inferior","vena_cava_superior","kidney_l","kidney_r"],"frame":["heart","kidney_l","kidney_r"],"azimuth":20},"3":{"focus":["arteries_arm_l","veins_arm_l","heart","aorta","vena_cava_superior"],"frame":["arteries_arm_l","heart"],"azimuth":25}};
+const plan = document.getElementById("corps");
+const box = plan.querySelector(".body3d");
+const canvas = box.querySelector("canvas");
+const status = box.querySelector(".status");
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+
+async function main() {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const scene = new THREE.Scene();
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xd8c8bc, 2.2));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+  sun.position.set(1, 2, 3);
+  scene.add(sun);
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 20);
+  const controls = new OrbitControls(camera, canvas);
+  // Rotation horizontale seulement : le glissé vertical fait défiler la page.
+  controls.enableZoom = false;
+  controls.enablePan = false;
+  controls.enableDamping = true;
+  controls.minPolarAngle = controls.maxPolarAngle = Math.PI * 0.46;
+
+  const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync("https://cdn.jsdelivr.net/npm/open-anatomy-3d@0.1.0/models/anatomy-male.glb", (e) => {
+    if (e.total) status.textContent = "Chargement du corps en 3D… " + Math.round((e.loaded / e.total) * 100) + " %";
+  });
+  const meshes = {};
+  gltf.scene.traverse((o) => {
+    if (!o.isMesh) return;
+    const system = o.parent?.name;
+    const kind = KIND[o.name] ?? (system === "skin" || system === "skeleton" ? system : null);
+    if (!kind) { o.visible = false; return; }
+    const look = LOOK[kind];
+    o.material = new THREE.MeshStandardMaterial({ color: look.color, roughness: 0.6, metalness: 0 });
+    o.userData.base = look.opacity ?? 1;
+    // Peau et squelette, transparents, se dessinent après les organes.
+    if (look.opacity) o.renderOrder = system === "skin" ? 2 : 1;
+    meshes[o.name] = o;
+  });
+  scene.add(gltf.scene);
+  status.remove();
+
+  const boxOf = (keys) => {
+    const b = new THREE.Box3();
+    keys.forEach((k) => meshes[k] && b.expandByObject(meshes[k]));
+    return b;
+  };
+  let tween = null;
+  function show(n) {
+    const view = VIEWS[n];
+    if (!view) return;
+    Object.entries(meshes).forEach(([key, m]) => {
+      const lit = view.focus.includes(key);
+      const op = KIND[key] ? (lit ? 1 : 0.18) : m.userData.base;
+      m.material.opacity = op;
+      m.material.transparent = op < 1;
+      m.material.depthWrite = op === 1;
+    });
+    const b = boxOf(view.frame);
+    const target = b.getCenter(new THREE.Vector3());
+    const size = b.getSize(new THREE.Vector3());
+    const fit = Math.max(size.y, size.x / camera.aspect) * 0.5 / Math.tan((camera.fov * Math.PI) / 360);
+    const dist = fit * 1.35 + size.z;
+    const a = (view.azimuth * Math.PI) / 180;
+    const pol = controls.minPolarAngle;
+    const to = new THREE.Vector3(Math.sin(a) * Math.sin(pol), Math.cos(pol), Math.cos(a) * Math.sin(pol)).multiplyScalar(dist).add(target);
+    tween = { t0: performance.now(), d: still.matches ? 0 : 900, fromP: camera.position.clone(), fromT: controls.target.clone(), toP: to, toT: target };
+    wake();
+  }
+  const resize = () => {
+    const w = box.clientWidth, h = box.clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  };
+  let running = false;
+  function frame(now) {
+    if (tween) {
+      const k = tween.d ? Math.min(1, (now - tween.t0) / tween.d) : 1;
+      const e = 1 - Math.pow(1 - k, 3);
+      camera.position.lerpVectors(tween.fromP, tween.toP, e);
+      controls.target.lerpVectors(tween.fromT, tween.toT, e);
+      if (k === 1) tween = null;
+    }
+    const moving = controls.update() || tween;
+    renderer.render(scene, camera);
+    running = Boolean(moving);
+    if (running) requestAnimationFrame(frame);
+  }
+  function wake() { if (!running) { running = true; requestAnimationFrame(frame); } }
+  controls.addEventListener("change", wake);
+  controls.addEventListener("start", wake);
+  new ResizeObserver(() => { resize(); wake(); }).observe(box);
+  resize();
+  camera.position.set(0, 1.2, 4);
+  plan.addEventListener("step", (e) => show(e.detail));
+  show(Number(plan.querySelector(".steps li.on")?.dataset.step ?? 1));
+  tween && (tween.d = 0);
+}
+main().catch((err) => {
+  console.warn("corps 3D :", err);
+  status.textContent = "Le corps en 3D n'a pas pu s'afficher (connexion ou navigateur trop ancien).";
+});
 </script>
 </body>
 </html>

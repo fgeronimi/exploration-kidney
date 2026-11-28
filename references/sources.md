@@ -19,6 +19,8 @@ de la page précise : ne pas diffuser le site comme validé avant ce passage.
 | D9 | Début de dialyse décidé sur les symptômes et la clinique plutôt que sur un seuil de DFG seul | KDIGO 2024 CKD ; Cooper et al., essai IDEAL, *NEJM* 2010 | à vérifier |
 | D10 | Fistule : pas de tension, de prélèvement ni de garrot sur ce bras ; contrôle quotidien du frémissement | SFNDT ; KDOQI Vascular Access 2019 | à vérifier |
 | D11 | Stades G1–G5 de la MRC selon le DFG (≥ 90, 60, 45, 30, 15, < 15 mL/min/1,73 m²) | KDIGO 2024 Clinical Practice Guideline for CKD ; HAS, guide du parcours de soins MRC | à vérifier |
+| D12 | Reins rétropéritonéaux en regard de T12–L3, rein droit plus bas ; artères rénales vers L1–L2 | Kamina, *Anatomie clinique* ; *Gray's Anatomy* | à vérifier |
+| D13 | FAV radio-céphalique distale en première intention, bras non dominant | KDOQI Vascular Access 2019 ; HAS | à vérifier |
 | D6 | Dialysat Na⁺ ~138–140, K⁺ 2, HCO₃⁻ 32–35, Ca²⁺ 1,25–1,5 mmol/L | Daugirdas ; pratiques SFNDT | à vérifier |
 
 ## Simplifications assumées (à dire dans les encarts soignant)
@@ -27,3 +29,5 @@ de la page précise : ne pas diffuser le site comme validé avant ce passage.
 - Séance de dialyse modélisée à un compartiment, sans génération d'urée, sans rebond
   ni recirculation : le Kt/V affiché est un peu optimiste.
 - Les dessins sont des schémas simplifiés (proportions indicatives).
+- Corps 3D : modèle open-anatomy-3d (BodyParts3D, CC BY 4.0), corps masculin moyen ;
+  vaisseaux rénaux non isolés dans le modèle.

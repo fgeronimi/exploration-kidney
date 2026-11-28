@@ -17,18 +17,24 @@ SVG, animés, sans dépendance. Site statique (thème clair) sur GitHub Pages, r
 - Retour sur le sang : le sang garde ses éléments (urée et potassium présents même à
   DFG normal, rien ne disparaît en plein champ dans les animations).
 
+- 28/11/2026 : passage en **une seule page** (sections à la suite, sans onglets) et
+  ajout d'une section 3D « Où » avec open-anatomy-3d (reins, cœur, aorte, veine cave,
+  vaisseaux du bras).
+
 ## Fait
 
 - `figures/hemodialyse/model.mjs` : stades KDIGO, réglages de séance, clairance
   (Michaels), Kt/V et URR à un compartiment, UF, composition du dialysat.
-- `figures/hemodialyse/build.mjs` → `hemodialyse.html`, 3 plans :
+- `figures/hemodialyse/build.mjs` → `hemodialyse.html`, 4 sections :
+  0. **Où** (`corps3d.mjs`) : corps 3D, peau transparente ; étapes reins, sang
+     (aorte, veine cave), bras de la fistule.
   1. **Pourquoi** : curseur de DFG, accumulation d'urée, potassium, eau ; échelle G1–G5.
   2. **Le circuit** : fistule, pompe, héparine, dialyseur, piège à bulles, retour ;
      4 étapes cliquables.
   3. **Le filtre** : fibre en gros plan, diffusion, contre-courant, ultrafiltration,
      bicarbonate ; curseurs durée et Qb → URR et Kt/V.
 - `figures/shared/page.mjs` : gabarit (plans, étapes, encarts, couleurs).
-- `references/sources.md` : sources D1–D11, toutes « à vérifier ».
+- `references/sources.md` : sources D1–D13, toutes « à vérifier ».
 
 ## Reste à faire
 
@@ -46,6 +52,6 @@ SVG, animés, sans dépendance. Site statique (thème clair) sur GitHub Pages, r
 ## Vérification
 
 - Captures desktop (1100) et téléphone (390) de chaque plan avec `scripts/capture.mjs`
-  (`#plan-N`, `?dfg=N`), console propre, pas de défilement horizontal, aucune étiquette
+  (`--select "#corps"` etc., `?dfg=N`, `--wait 9000` pour la 3D), console propre, pas de défilement horizontal, aucune étiquette
   coupée ou chevauchante.
 - Chiffres affichés = valeurs de `model.mjs` (URR ≈ 78 %, Kt/V ≈ 1,52 à 4 h, Qb 350).
