@@ -314,7 +314,7 @@ const PLANS = [
   {
     id: "corps",
     kicker: "Où",
-    title: "Les reins et le sang dans le corps",
+    title: "Les reins | et le sang dans le corps",
     svg: Corps.art,
     patient: `<p>Avant de parler de dialyse, voici où se trouvent les reins et comment le sang y arrive. La peau est rendue transparente. Touchez les étapes.</p>`,
     steps: Corps.STEPS,
@@ -322,7 +322,7 @@ const PLANS = [
   {
     id: "pourquoi",
     kicker: "Pourquoi",
-    title: "Quand les reins ne suffisent plus",
+    title: "Quand les reins | ne suffisent plus",
     svg: why(),
     controls: `<div class="control"><label for="dfg">Débit de filtration des reins (DFG) <output id="dfg-out">120 mL/min</output></label><input id="dfg" type="range" min="5" max="120" step="1" value="120"></div>`,
     patient: `<p>Quand les reins filtrent moins bien, ce qu'ils devraient éliminer reste dans le sang : les <span class="k was">déchets</span> comme l'urée, le <span class="k pot">potassium</span>, l'<span class="k" style="color:${C.water}">eau</span> en trop. Faites glisser le curseur.</p>
@@ -338,7 +338,7 @@ const PLANS = [
   {
     id: "circuit",
     kicker: "Le circuit",
-    title: "Le trajet du sang pendant la séance",
+    title: "Le trajet du sang | pendant la séance",
     svg: circuit(),
     patient: `<p>Une séance dure en général <b>${M.REGLAGES.dureeMin / 60} heures, ${M.REGLAGES.seancesParSemaine} fois par semaine</b>. Le sang sort du bras, est nettoyé par la machine et revient, en continu. Touchez les numéros sur le dessin.</p>`,
     steps: CIRCUIT_STEPS,
@@ -351,7 +351,7 @@ const PLANS = [
   {
     id: "filtre",
     kicker: "Le filtre",
-    title: "Ce qui se passe dans le filtre",
+    title: "Ce qui se passe | dans le filtre",
     svg: fibre(),
     controls: `<div class="control"><label for="duree">Durée de la séance <output id="duree-out">4 h 00</output></label><input id="duree" type="range" min="0" max="300" step="15" value="${M.REGLAGES.dureeMin}">
       <label for="qb">Débit de sang (Qb) <output id="qb-out">${M.REGLAGES.qb} mL/min</output></label><input id="qb" type="range" min="200" max="450" step="10" value="${M.REGLAGES.qb}"></div>`,
@@ -430,7 +430,7 @@ const css = `<style>
 </style>`;
 
 const html = renderPage({
-  title: "Comment marche l'hémodialyse",
+  title: "Comment marche | l'hémodialyse",
   intro: "Où sont les reins, pourquoi on a besoin de la dialyse, le trajet du sang et ce qui se passe dans le filtre.",
   plans: PLANS,
   legend: `<span class="k art">rouge</span> sang qui sort du bras · <span class="k vei">bleu</span> sang qui revient · <span class="k dia">bleu clair</span> dialysat. Schémas simplifiés, chiffres indicatifs pour un adulte.`,

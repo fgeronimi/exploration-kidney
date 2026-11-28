@@ -29,12 +29,21 @@ const stepsHtml = (steps) =>
     )
     .join("")}</ol>`;
 
+// « Début | suite » : la suite du titre s'affiche en gris, comme une phrase qui continue.
+const titleHtml = (t) => {
+  const [a, b] = t.split(" | ");
+  return b ? `${a} <span class="cont">${b}</span>` : a;
+};
+export const plainTitle = (t) => t.replace(" | ", " ");
+
 const planHtml = (plan, i) => `
 <section class="plan" id="${plan.id}" data-plan="${i}">
+  <header class="plan-head">
+    <p class="kicker">${String(i + 1).padStart(2, "0")} · ${plan.kicker}</p>
+    <h2>${titleHtml(plan.title)}</h2>
+  </header>
   <div class="art">${plan.svg}${plan.controls ?? ""}</div>
   <div class="text">
-    <p class="kicker">${i + 1} · ${plan.kicker}</p>
-    <h2>${plan.title}</h2>
     ${plan.patient}
     ${plan.steps ? stepsHtml(plan.steps) : ""}
     ${plan.figures?.length ? `<div class="figs">${plan.figures.map(([n, l, id]) => `<div><b${id ? ` data-fig="${id}"` : ""}>${n}</b><span>${l}</span></div>`).join("")}</div>` : ""}
@@ -42,51 +51,66 @@ const planHtml = (plan, i) => `
   </div>
 </section>`;
 
+const FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@400;500&display=swap" rel="stylesheet">`;
+
 const CSS = `
-:root { --ink:#26252a; --muted:#6c6a70; --line:#e4e0da; --card:#fffdfb; --page:#f5f1ec; --accent:${C.capsule}; }
+:root { --ink:#0b1022; --muted:#6b6f7b; --soft:#a9acb5; --line:#d9d7d0; --page:#f7f6f2; --card:#ffffff; --accent:var(--ink); --split:calc(100% * 1.15 / 2.15); }
 * { box-sizing: border-box; }
-body { margin:0; background:var(--page); color:var(--ink); font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
-main { max-width:1040px; margin:0 auto; padding:28px 20px 48px; }
-header h1 { font-size:28px; margin:0 0 4px; letter-spacing:-.01em; }
-header p { margin:0; color:var(--muted); }
-header { margin-bottom:22px; }
-.plan { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:8px; padding:22px; margin:0 0 22px; background:var(--card); border:1px solid var(--line); border-radius:18px; box-shadow:0 1px 2px #0000000a,0 8px 24px -12px #00000022; scroll-margin-top:16px; }
+body { margin:0; background:var(--page); color:var(--ink); letter-spacing:-.015em; font:17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+main { max-width:1140px; margin:0 auto; padding:0 28px 56px; }
+h1, h2, .figs b { font-family:Outfit,Inter,system-ui,sans-serif; font-weight:500; letter-spacing:-.025em; }
+.cont { color:var(--soft); }
+main { position:relative; }
+.hero { padding:96px 0 80px; max-width:720px; }
+.hero h1 { font-size:clamp(42px,6.4vw,74px); line-height:1; margin:0 0 24px; }
+.hero p { margin:0; font-size:19px; color:var(--muted); max-width:30em; }
+/* Le fil vertical qui court le long de la page, et le globule qui le descend au défilement. */
+.rail { position:absolute; left:var(--split); width:1px; background:var(--line); pointer-events:none; }
+.runner { position:absolute; left:var(--split); width:0; height:0; pointer-events:none; z-index:0; }
+.runner svg { position:absolute; left:-13px; top:-13px; width:26px; height:26px; overflow:visible; }
+.plan { position:relative; display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); padding:72px 0; }
+.plan-head { position:relative; z-index:1; grid-column:1 / -1; text-align:center; margin:0 auto 56px; padding:20px 28px; max-width:780px; background:var(--page); }
+.kicker { margin:0 0 12px; font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:600; }
+h2 { margin:0; font-size:clamp(32px,4.4vw,52px); line-height:1.05; }
+.art { position:relative; z-index:1; padding-right:48px; }
 .art svg { width:100%; height:auto; display:block; }
-.text { padding:6px 8px; }
-.kicker { margin:0; font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:var(--accent); font-weight:600; }
-h2 { margin:4px 0 12px; font-size:24px; letter-spacing:-.01em; }
-.text p { margin:0 0 10px; }
-.k { font-weight:600; padding:0 4px; border-radius:4px; }
+.text { position:relative; z-index:1; padding:4px 0 4px 48px; color:#3d414d; }
+.text p { margin:0 0 12px; }
+.k { font-weight:600; padding:0 4px; border-radius:3px; }
 .k.art { color:${C.arterial}; background:${C.arterial}14; }
 .k.vei { color:${C.venous}; background:${C.venous}14; }
 .k.dia { color:#2f6f97; background:${C.dialysate}; }
 .k.was { color:${C.waste}; background:${C.waste}14; }
 .k.pot { color:${C.potassium}; background:${C.potassium}14; }
-.figs { display:flex; gap:10px; margin:14px 0; flex-wrap:wrap; }
-.figs div { flex:1 1 140px; background:#faf5f1; border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
-.figs b { display:block; font-size:22px; letter-spacing:-.01em; font-variant-numeric:tabular-nums; }
+.figs { display:flex; gap:0; margin:22px 0; flex-wrap:wrap; }
+.figs div { flex:1 1 140px; padding:4px 16px 4px 0; }
+.figs b { display:block; font-size:34px; line-height:1.1; font-variant-numeric:tabular-nums; color:var(--ink); }
 .figs span { font-size:13px; color:var(--muted); }
 details { margin:8px 0; }
-details summary { cursor:pointer; font-size:14px; font-weight:600; color:var(--accent); }
-details p, details li { font-size:14px; color:#4a484e; }
-details.pro { border-top:1px solid var(--line); padding-top:10px; }
-.steps { list-style:none; padding:0; margin:6px 0 0; }
-.steps li { border:1px solid var(--line); border-radius:12px; margin:6px 0; background:#fff; }
-.steps li > button { all:unset; display:flex; gap:10px; align-items:center; width:100%; padding:9px 12px; cursor:pointer; box-sizing:border-box; }
-.steps li > button:focus-visible { outline:2px solid var(--accent); border-radius:12px; }
-.steps .num { display:inline-grid; place-items:center; width:24px; height:24px; border-radius:50%; background:#efe7e1; font-size:13px; font-weight:700; flex:none; }
-.steps li.on .num { background:var(--accent); color:#fff; }
-.steps .body { display:none; padding:0 12px 10px 46px; font-size:15px; }
+details summary { cursor:pointer; font-size:14px; font-weight:600; color:var(--ink); list-style:none; display:inline-flex; align-items:center; gap:8px; }
+details summary::-webkit-details-marker { display:none; }
+details summary::before { content:""; width:7px; height:9px; background:var(--ink); clip-path:polygon(0 0,100% 50%,0 100%); transition:transform .2s; }
+details[open] > summary::before { transform:rotate(90deg); }
+details p, details li { font-size:14px; color:#4a4d57; }
+details.pro { margin-top:22px; }
+.steps { list-style:none; padding:0; margin:18px 0 0; }
+.steps li { margin:2px 0; }
+.steps li > button { all:unset; display:flex; gap:14px; align-items:center; width:100%; padding:9px 0; cursor:pointer; box-sizing:border-box; color:var(--ink); }
+.steps li > button:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+.steps .num { display:inline-grid; place-items:center; width:28px; height:28px; border-radius:50%; border:1px solid var(--line); background:#fff; font-size:13px; font-weight:600; flex:none; transition:background .2s, color .2s, border-color .2s; }
+.steps li.on .num, .steps li > button:hover .num { background:var(--ink); border-color:var(--ink); color:#fff; }
+.steps .body { display:none; padding:0 0 10px 42px; font-size:16px; }
 .steps li.on .body { display:block; }
-.control { display:flex; flex-direction:column; gap:4px; margin:10px 8px 0; font-size:14px; color:var(--muted); }
+.control { display:flex; flex-direction:column; gap:4px; margin:16px 0 0; font-size:14px; color:var(--muted); }
 .control label { display:flex; justify-content:space-between; gap:12px; }
 .control output { color:var(--ink); font-weight:600; font-variant-numeric:tabular-nums; }
-.control input[type=range] { width:100%; accent-color:var(--accent); }
-svg text { font:12px system-ui,-apple-system,sans-serif; fill:#5d5a60; }
-svg .zone { font-size:11px; fill:#9b7f76; letter-spacing:.02em; }
+.control input[type=range] { width:100%; accent-color:var(--ink); }
+svg text { font:12px Inter,system-ui,-apple-system,sans-serif; fill:#5d5f68; }
+svg .zone { font-size:11px; fill:#8b8d96; letter-spacing:.02em; }
 svg .on-dark { fill:#fff; font-weight:600; }
 svg .soft { fill:none; stroke:${C.skinLine}; stroke-width:1; }
-svg .leader { stroke:#b7aaa0; stroke-width:.8; fill:none; }
+svg .leader { stroke:#b7b5ae; stroke-width:.8; fill:none; }
 svg .zoom { fill:none; stroke:var(--ink); stroke-width:1.4; stroke-dasharray:4 3; cursor:zoom-in; pointer-events:all; }
 svg .zoom:hover { stroke-width:2.2; }
 .flow { fill:none; stroke:#ffffffcc; stroke-width:1.6; stroke-linecap:round; stroke-dasharray:1 9; animation:flow 1.4s linear infinite; }
@@ -99,15 +123,23 @@ svg .zoom:hover { stroke-width:2.2; }
 .focus .seg { opacity:.35; }
 .focus .seg.hot { opacity:1; }
 .pin { cursor:pointer; }
-.pin circle { fill:#fff; stroke:var(--accent); stroke-width:1.6; }
-.pin text { font-weight:700; fill:var(--accent); font-size:12px; }
-.pin.on circle { fill:var(--accent); }
+.pin circle { fill:#fff; stroke:var(--ink); stroke-width:1.4; }
+.pin text { font-weight:600; fill:var(--ink); font-size:12px; }
+.pin.on circle { fill:var(--ink); }
 .pin.on text { fill:#fff; }
 .pin:focus { outline:none; } .pin:focus-visible circle { stroke-width:3; }
-footer { margin-top:4px; font-size:13px; color:var(--muted); }
+footer { padding-top:28px; font-size:13px; color:var(--muted); }
 footer a { color:inherit; }
-@media (max-width:760px) { .plan { grid-template-columns:1fr; padding:14px; } h2 { font-size:21px; } }
-@media (prefers-reduced-motion: reduce) { .flow, .spin { animation:none; } .drop { display:none; } }
+@media (max-width:760px) {
+  main { padding:0 18px 40px; }
+  .hero { padding:48px 0 32px; }
+  .rail, .runner { display:none; }
+  .plan { grid-template-columns:1fr; padding:40px 0; }
+  .plan-head { margin-bottom:28px; }
+  .art { padding:0 0 20px; }
+  .text { padding:20px 0 0; }
+}
+@media (prefers-reduced-motion: reduce) { .flow, .spin { animation:none; } }
 `;
 
 const JS = `
@@ -132,6 +164,23 @@ document.querySelectorAll(".plan").forEach((plan) => {
   });
   step(1);
 });
+// Le fil va du premier au dernier plan ; le globule suit le milieu de l'écran le long du fil.
+const rail = document.querySelector(".rail"), runner = document.querySelector(".runner");
+function placeRail() {
+  const all = document.querySelectorAll(".plan");
+  if (!all.length) return;
+  const a = all[0], z = all[all.length - 1];
+  const top = a.offsetTop + 40, bottom = z.offsetTop + z.offsetHeight - 40;
+  rail.style.top = top + "px";
+  rail.style.height = bottom - top + "px";
+  const y = Math.min(bottom, Math.max(top, scrollY + innerHeight * 0.5 - rail.parentElement.getBoundingClientRect().top - scrollY));
+  runner.style.top = y + "px";
+  runner.firstChild.style.transform = "rotate(" + (y * 0.4).toFixed(1) + "deg) scale(1, .8)";
+}
+let queued = false;
+addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; placeRail(); }); } }, { passive: true });
+new ResizeObserver(placeRail).observe(document.body);
+placeRail();
 const pause = () => document.querySelectorAll("svg").forEach((s) => (still.matches ? s.pauseAnimations() : s.unpauseAnimations()));
 still.addEventListener("change", pause); pause();
 `;
@@ -142,16 +191,19 @@ export function renderPage({ title, intro, plans, legend, credits = "", head = "
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${title}</title>
+<title>${plainTitle(title)}</title>
+${FONTS}
 <style>${CSS}</style>
 ${head}
 </head>
 <body>
 <main>
-  <header>
-    <h1>${title}</h1>
+  <header class="hero">
+    <h1>${titleHtml(title)}</h1>
     <p>${intro}</p>
   </header>
+  <div class="rail" aria-hidden="true"></div>
+  <div class="runner" aria-hidden="true"><svg viewBox="-13 -13 26 26"><ellipse rx="12" ry="12" fill="${C.arterial}"/><ellipse rx="6" ry="6" fill="#b3352f"/></svg></div>
   ${plans.map(planHtml).join("")}
   <footer>
     <p>${legend}</p>

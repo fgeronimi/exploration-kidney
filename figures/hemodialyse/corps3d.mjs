@@ -9,7 +9,7 @@ export const CREDIT = `Corps en 3D : <a href="https://github.com/MervinR07/open-
 
 export const head = `<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@${THREE_VERSION}/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@${THREE_VERSION}/examples/jsm/"}}</script>
 <style>
-.body3d { position:relative; width:100%; aspect-ratio:4/5; max-height:560px; border-radius:14px; background:linear-gradient(#fbf7f3,#f3ece5); overflow:hidden; }
+.body3d { position:relative; width:100%; aspect-ratio:4/5; max-height:560px; background:#efede7; overflow:hidden; }
 .body3d canvas { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:pan-y; cursor:grab; }
 .body3d canvas:active { cursor:grabbing; }
 .body3d .status { position:absolute; inset:auto 0 12px; text-align:center; font-size:14px; color:var(--muted); }
