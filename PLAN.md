@@ -44,14 +44,11 @@ SVG, animés, sans dépendance. Site statique (thème clair) sur GitHub Pages, r
 ## Reste à faire
 
 1. **Relecture médicale** des chiffres et des textes par un néphrologue ou une IDE de
-   dialyse. Bloquant avant de diffuser.
-2. **Site** : `site/build.mjs` copie la page dans `docs/index.html`, ajoute
-   `docs/sources.html` (rendu de `references/sources.md`) et `.nojekyll`.
-3. **Publication** : commit (message proposé, sans Co-Authored-By), push, activation de
-   Pages sur `main` / `docs` :
-   `gh api repos/fgeronimi/exploration-kidney/pages -X POST -f 'source[branch]=main' -f 'source[path]=/docs'`,
-   puis vérifier `https://fgeronimi.github.io/exploration-kidney/` (curl 200).
-4. Pistes : version imprimable A4 de chaque plan ; plan « Ce que je ressens pendant la
+   dialyse. Le site est en ligne depuis le 28/11/2026 avec la mention « en cours de
+   relecture médicale » en pied de page : la retirer (`site/build.mjs`) une fois relu.
+2. **Site** : fait. `node site/build.mjs` puis commit et push ; Pages sert `main` / `docs`
+   sur https://fgeronimi.github.io/exploration-kidney/.
+3. Pistes : version imprimable A4 de chaque plan ; plan « Ce que je ressens pendant la
    séance » (crampes, hypotension, fatigue) si les soignants le demandent.
 
 ## Vérification

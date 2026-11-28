@@ -38,7 +38,7 @@ de la page précise : ne pas diffuser le site comme validé avant ce passage.
 
 ## Simplifications assumées (à dire dans les encarts soignant)
 
-- Accumulation d'urée, de potassium et d'eau au plan 1 : schématique, pas proportionnelle.
+- Accumulation d'urée, de potassium et d'eau (section « Pourquoi ») : schématique, pas proportionnelle.
 - Séance de dialyse modélisée à un compartiment, sans génération d'urée, sans rebond
   ni recirculation : le Kt/V affiché est un peu optimiste.
 - Les dessins sont des schémas simplifiés (proportions indicatives).

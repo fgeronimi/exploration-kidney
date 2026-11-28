@@ -45,7 +45,7 @@ autres en SVG fait main, animés en CSS/SMIL. Aucune dépendance npm. Site stati
 
 ```sh
 node figures/dialyse/build.mjs         # écrit figures/dialyse/dialyse.html
-node site/build.mjs                    # assemble docs/ (à venir)
+node site/build.mjs                    # reconstruit la page puis assemble docs/
 node scripts/capture.mjs "file://$PWD/figures/dialyse/dialyse.html" --select "#circuit" --out shots/circuit.png
 ```
 
@@ -67,7 +67,8 @@ contexte WebGL qu'à l'approche de sa section.
   du corps, une vue par section ; machine HD calée sur l'avant-bras gauche ; cathéter,
   liquide, poches et cycleuse de DP calés sur les reins, la vessie et la peau du ventre.
 - `figures/dialyse/build.mjs` : dessins SVG, textes patient/soignant, page autonome.
-- `site/build.mjs` : assemble `docs/` (à venir).
+- `site/build.mjs` : reconstruit la page, assemble `docs/` (index, sources.html rendu de
+  `references/sources.md`, .nojekyll) et ajoute en pied de page le lien vers les sources.
 - `docs/` : site **généré** servi par GitHub Pages (branche `main`, dossier `/docs`).
 - `scripts/capture.mjs` : captures headless Chrome, reprises d'anatomy (MIT, `scripts/LICENSE-anatomy`).
 

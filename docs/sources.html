@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sources des chiffres · Comment marche la dialyse</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@500&display=swap" rel="stylesheet">
+<style>
+body { margin:0; background:#f7f6f2; color:#0b1022; font:16px/1.6 Inter,system-ui,sans-serif; letter-spacing:-.015em; }
+main { max-width:960px; margin:0 auto; padding:48px 24px 64px; }
+h1, h2 { font-family:Outfit,Inter,sans-serif; font-weight:500; letter-spacing:-.025em; }
+h1 { font-size:clamp(32px,5vw,48px); line-height:1.05; margin:16px 0 20px; }
+h2 { font-size:24px; margin:40px 0 12px; }
+p, li { color:#3d414d; }
+a { color:inherit; }
+.back { font-size:14px; color:#6b6f7b; }
+.table { overflow-x:auto; }
+table { border-collapse:collapse; width:100%; font-size:14px; }
+th, td { text-align:left; vertical-align:top; padding:8px 10px; border-bottom:1px solid #d9d7d0; }
+th { font-weight:600; }
+td:last-child { white-space:nowrap; }
+code { font-size:.9em; background:#ecebe5; padding:1px 4px; border-radius:3px; }
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="./">← Retour à la page</a>
+<h1>Sources des chiffres</h1>
+<p>Chaque clé renvoie à une constante d'un <code>model.mjs</code>. <b>Statut</b> : <code>à vérifier</code> tant qu'un néphrologue n'a pas relu la valeur et l'édition exacte de la source. Les valeurs ont été posées d'après les références classiques ci-dessous, sans relecture de la page précise : ne pas diffuser le site comme validé avant ce passage.</p>
+<h2>Hémodialyse — <code>figures/dialyse/model.mjs</code></h2>
+<div class="table"><table><thead><tr><th>Clé</th><th>Valeur</th><th>Source</th><th>Statut</th></tr></thead><tbody><tr><td>D1</td><td>Qb 300–400 mL/min, Qd 500 mL/min, 4 h × 3/semaine</td><td>Daugirdas, <i>Handbook of Dialysis</i></td><td>à vérifier</td></tr><tr><td>D2</td><td>KoA urée effectif ~700 mL/min (dialyseur haut flux, valeur prudente)</td><td>Daugirdas ; fiches fabricants (KoA in vitro souvent 1 000–1 400)</td><td>à vérifier</td></tr><tr><td>D3</td><td>Volume de l'urée ≈ 0,58 × poids</td><td>Watson ; Daugirdas</td><td>à vérifier</td></tr><tr><td>D4</td><td>spKt/V minimal 1,2, cible 1,4 par séance (3 séances/semaine)</td><td>KDOQI Hemodialysis Adequacy, mise à jour 2015</td><td>à vérifier</td></tr><tr><td>D5</td><td>Ultrafiltration à garder sous ~13 mL/kg/h</td><td>KDOQI 2015</td><td>à vérifier</td></tr><tr><td>D7</td><td>≈ 200 mL de sang hors du corps dans le circuit</td><td>Daugirdas ; notices des lignes et dialyseurs</td><td>à vérifier</td></tr><tr><td>D8</td><td>≈ 10 000 fibres creuses, 1,5–2,2 m² de membrane</td><td>Daugirdas ; fiches fabricants</td><td>à vérifier</td></tr><tr><td>D9</td><td>Début de dialyse décidé sur les symptômes et la clinique plutôt que sur un seuil de DFG seul</td><td>KDIGO 2024 CKD ; Cooper et al., essai IDEAL, <i>NEJM</i> 2010</td><td>à vérifier</td></tr><tr><td>D10</td><td>Fistule : pas de tension, de prélèvement ni de garrot sur ce bras ; contrôle quotidien du frémissement</td><td>SFNDT ; KDOQI Vascular Access 2019</td><td>à vérifier</td></tr><tr><td>D11</td><td>Stades G1–G5 de la MRC selon le DFG (≥ 90, 60, 45, 30, 15, &lt; 15 mL/min/1,73 m²)</td><td>KDIGO 2024 Clinical Practice Guideline for CKD ; HAS, guide du parcours de soins MRC</td><td>à vérifier</td></tr><tr><td>D12</td><td>Reins rétropéritonéaux en regard de T12–L3, rein droit plus bas ; artères rénales vers L1–L2</td><td>Kamina, <i>Anatomie clinique</i> ; <i>Gray's Anatomy</i></td><td>à vérifier</td></tr><tr><td>D13</td><td>FAV radio-céphalique distale en première intention, bras non dominant</td><td>KDOQI Vascular Access 2019 ; HAS</td><td>à vérifier</td></tr><tr><td>D6</td><td>Dialysat Na⁺ ~138–140, K⁺ 2, HCO₃⁻ 32–35, Ca²⁺ 1,25–1,5 mmol/L</td><td>Daugirdas ; pratiques SFNDT</td><td>à vérifier</td></tr></tbody></table></div>
+<h2>Dialyse péritonéale — <code>figures/dialyse/model-dp.mjs</code></h2>
+<div class="table"><table><thead><tr><th>Clé</th><th>Valeur</th><th>Source</th><th>Statut</th></tr></thead><tbody><tr><td>P1</td><td>Volume d'un échange ≈ 2 L (1,5–2,5 L chez l'adulte)</td><td>ISPD 2020, <i>Prescribing high-quality goal-directed PD</i> ; Daugirdas</td><td>à vérifier</td></tr><tr><td>P2</td><td>DPCA : ≈ 4 échanges par jour, stase 4–6 h, ≈ 30 min par échange</td><td>Daugirdas ; SFNDT / RDPLF</td><td>à vérifier</td></tr><tr><td>P3</td><td>DPA : cycleuse la nuit, 8–10 h, 3–5 cycles</td><td>Daugirdas ; ISPD 2020</td><td>à vérifier</td></tr><tr><td>P4</td><td>PET : D/P créatinine moyen à 4 h ≈ 0,65 ; D/P urée ≈ 0,9</td><td>Twardowski et al., <i>Perit Dial Bull</i> 1987</td><td>à vérifier</td></tr><tr><td>P5</td><td>Kt/V urée hebdomadaire total ≥ 1,7</td><td>KDOQI PD Adequacy 2006 ; ISPD 2006 (ISPD 2020 : objectifs centrés sur le patient)</td><td>à vérifier</td></tr><tr><td>P6</td><td>Poches à 1,36 / 2,27 / 3,86 % de glucose ; icodextrine pour la longue stase</td><td>Daugirdas ; résumés des caractéristiques des produits</td><td>à vérifier</td></tr><tr><td>P7</td><td>Cathéter de Tenckhoff à deux manchons ; ≈ 2 semaines avant utilisation</td><td>ISPD Catheter-related guidelines 2019 (Crabtree et al.)</td><td>à vérifier</td></tr><tr><td>P8</td><td>Choix partagé entre techniques ; freins usuels à la DP</td><td>HAS, guide du parcours de soins MRC ; ISPD 2020</td><td>à vérifier</td></tr></tbody></table></div>
+<h2>Simplifications assumées (à dire dans les encarts soignant)</h2>
+<ul><li>Accumulation d'urée, de potassium et d'eau (section « Pourquoi ») : schématique, pas proportionnelle.</li><li>Séance de dialyse modélisée à un compartiment, sans génération d'urée, sans rebond ni recirculation : le Kt/V affiché est un peu optimiste.</li><li>Les dessins sont des schémas simplifiés (proportions indicatives).</li><li>D/P de la DP : une seule exponentielle calée sur les moyennes du PET à 4 h ; le transport péritonéal réel varie d'un patient à l'autre.</li><li>Liquide de DP en 3D : volume approché (le péritoine n'est pas dans le modèle 3D).</li><li>Machine 3D : générateur générique, proportions indicatives (pas un modèle de marque).</li><li>Corps 3D : modèle open-anatomy-3d (BodyParts3D, CC BY 4.0), corps masculin moyen ; vaisseaux rénaux non isolés dans le modèle.</li></ul>
+</main>
+</body>
+</html>
