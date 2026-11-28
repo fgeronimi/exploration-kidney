@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comment marche l'hémodialyse</title>
+<style>
+:root { --ink:#26252a; --muted:#6c6a70; --line:#e4e0da; --card:#fffdfb; --page:#f5f1ec; --accent:#a9625a; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--page); color:var(--ink); font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+main { max-width:1040px; margin:0 auto; padding:28px 20px 48px; }
+header h1 { font-size:28px; margin:0 0 4px; letter-spacing:-.01em; }
+header p { margin:0; color:var(--muted); }
+nav.tabs { display:flex; gap:8px; margin:22px 0 14px; flex-wrap:wrap; }
+nav.tabs button { font:inherit; font-size:14px; border:1px solid var(--line); background:#fff; color:var(--muted); padding:7px 14px; border-radius:999px; cursor:pointer; }
+nav.tabs button[aria-selected="true"] { background:var(--ink); color:#fff; border-color:var(--ink); }
+.stage { position:relative; background:var(--card); border:1px solid var(--line); border-radius:18px; box-shadow:0 1px 2px #0000000a,0 8px 24px -12px #00000022; overflow:hidden; }
+.plan { display:none; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:8px; padding:22px; }
+.plan.on { display:grid; animation:enter .5s cubic-bezier(.2,.7,.2,1); }
+@keyframes enter { from { opacity:0; transform:scale(.96); } to { opacity:1; transform:none; } }
+.art svg { width:100%; height:auto; display:block; }
+.text { padding:6px 8px; }
+.kicker { margin:0; font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:var(--accent); font-weight:600; }
+h2 { margin:4px 0 12px; font-size:24px; letter-spacing:-.01em; }
+.text p { margin:0 0 10px; }
+.k { font-weight:600; padding:0 4px; border-radius:4px; }
+.k.art { color:#d0453f; background:#d0453f14; }
+.k.vei { color:#3f6fc4; background:#3f6fc414; }
+.k.dia { color:#2f6f97; background:#cfe6f4; }
+.k.was { color:#8a5bb5; background:#8a5bb514; }
+.k.pot { color:#3c9a6a; background:#3c9a6a14; }
+.figs { display:flex; gap:10px; margin:14px 0; flex-wrap:wrap; }
+.figs div { flex:1 1 140px; background:#faf5f1; border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
+.figs b { display:block; font-size:22px; letter-spacing:-.01em; font-variant-numeric:tabular-nums; }
+.figs span { font-size:13px; color:var(--muted); }
+details { margin:8px 0; }
+details summary { cursor:pointer; font-size:14px; font-weight:600; color:var(--accent); }
+details p, details li { font-size:14px; color:#4a484e; }
+details.pro { border-top:1px solid var(--line); padding-top:10px; }
+.next { font:inherit; font-weight:600; margin-top:8px; border:0; background:var(--ink); color:#fff; padding:10px 16px; border-radius:10px; cursor:pointer; }
+.steps { list-style:none; padding:0; margin:6px 0 0; }
+.steps li { border:1px solid var(--line); border-radius:12px; margin:6px 0; background:#fff; }
+.steps li > button { all:unset; display:flex; gap:10px; align-items:center; width:100%; padding:9px 12px; cursor:pointer; box-sizing:border-box; }
+.steps li > button:focus-visible { outline:2px solid var(--accent); border-radius:12px; }
+.steps .num { display:inline-grid; place-items:center; width:24px; height:24px; border-radius:50%; background:#efe7e1; font-size:13px; font-weight:700; flex:none; }
+.steps li.on .num { background:var(--accent); color:#fff; }
+.steps .body { display:none; padding:0 12px 10px 46px; font-size:15px; }
+.steps li.on .body { display:block; }
+.control { display:flex; flex-direction:column; gap:4px; margin:10px 8px 0; font-size:14px; color:var(--muted); }
+.control label { display:flex; justify-content:space-between; gap:12px; }
+.control output { color:var(--ink); font-weight:600; font-variant-numeric:tabular-nums; }
+.control input[type=range] { width:100%; accent-color:var(--accent); }
+svg text { font:12px system-ui,-apple-system,sans-serif; fill:#5d5a60; }
+svg .zone { font-size:11px; fill:#9b7f76; letter-spacing:.02em; }
+svg .on-dark { fill:#fff; font-weight:600; }
+svg .soft { fill:none; stroke:#cdbcad; stroke-width:1; }
+svg .leader { stroke:#b7aaa0; stroke-width:.8; fill:none; }
+svg .zoom { fill:none; stroke:var(--ink); stroke-width:1.4; stroke-dasharray:4 3; cursor:zoom-in; pointer-events:all; }
+svg .zoom:hover { stroke-width:2.2; }
+.flow { fill:none; stroke:#ffffffcc; stroke-width:1.6; stroke-linecap:round; stroke-dasharray:1 9; animation:flow 1.4s linear infinite; }
+.flow.slow { animation-duration:2.8s; }
+.flow.back { animation-direction:reverse; }
+@keyframes flow { to { stroke-dashoffset:-10; } }
+.spin { animation:spin 2.2s linear infinite; }
+@keyframes spin { to { transform:rotate(360deg); } }
+.seg { transition:opacity .3s; }
+.focus .seg { opacity:.35; }
+.focus .seg.hot { opacity:1; }
+.pin { cursor:pointer; }
+.pin circle { fill:#fff; stroke:var(--accent); stroke-width:1.6; }
+.pin text { font-weight:700; fill:var(--accent); font-size:12px; }
+.pin.on circle { fill:var(--accent); }
+.pin.on text { fill:#fff; }
+.pin:focus { outline:none; } .pin:focus-visible circle { stroke-width:3; }
+footer { margin-top:18px; font-size:13px; color:var(--muted); }
+@media (max-width:760px) { .plan { grid-template-columns:1fr; padding:14px; } h2 { font-size:21px; } }
+@media (prefers-reduced-motion: reduce) { .flow, .spin { animation:none; } .plan.on { animation:none; } .drop { display:none; } }
+</style>
+<style>
+.pt { transition: opacity .5s; }
+.kid { transition: opacity .4s; }
+.marker { transition: transform .25s; }
+.thrill { animation: thrill 1s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes thrill { from { transform: scale(.6); opacity: 1; } to { transform: scale(2.4); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .thrill { animation: none; } }
+</style></head>
+<body>
+<main>
+  <header>
+    <h1>Comment marche l'hémodialyse</h1>
+    <p>Pourquoi on en a besoin, le trajet du sang, et ce qui se passe dans le filtre. Flèches ← → ou boutons pour avancer.</p>
+  </header>
+  <nav class="tabs" role="tablist"><button role="tab" aria-selected="true">1 · Pourquoi</button><button role="tab" aria-selected="false">2 · Le circuit</button><button role="tab" aria-selected="false">3 · Le filtre</button></nav>
+  <div class="stage">
+<section class="plan on" data-plan="0" aria-hidden="false">
+  <div class="art">
+  <svg viewBox="0 0 400 360" role="img" aria-labelledby="h1t">
+    <title id="h1t">En haut, un vaisseau sanguin en boucle où le même sang tourne : quand la filtration baisse, des déchets (urée), du potassium et de l'eau s'y accumulent. En bas, deux reins qui pâlissent et une échelle du débit de filtration de 0 à 120 mL/min, découpée en stades G1 à G5.</title>
+    <text x="20" y="48" class="zone">le sang, vu de près</text>
+    <path d="M66,58 H334 A52,52 0 0 1 334,162 H66 A52,52 0 0 1 66,58 Z M66,88 H334 A22,22 0 0 1 334,132 H66 A22,22 0 0 1 66,88 Z" fill="#f9e3e0" fill-rule="evenodd"/>
+    <g><animateMotion dur="16s" begin="0s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 6.7)"><ellipse rx="7" ry="4.6" fill="#d0453f" opacity=".85"/></g></g><g><animateMotion dur="16s" begin="-4.63s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 -4.6)"><ellipse rx="7" ry="4.6" fill="#d0453f" opacity=".85"/></g></g><g><animateMotion dur="16s" begin="-11.67s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 0.5)"><ellipse rx="7" ry="4.6" fill="#d0453f" opacity=".85"/></g></g><g><animateMotion dur="16s" begin="-5.27s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 4.0)"><ellipse rx="7" ry="4.6" fill="#d0453f" opacity=".85"/></g></g><g><animateMotion dur="16s" begin="-12.08s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 0.7)"><ellipse rx="7" ry="4.6" fill="#d0453f" opacity=".85"/></g></g><g><animateMotion dur="16s" begin="-10.95s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 2.2)"><ellipse rx="7" ry="4.6" fill="#d0453f" opacity=".85"/></g></g><g><animateMotion dur="16s" begin="-13.07s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 -4.1)"><ellipse rx="7" ry="4.6" fill="#d0453f" opacity=".85"/></g></g><g><animateMotion dur="16s" begin="-5.99s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 3.3)"><ellipse rx="7" ry="4.6" fill="#d0453f" opacity=".85"/></g></g><g><animateMotion dur="16s" begin="-11.17s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 -7.1)"><ellipse rx="7" ry="4.6" fill="#d0453f" opacity=".85"/></g></g><g><animateMotion dur="16s" begin="-10.94s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 -0.5)"><ellipse rx="7" ry="4.6" fill="#d0453f" opacity=".85"/></g></g><g><animateMotion dur="16s" begin="-14.76s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 4.9)"><ellipse rx="7" ry="4.6" fill="#d0453f" opacity=".85"/></g></g><g><animateMotion dur="16s" begin="-1.97s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 0.2)"><ellipse rx="7" ry="4.6" fill="#d0453f" opacity=".85"/></g></g><g><animateMotion dur="16s" begin="-14.77s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 3.0)"><ellipse rx="7" ry="4.6" fill="#d0453f" opacity=".85"/></g></g><g><animateMotion dur="16s" begin="-10.3s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 1.2)"><ellipse rx="7" ry="4.6" fill="#d0453f" opacity=".85"/></g></g><g><animateMotion dur="16s" begin="-14.59s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 8.7)"><circle class="pt urea" data-th="0.011" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-5.96s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 -3.5)"><circle class="pt urea" data-th="0.033" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-13.39s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 -3.6)"><circle class="pt urea" data-th="0.054" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-2.44s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 -4.3)"><circle class="pt urea" data-th="0.076" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-6.86s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 -4.3)"><circle class="pt urea" data-th="0.098" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-15s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 1.2)"><circle class="pt urea" data-th="0.120" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-11.67s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 8.0)"><circle class="pt urea" data-th="0.141" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-0.94s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 -4.8)"><circle class="pt urea" data-th="0.163" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-8.97s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 0.2)"><circle class="pt urea" data-th="0.185" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-6.74s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 -6.5)"><circle class="pt urea" data-th="0.207" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-14.54s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 -9.4)"><circle class="pt urea" data-th="0.228" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-5.85s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 -3.3)"><circle class="pt urea" data-th="0.250" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-10.63s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 9.0)"><circle class="pt urea" data-th="0.272" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-8.24s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 -7.1)"><circle class="pt urea" data-th="0.293" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-6.49s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 -4.6)"><circle class="pt urea" data-th="0.315" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-5.83s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 -1.6)"><circle class="pt urea" data-th="0.337" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-5.32s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 0.7)"><circle class="pt urea" data-th="0.359" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-9.82s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 -5.7)"><circle class="pt urea" data-th="0.380" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-14.5s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 -0.9)"><circle class="pt urea" data-th="0.402" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-13.81s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 2.9)"><circle class="pt urea" data-th="0.424" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-10.15s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 0.3)"><circle class="pt urea" data-th="0.446" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-8.08s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 4.0)"><circle class="pt urea" data-th="0.467" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-15.03s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 -2.2)"><circle class="pt urea" data-th="0.489" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-11.33s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 -5.3)"><circle class="pt urea" data-th="0.511" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-9.39s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 -3.2)"><circle class="pt urea" data-th="0.533" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-5.29s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 -2.3)"><circle class="pt urea" data-th="0.554" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-12.72s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 8.0)"><circle class="pt urea" data-th="0.576" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-1.78s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 6.8)"><circle class="pt urea" data-th="0.598" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-1.24s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 -2.0)"><circle class="pt urea" data-th="0.620" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-2.46s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 -8.9)"><circle class="pt urea" data-th="0.641" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-15.94s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 -5.9)"><circle class="pt urea" data-th="0.663" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-10.12s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 -7.5)"><circle class="pt urea" data-th="0.685" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-7.31s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 2.0)"><circle class="pt urea" data-th="0.707" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-2.2s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 8.9)"><circle class="pt urea" data-th="0.728" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-14.15s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 8.3)"><circle class="pt urea" data-th="0.750" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-14.16s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 8.6)"><circle class="pt urea" data-th="0.772" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-12.18s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 -4.8)"><circle class="pt urea" data-th="0.793" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-0.17s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 -5.3)"><circle class="pt urea" data-th="0.815" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-1.22s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 -10.6)"><circle class="pt urea" data-th="0.837" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-9.87s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 -5.7)"><circle class="pt urea" data-th="0.859" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-11.86s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 -0.2)"><circle class="pt urea" data-th="0.880" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-11s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 -5.6)"><circle class="pt urea" data-th="0.902" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-14.11s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 -5.6)"><circle class="pt urea" data-th="0.924" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-5.98s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 8.4)"><circle class="pt urea" data-th="0.946" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-1.89s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 -0.2)"><circle class="pt urea" data-th="0.967" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-0.05s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 8.8)"><circle class="pt urea" data-th="0.989" r="2.4" fill="#8a5bb5"/></g></g><g><animateMotion dur="16s" begin="-10.19s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 8.6)"><circle class="pt pot" data-th="0.031" r="2.8" fill="#3c9a6a"/></g></g><g><animateMotion dur="16s" begin="-0.34s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 8.2)"><circle class="pt pot" data-th="0.094" r="2.8" fill="#3c9a6a"/></g></g><g><animateMotion dur="16s" begin="-3.01s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 9.6)"><circle class="pt pot" data-th="0.156" r="2.8" fill="#3c9a6a"/></g></g><g><animateMotion dur="16s" begin="-9.04s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 3.7)"><circle class="pt pot" data-th="0.219" r="2.8" fill="#3c9a6a"/></g></g><g><animateMotion dur="16s" begin="-4.26s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 -5.7)"><circle class="pt pot" data-th="0.281" r="2.8" fill="#3c9a6a"/></g></g><g><animateMotion dur="16s" begin="-3.34s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 1.3)"><circle class="pt pot" data-th="0.344" r="2.8" fill="#3c9a6a"/></g></g><g><animateMotion dur="16s" begin="-0.84s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 5.5)"><circle class="pt pot" data-th="0.406" r="2.8" fill="#3c9a6a"/></g></g><g><animateMotion dur="16s" begin="-11.21s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 4.4)"><circle class="pt pot" data-th="0.469" r="2.8" fill="#3c9a6a"/></g></g><g><animateMotion dur="16s" begin="-7.97s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 -9.5)"><circle class="pt pot" data-th="0.531" r="2.8" fill="#3c9a6a"/></g></g><g><animateMotion dur="16s" begin="-1.76s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 8.5)"><circle class="pt pot" data-th="0.594" r="2.8" fill="#3c9a6a"/></g></g><g><animateMotion dur="16s" begin="-2.09s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 3.8)"><circle class="pt pot" data-th="0.656" r="2.8" fill="#3c9a6a"/></g></g><g><animateMotion dur="16s" begin="-14.29s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 -9.4)"><circle class="pt pot" data-th="0.719" r="2.8" fill="#3c9a6a"/></g></g><g><animateMotion dur="16s" begin="-14.13s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 7.4)"><circle class="pt pot" data-th="0.781" r="2.8" fill="#3c9a6a"/></g></g><g><animateMotion dur="16s" begin="-15.88s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 9.3)"><circle class="pt pot" data-th="0.844" r="2.8" fill="#3c9a6a"/></g></g><g><animateMotion dur="16s" begin="-12.24s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 -1.6)"><circle class="pt pot" data-th="0.906" r="2.8" fill="#3c9a6a"/></g></g><g><animateMotion dur="16s" begin="-3.97s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 4.6)"><circle class="pt pot" data-th="0.969" r="2.8" fill="#3c9a6a"/></g></g><g><animateMotion dur="16s" begin="-14.12s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 -2.0)"><circle class="pt eau" data-th="0.036" r="3.2" fill="#5a9bd8"/></g></g><g><animateMotion dur="16s" begin="-3.76s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 -1.9)"><circle class="pt eau" data-th="0.107" r="3.2" fill="#5a9bd8"/></g></g><g><animateMotion dur="16s" begin="-14.19s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 1.2)"><circle class="pt eau" data-th="0.179" r="3.2" fill="#5a9bd8"/></g></g><g><animateMotion dur="16s" begin="-5.62s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 2.4)"><circle class="pt eau" data-th="0.250" r="3.2" fill="#5a9bd8"/></g></g><g><animateMotion dur="16s" begin="-11.76s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 -3.2)"><circle class="pt eau" data-th="0.321" r="3.2" fill="#5a9bd8"/></g></g><g><animateMotion dur="16s" begin="-11.6s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 -1.5)"><circle class="pt eau" data-th="0.393" r="3.2" fill="#5a9bd8"/></g></g><g><animateMotion dur="16s" begin="-3.18s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 -3.7)"><circle class="pt eau" data-th="0.464" r="3.2" fill="#5a9bd8"/></g></g><g><animateMotion dur="16s" begin="-15.77s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 9.7)"><circle class="pt eau" data-th="0.536" r="3.2" fill="#5a9bd8"/></g></g><g><animateMotion dur="16s" begin="-10.12s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 7.3)"><circle class="pt eau" data-th="0.607" r="3.2" fill="#5a9bd8"/></g></g><g><animateMotion dur="16s" begin="-14.69s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 -5.9)"><circle class="pt eau" data-th="0.679" r="3.2" fill="#5a9bd8"/></g></g><g><animateMotion dur="16s" begin="-10.32s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 -7.1)"><circle class="pt eau" data-th="0.750" r="3.2" fill="#5a9bd8"/></g></g><g><animateMotion dur="16s" begin="-7.96s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 1.1)"><circle class="pt eau" data-th="0.821" r="3.2" fill="#5a9bd8"/></g></g><g><animateMotion dur="16s" begin="-12.34s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 8.7)"><circle class="pt eau" data-th="0.893" r="3.2" fill="#5a9bd8"/></g></g><g><animateMotion dur="16s" begin="-7.71s" repeatCount="indefinite" rotate="auto" path="M66,73 H334 A37,37 0 0 1 334,147 H66 A37,37 0 0 1 66,73 Z"/><g transform="translate(0 -6.1)"><circle class="pt eau" data-th="0.964" r="3.2" fill="#5a9bd8"/></g></g>
+    <path d="M66,58 H334 A52,52 0 0 1 334,162 H66 A52,52 0 0 1 66,58 Z M66,88 H334 A22,22 0 0 1 334,132 H66 A22,22 0 0 1 66,88 Z" fill="none" stroke="#d0453f" stroke-width="3"/>
+    <text x="200" y="114" text-anchor="middle" class="zone">le même sang fait le tour du corps, en boucle</text>
+    <g transform="translate(20 184)">
+      <circle cx="4" cy="0" r="3" fill="#8a5bb5"/><text x="12" y="4">déchets (urée)</text>
+      <circle cx="124" cy="0" r="3" fill="#3c9a6a"/><text x="132" y="4">potassium</text>
+      <circle cx="222" cy="0" r="3.4" fill="#5a9bd8"/><text x="230" y="4">eau en trop</text>
+    </g>
+    <path class="kid" d="M0,-23 C14,-23 21,-14 19,-8 C17,-4 11,-6 10,0 C11,6 17,4 19,8 C21,14 14,23 0,23 C-15,23 -19,10 -19,0 C-19,-10 -15,-23 0,-23Z" transform="translate(46 262) scale(1.25 1.25)" fill="#efc3b5" stroke="#a9625a" stroke-width="1.4" vector-effect="non-scaling-stroke"/>
+    <path class="kid" d="M0,-23 C14,-23 21,-14 19,-8 C17,-4 11,-6 10,0 C11,6 17,4 19,8 C21,14 14,23 0,23 C-15,23 -19,10 -19,0 C-19,-10 -15,-23 0,-23Z" transform="translate(108 262) scale(-1.25 1.25)" fill="#efc3b5" stroke="#a9625a" stroke-width="1.4" vector-effect="non-scaling-stroke"/>
+    <text x="77" y="306" text-anchor="middle" class="zone">les reins</text>
+    <rect x="150" y="232" width="28.75" height="16" fill="#e3a49b"/>
+      <text x="164.375" y="262" text-anchor="middle" class="zone">G5</text><rect x="178.75" y="232" width="28.75" height="16" fill="#ecbea0"/>
+      <text x="193.125" y="262" text-anchor="middle" class="zone">G4</text><rect x="207.5" y="232" width="28.75" height="16" fill="#f1d3a6"/>
+      <text x="221.875" y="262" text-anchor="middle" class="zone">G3b</text><rect x="236.25" y="232" width="28.75" height="16" fill="#efe0ad"/>
+      <text x="250.625" y="262" text-anchor="middle" class="zone">G3a</text><rect x="265" y="232" width="57.5" height="16" fill="#d9e5b4"/>
+      <text x="293.75" y="262" text-anchor="middle" class="zone">G2</text><rect x="322.5" y="232" width="57.5" height="16" fill="#c5dfbf"/>
+      <text x="351.25" y="262" text-anchor="middle" class="zone">G1</text>
+    <text x="150" y="226" text-anchor="middle" class="zone">0</text><text x="178.75" y="226" text-anchor="middle" class="zone">15</text><text x="207.5" y="226" text-anchor="middle" class="zone">30</text><text x="265" y="226" text-anchor="middle" class="zone">60</text><text x="322.5" y="226" text-anchor="middle" class="zone">90</text><text x="380" y="226" text-anchor="middle" class="zone">120</text>
+    <text x="150" y="278" class="zone">débit de filtration (DFG), en mL/min</text>
+    <path d="M178.75,284 L178.75,312" stroke="#a9625a" stroke-dasharray="3 3"/>
+    <text x="184.75" y="310" class="zone">dialyse ou greffe à discuter</text>
+    <g class="marker" transform="translate(380 0)">
+      <path d="M0,210 l-6,-10 h12z" fill="var(--ink)"/><path d="M0,230 L0,250" stroke="var(--ink)" stroke-width="2"/>
+    </g>
+  </svg><div class="control"><label for="dfg">Débit de filtration des reins (DFG) <output id="dfg-out">120 mL/min</output></label><input id="dfg" type="range" min="5" max="120" step="1" value="120"></div></div>
+  <div class="text">
+    <p class="kicker">1 · Pourquoi</p>
+    <h2>Quand les reins ne suffisent plus</h2>
+    <p>Quand les reins filtrent moins bien, ce qu'ils devraient éliminer reste dans le sang : les <span class="k was">déchets</span> comme l'urée, le <span class="k pot">potassium</span>, l'<span class="k" style="color:#5a9bd8">eau</span> en trop. Faites glisser le curseur.</p>
+      <p data-stage-text>Souvent aucun symptôme.</p>
+      <p>Quand le débit de filtration descend autour de 15 mL/min, il faut un traitement qui prenne le relais : l'<b>hémodialyse</b> (cette page), la dialyse péritonéale ou la greffe de rein.</p>
+    
+    <div class="figs"><div><b data-fig="dfg">120 mL/min</b><span>débit de filtration (DFG)</span></div><div><b data-fig="stade">G1</b><span>stade de la maladie rénale</span></div></div>
+    <details class="pro"><summary>Pour le soignant</summary><p>Stades KDIGO selon le DFG (mL/min/1,73 m²) : G1 ≥ 90, G2 60–89, G3a 45–59, G3b 30–44, G4 15–29, G5 &lt; 15. La décision de débuter la dialyse repose sur la clinique (symptômes urémiques, surcharge hydrosodée, hyperkaliémie, acidose, dénutrition) plutôt que sur un seuil de DFG seul.</p>
+      <p>La dialyse remplace l'épuration et l'équilibre hydrique, pas les fonctions endocrines : anémie (EPO), troubles minéraux et osseux (vitamine D, phosphore) restent à traiter. L'accumulation dessinée est schématique.</p></details>
+    <button class="next" type="button" data-go="1">Voir le circuit de dialyse →</button>
+  </div>
+</section>
+<section class="plan" data-plan="1" aria-hidden="true">
+  <div class="art">
+  <svg viewBox="0 0 400 360" role="img" aria-labelledby="h2t">
+    <title id="h2t">Le circuit de l'hémodialyse : le sang sort de la fistule du bras par une aiguille, passe dans une pompe à galets, reçoit de l'héparine, traverse le dialyseur de haut en bas pendant que le dialysat le traverse de bas en haut, passe par un piège à bulles et retourne dans le bras par une seconde aiguille.</title>
+    <rect x="214" y="14" width="178" height="222" rx="14" fill="#e9e6e1" stroke="#b8b2aa"/>
+    <text x="224" y="32" class="zone">la machine (générateur)</text>
+    <g class="seg" data-step="1">
+      <path d="M8,252 C60,242 140,238 190,240 C202,241 206,252 206,264 C206,276 202,288 190,290 C140,294 60,300 8,304Z" fill="#f3ebe4" stroke="#cdbcad" stroke-width="1.5"/>
+      <path d="M8,288 C80,286 150,280 190,272" stroke="#d0453f" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path class="flow" d="M8,288 C80,286 150,280 190,272"/>
+      <path d="M190,272 C182,262 168,256 140,254 C100,252 60,256 8,262" stroke="#3f6fc4" stroke-width="10" fill="none" stroke-linecap="round"/>
+      <path class="flow" d="M190,272 C182,262 168,256 140,254 C100,252 60,256 8,262"/>
+      <circle cx="190" cy="272" r="5" fill="none" stroke="#a9625a" class="thrill"/>
+      <text x="12" y="232" class="zone">avant-bras avec fistule</text>
+    </g>
+    <g class="seg" data-step="2">
+      <path d="M140,254 L150,232" stroke="#7d7a76" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M150,232 C160,214 196,192 228,190 A28,28 0 0 0 284,190 C300,190 304,168 304,130 C304,84 312,46 330,46" stroke="#d0453f" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path class="flow" d="M150,232 C160,214 196,192 228,190 A28,28 0 0 0 284,190 C300,190 304,168 304,130 C304,84 312,46 330,46"/>
+      <circle cx="256" cy="190" r="28" fill="#fff" stroke="#b8b2aa" stroke-width="1.5"/>
+      <g class="spin" style="transform-origin:256px 190px">
+        <path d="M256,190 L256,170 M256,190 L256,210" stroke="#9a948c" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="256" cy="170" r="5" fill="#d9d4cd" stroke="#9a948c"/>
+        <circle cx="256" cy="210" r="5" fill="#d9d4cd" stroke="#9a948c"/>
+        <circle cx="256" cy="190" r="3.4" fill="#9a948c"/>
+      </g>
+      <path d="M228,190 A28,28 0 0 0 284,190" stroke="#d0453f" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <rect x="236" y="92" width="46" height="12" rx="3" fill="#fff" stroke="#b8b2aa"/>
+      <rect x="282" y="95" width="10" height="6" rx="1" fill="#fff" stroke="#b8b2aa"/>
+      <path d="M292,98 L302,98" stroke="#b8b2aa" stroke-width="1.5"/>
+      <text x="236" y="86" class="zone">héparine</text>
+      <text x="226" y="230" class="zone">pompe à sang</text>
+    </g>
+    <g class="seg" data-step="3">
+      <path d="M400,214 L346,214" stroke="#8cb9d6" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path class="flow back slow" d="M346,214 L400,214"/>
+      <path d="M346,66 L400,66" stroke="#b6a9c4" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path class="flow slow" d="M346,66 L400,66"/>
+      <rect x="316" y="50" width="28" height="192" rx="9" fill="#cfe6f4" stroke="#8cb9d6" stroke-width="1.6"/>
+      <path d="M322,62 L322,226" stroke="#d0453f" stroke-opacity=".35" stroke-width="1"/><path d="M324.7,62 L324.7,226" stroke="#d0453f" stroke-opacity=".35" stroke-width="1"/><path d="M327.4,62 L327.4,226" stroke="#d0453f" stroke-opacity=".35" stroke-width="1"/><path d="M330.1,62 L330.1,226" stroke="#d0453f" stroke-opacity=".35" stroke-width="1"/><path d="M332.8,62 L332.8,226" stroke="#d0453f" stroke-opacity=".35" stroke-width="1"/><path d="M335.5,62 L335.5,226" stroke="#d0453f" stroke-opacity=".35" stroke-width="1"/><path d="M338.2,62 L338.2,226" stroke="#d0453f" stroke-opacity=".35" stroke-width="1"/>
+      <rect x="314" y="44" width="32" height="12" rx="4" fill="#fff" stroke="#b8b2aa"/>
+      <rect x="314" y="236" width="32" height="12" rx="4" fill="#fff" stroke="#b8b2aa"/>
+      <rect x="316" y="102" width="28" height="44" fill="none" class="zoom" data-go="2"><title>Zoomer dans le filtre</title></rect>
+      <text x="354" y="196" class="zone">dialysat</text><text x="354" y="208" class="zone">neuf</text>
+      <text x="354" y="86" class="zone">dialysat</text><text x="354" y="98" class="zone">usé</text>
+    </g>
+    <g class="seg" data-step="4">
+      <path d="M330,248 L330,258" stroke="#3f6fc4" stroke-width="5" stroke-linecap="round"/>
+      <rect x="322" y="258" width="16" height="30" rx="5" fill="#fff" stroke="#3f6fc4" stroke-width="1.6"/>
+      <path d="M323,270 L337,270" stroke="#3f6fc4" stroke-opacity=".5"/>
+      <path d="M330,288 C330,330 240,342 160,334 C110,328 80,298 74,246" stroke="#3f6fc4" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path class="flow" d="M330,288 C330,330 240,342 160,334 C110,328 80,298 74,246"/>
+      <path d="M60,258 L74,246" stroke="#7d7a76" stroke-width="2.2" stroke-linecap="round"/>
+      <text x="266" y="270" class="zone">piège</text><text x="266" y="282" class="zone">à bulles</text>
+    </g>
+    <g class="pin" data-step="1" transform="translate(206 308)" tabindex="0" role="button" aria-label="Étape 1"><circle r="11"/><text y="4" text-anchor="middle">1</text></g>
+    <g class="pin" data-step="2" transform="translate(256 146)" tabindex="0" role="button" aria-label="Étape 2"><circle r="11"/><text y="4" text-anchor="middle">2</text></g>
+    <g class="pin" data-step="3" transform="translate(372 150)" tabindex="0" role="button" aria-label="Étape 3"><circle r="11"/><text y="4" text-anchor="middle">3</text></g>
+    <g class="pin" data-step="4" transform="translate(356 274)" tabindex="0" role="button" aria-label="Étape 4"><circle r="11"/><text y="4" text-anchor="middle">4</text></g>
+  </svg></div>
+  <div class="text">
+    <p class="kicker">2 · Le circuit</p>
+    <h2>Le trajet du sang pendant la séance</h2>
+    <p>Une séance dure en général <b>4 heures, 3 fois par semaine</b>. Le sang sort du bras, est nettoyé par la machine et revient, en continu. Touchez les numéros sur le dessin.</p>
+    <ol class="steps"><li data-step="1" class="on"><button type="button"><span class="num">1</span><span><b>La fistule</b> · l'accès au sang</span></button><div class="body"><p>Une petite opération relie une artère et une veine du bras : c'est la <b>fistule artério-veineuse</b>. La veine grossit et devient assez solide pour être piquée à chaque séance, avec deux aiguilles. En posant les doigts dessus, on sent un frémissement : c'est bon signe. Sur ce bras : pas de prise de tension, pas de prise de sang, rien de serré, et on vérifie le frémissement chaque jour.</p><details><summary>Pour le soignant</summary><p>Fistule distale radio-céphalique en première intention quand le réseau le permet, maturation de plusieurs semaines. Ponction « artérielle » côté anastomose, ponction « veineuse » vers le cœur, espacées pour limiter la recirculation. Alternatives : pontage prothétique, cathéter veineux central.</p></details></div></li><li data-step="2"><button type="button"><span class="num">2</span><span><b>La pompe</b> · faire sortir le sang</span></button><div class="body"><p>Une pompe à galets aspire le sang par l'aiguille « artérielle » et le pousse vers le filtre, environ 350 mL par minute. On ajoute un médicament anticoagulant, l'<b>héparine</b>, pour que le sang ne coagule pas dans les tuyaux. Il n'y a qu'environ 200 mL de sang hors du corps à la fois.</p><details><summary>Pour le soignant</summary><p>Débit sang (Qb) habituel 300–400 mL/min selon l'abord. Pression artérielle prépompe surveillée (négative). Anticoagulation : héparine non fractionnée ou HBPM, adaptée au risque hémorragique.</p></details></div></li><li data-step="3"><button type="button"><span class="num">3</span><span><b>Le filtre</b> · le dialyseur</span></button><div class="body"><p>Le sang passe dans des milliers de fibres creuses, fines comme des cheveux, baignées dans un liquide de nettoyage, le <span class="k dia">dialysat</span>. C'est là que le sang est nettoyé (voir le plan 3).</p><details><summary>Pour le soignant</summary><p>Dialyseur capillaire haut flux, ≈ 10 000 fibres, 1,5–2,2 m². Dialysat (Qd ≈ 500 mL/min) à contre-courant du sang.</p></details></div></li><li data-step="4"><button type="button"><span class="num">4</span><span><b>Le retour</b> · rendre le sang</span></button><div class="body"><p>Le sang nettoyé passe dans un <b>piège à bulles</b>, qui arrête toute bulle d'air, puis retourne dans le bras par l'aiguille « veineuse ».</p><details><summary>Pour le soignant</summary><p>Détecteur d'air avec clamp automatique de la ligne veineuse. Pression veineuse surveillée (sténose, infiltration, coagulation du circuit).</p></details></div></li></ol>
+    <div class="figs"><div><b>84 L</b><span>de sang passent dans le filtre en une séance</span></div><div><b>≈ 200 mL</b><span>de sang hors du corps à la fois</span></div></div>
+    <details class="pro"><summary>Pour le soignant</summary><p>Volume sanguin traité ≈ Qb × durée (350 mL/min × 240 min). Surveillance per-dialytique : tension, pressions artérielle et veineuse, débit, signes de mauvaise tolérance (crampes, hypotension).</p></details>
+    <button class="next" type="button" data-go="2">Zoomer dans le filtre →</button>
+  </div>
+</section>
+<section class="plan" data-plan="2" aria-hidden="true">
+  <div class="art">
+  <svg viewBox="0 0 400 360" role="img" aria-labelledby="h3t">
+    <title id="h3t">Gros plan sur une fibre du dialyseur : le sang circule de gauche à droite dans la fibre, le dialysat de droite à gauche autour d'elle. Les petites molécules (urée, potassium) et l'eau en trop traversent la paroi poreuse vers le dialysat ; les globules et les protéines restent dans le sang ; le bicarbonate passe du dialysat vers le sang.</title>
+    <g class="seg" data-step="2 4"><rect x="0" y="30" width="400" height="300" fill="#cfe6f4"/>
+      <path class="flow back slow" d="M0,64 L400,64" style="stroke:#7fb0d2;stroke-width:2.4"/>
+      <path class="flow back slow" d="M0,296 L400,296" style="stroke:#7fb0d2;stroke-width:2.4"/>
+      <text x="392" y="48" text-anchor="end" class="zone">← dialysat (à contre-courant)</text>
+    </g>
+    <g class="seg" data-step="1 2 3">
+      <rect x="0" y="124" width="400" height="112" fill="#fae2de"/>
+      <path class="flow slow" d="M0,232 L400,232" style="stroke:#e9a39b;stroke-width:2"/>
+      <text x="8" y="146" class="zone">sang →</text>
+    </g>
+    <path d="M0,124 L400,124" stroke="#8c7a70" stroke-width="4" stroke-dasharray="7 4"/><path d="M0,236 L400,236" stroke="#8c7a70" stroke-width="4" stroke-dasharray="7 4"/>
+    <g class="drop"><circle r="5" fill="#9b4d44" opacity=".75"/><animateMotion dur="7s" begin="-0.4s" repeatCount="indefinite" path="M-20,195.1 L420,195.1"/></g><g class="drop"><circle r="5" fill="#9b4d44" opacity=".75"/><animateMotion dur="7s" begin="-2.15s" repeatCount="indefinite" path="M-20,151.6 L420,151.6"/></g><g class="drop"><circle r="5" fill="#9b4d44" opacity=".75"/><animateMotion dur="7s" begin="-3.9s" repeatCount="indefinite" path="M-20,167.9 L420,167.9"/></g><g class="drop"><circle r="5" fill="#9b4d44" opacity=".75"/><animateMotion dur="7s" begin="-5.65s" repeatCount="indefinite" path="M-20,182.5 L420,182.5"/></g><g class="drop"><ellipse rx="9" ry="5.5" fill="#d0453f"/><animateMotion dur="7s" begin="0s" repeatCount="indefinite" path="M-20,177.0 L420,177.0"/></g><g class="drop"><ellipse rx="9" ry="5.5" fill="#d0453f"/><animateMotion dur="7s" begin="-0.875s" repeatCount="indefinite" path="M-20,161.3 L420,161.3"/></g><g class="drop"><ellipse rx="9" ry="5.5" fill="#d0453f"/><animateMotion dur="7s" begin="-1.75s" repeatCount="indefinite" path="M-20,189.1 L420,189.1"/></g><g class="drop"><ellipse rx="9" ry="5.5" fill="#d0453f"/><animateMotion dur="7s" begin="-2.625s" repeatCount="indefinite" path="M-20,181.2 L420,181.2"/></g><g class="drop"><ellipse rx="9" ry="5.5" fill="#d0453f"/><animateMotion dur="7s" begin="-3.5s" repeatCount="indefinite" path="M-20,183.4 L420,183.4"/></g><g class="drop"><ellipse rx="9" ry="5.5" fill="#d0453f"/><animateMotion dur="7s" begin="-4.375s" repeatCount="indefinite" path="M-20,180.4 L420,180.4"/></g><g class="drop"><ellipse rx="9" ry="5.5" fill="#d0453f"/><animateMotion dur="7s" begin="-5.25s" repeatCount="indefinite" path="M-20,194.4 L420,194.4"/></g><g class="drop"><ellipse rx="9" ry="5.5" fill="#d0453f"/><animateMotion dur="7s" begin="-6.125s" repeatCount="indefinite" path="M-20,172.3 L420,172.3"/></g><circle r="2.6" fill="#8a5bb5" class="drop"><animateMotion dur="7s" begin="0.00s" repeatCount="indefinite" path="M-12,166.9 L50.0,166.9 L64.0,240 L68.0,302.5 L-12,302.5"/></circle><circle r="2.6" fill="#8a5bb5" class="drop"><animateMotion dur="7s" begin="-0.70s" repeatCount="indefinite" path="M-12,170.8 L229.2,170.8 L243.2,120 L247.2,55.2 L-12,55.2"/></circle><circle r="2.6" fill="#8a5bb5" class="drop"><animateMotion dur="7s" begin="-1.40s" repeatCount="indefinite" path="M-12,187.0 L118.4,187.0 L132.4,240 L136.4,286.0 L-12,286.0"/></circle><circle r="2.6" fill="#8a5bb5" class="drop"><animateMotion dur="7s" begin="-2.10s" repeatCount="indefinite" path="M-12,161.3 L297.7,161.3 L311.7,120 L315.7,85.3 L-12,85.3"/></circle><circle r="2.6" fill="#8a5bb5" class="drop"><animateMotion dur="7s" begin="-2.80s" repeatCount="indefinite" path="M-12,194.2 L186.9,194.2 L200.9,240 L204.9,313.3 L-12,313.3"/></circle><circle r="2.6" fill="#8a5bb5" class="drop"><animateMotion dur="7s" begin="-3.50s" repeatCount="indefinite" path="M-12,198.0 L76.1,198.0 L90.1,120 L94.1,80.1 L-12,80.1"/></circle><circle r="2.6" fill="#8a5bb5" class="drop"><animateMotion dur="7s" begin="-4.20s" repeatCount="indefinite" path="M-12,200.2 L255.3,200.2 L269.3,240 L273.3,263.4 L-12,263.4"/></circle><circle r="2.6" fill="#8a5bb5" class="drop"><animateMotion dur="7s" begin="-4.90s" repeatCount="indefinite" path="M-12,191.5 L144.5,191.5 L158.5,120 L162.5,75.7 L-12,75.7"/></circle><circle r="2.6" fill="#8a5bb5" class="drop"><animateMotion dur="7s" begin="-5.60s" repeatCount="indefinite" path="M-12,189.9 L323.8,189.9 L337.8,240 L341.8,312.3 L-12,312.3"/></circle><circle r="2.6" fill="#8a5bb5" class="drop"><animateMotion dur="7s" begin="-6.30s" repeatCount="indefinite" path="M-12,159.6 L213.0,159.6 L227.0,120 L231.0,49.6 L-12,49.6"/></circle><circle r="2.6" fill="#8a5bb5" class="drop"><animateMotion dur="6s" begin="0.00s" repeatCount="indefinite" path="M-12,159.9 L412,159.9"/></circle><circle r="2.6" fill="#8a5bb5" class="drop"><animateMotion dur="6s" begin="-1.50s" repeatCount="indefinite" path="M-12,161.2 L412,161.2"/></circle><circle r="2.6" fill="#8a5bb5" class="drop"><animateMotion dur="6s" begin="-3.00s" repeatCount="indefinite" path="M-12,160.1 L412,160.1"/></circle><circle r="2.6" fill="#8a5bb5" class="drop"><animateMotion dur="6s" begin="-4.50s" repeatCount="indefinite" path="M-12,156.5 L412,156.5"/></circle><circle r="3" fill="#3c9a6a" class="drop"><animateMotion dur="7.6s" begin="-0.76s" repeatCount="indefinite" path="M-12,184.6 L139.6,184.6 L153.6,120 L157.6,95.0 L-12,95.0"/></circle><circle r="3" fill="#3c9a6a" class="drop"><animateMotion dur="7.6s" begin="-2.28s" repeatCount="indefinite" path="M-12,166.4 L318.8,166.4 L332.8,240 L336.8,269.5 L-12,269.5"/></circle><circle r="3" fill="#3c9a6a" class="drop"><animateMotion dur="7.6s" begin="-3.80s" repeatCount="indefinite" path="M-12,166.9 L208.0,166.9 L222.0,120 L226.0,79.8 L-12,79.8"/></circle><circle r="3" fill="#3c9a6a" class="drop"><animateMotion dur="7.6s" begin="-5.32s" repeatCount="indefinite" path="M-12,168.7 L97.3,168.7 L111.3,240 L115.3,287.6 L-12,287.6"/></circle><circle r="3" fill="#3c9a6a" class="drop"><animateMotion dur="7.6s" begin="-6.84s" repeatCount="indefinite" path="M-12,201.7 L276.5,201.7 L290.5,120 L294.5,65.7 L-12,65.7"/></circle><circle r="3" fill="#3c9a6a" class="drop"><animateMotion dur="6s" begin="-0.60s" repeatCount="indefinite" path="M-12,188.3 L412,188.3"/></circle><circle r="3" fill="#3c9a6a" class="drop"><animateMotion dur="6s" begin="-2.60s" repeatCount="indefinite" path="M-12,193.2 L412,193.2"/></circle><circle r="3" fill="#3c9a6a" class="drop"><animateMotion dur="6s" begin="-4.60s" repeatCount="indefinite" path="M-12,175.1 L412,175.1"/></circle><circle r="3.4" fill="#5a9bd8" class="drop"><animateMotion dur="8s" begin="-0.50s" repeatCount="indefinite" path="M-12,176.3 L94.8,176.3 L108.8,240 L112.8,265.4 L-12,265.4"/></circle><circle r="3.4" fill="#5a9bd8" class="drop"><animateMotion dur="8s" begin="-2.50s" repeatCount="indefinite" path="M-12,168.1 L274.0,168.1 L288.0,120 L292.0,87.2 L-12,87.2"/></circle><circle r="3.4" fill="#5a9bd8" class="drop"><animateMotion dur="8s" begin="-4.50s" repeatCount="indefinite" path="M-12,200.9 L163.2,200.9 L177.2,240 L181.2,270.5 L-12,270.5"/></circle><circle r="3.4" fill="#5a9bd8" class="drop"><animateMotion dur="8s" begin="-6.50s" repeatCount="indefinite" path="M-12,198.7 L52.5,198.7 L66.5,120 L70.5,70.5 L-12,70.5"/></circle><rect x="-3" y="-3" width="6" height="6" rx="1.5" fill="#e08a3c" class="drop"><animateMotion dur="7.4s" begin="0.00s" repeatCount="indefinite" path="M412,268.8 L340.0,268.8 L336.0,240 L350.0,168.4 L412,168.4"/></rect><rect x="-3" y="-3" width="6" height="6" rx="1.5" fill="#e08a3c" class="drop"><animateMotion dur="7.4s" begin="-1.48s" repeatCount="indefinite" path="M412,75.7 L167.0,75.7 L163.0,120 L177.0,166.8 L412,166.8"/></rect><rect x="-3" y="-3" width="6" height="6" rx="1.5" fill="#e08a3c" class="drop"><animateMotion dur="7.4s" begin="-2.96s" repeatCount="indefinite" path="M412,266.4 L273.9,266.4 L269.9,240 L283.9,170.9 L412,170.9"/></rect><rect x="-3" y="-3" width="6" height="6" rx="1.5" fill="#e08a3c" class="drop"><animateMotion dur="7.4s" begin="-4.44s" repeatCount="indefinite" path="M412,78.2 L100.9,78.2 L96.9,120 L110.9,182.2 L412,182.2"/></rect><rect x="-3" y="-3" width="6" height="6" rx="1.5" fill="#e08a3c" class="drop"><animateMotion dur="7.4s" begin="-5.92s" repeatCount="indefinite" path="M412,288.9 L207.8,288.9 L203.8,240 L217.8,199.8 L412,199.8"/></rect>
+    <text x="8" y="118" class="zone">membrane percée de pores</text>
+    <g transform="translate(14 346)">
+      <circle cx="4" cy="-4" r="3" fill="#8a5bb5"/><text x="11" y="0">urée</text>
+      <circle cx="48" cy="-4" r="3" fill="#3c9a6a"/><text x="55" y="0">potassium</text>
+      <circle cx="120" cy="-4" r="3.4" fill="#5a9bd8"/><text x="127" y="0">eau</text>
+      <rect x="152" y="-7" width="6" height="6" rx="1.5" fill="#e08a3c"/><text x="162" y="0">bicarbonate</text>
+      <ellipse cx="240" cy="-4" rx="6" ry="4" fill="#d0453f"/><text x="249" y="0">globule</text>
+      <circle cx="302" cy="-4" r="4" fill="#9b4d44" opacity=".75"/><text x="309" y="0">protéine</text>
+    </g>
+    <g class="pin" data-step="1" transform="translate(300 124)" tabindex="0" role="button" aria-label="Étape 1"><circle r="11"/><text y="4" text-anchor="middle">1</text></g>
+    <g class="pin" data-step="2" transform="translate(30 296)" tabindex="0" role="button" aria-label="Étape 2"><circle r="11"/><text y="4" text-anchor="middle">2</text></g>
+    <g class="pin" data-step="3" transform="translate(190 236)" tabindex="0" role="button" aria-label="Étape 3"><circle r="11"/><text y="4" text-anchor="middle">3</text></g>
+    <g class="pin" data-step="4" transform="translate(110 64)" tabindex="0" role="button" aria-label="Étape 4"><circle r="11"/><text y="4" text-anchor="middle">4</text></g>
+  </svg><div class="control"><label for="duree">Durée de la séance <output id="duree-out">4 h 00</output></label><input id="duree" type="range" min="0" max="300" step="15" value="240">
+      <label for="qb">Débit de sang (Qb) <output id="qb-out">350 mL/min</output></label><input id="qb" type="range" min="200" max="450" step="10" value="350"></div></div>
+  <div class="text">
+    <p class="kicker">3 · Le filtre</p>
+    <h2>Ce qui se passe dans le filtre</h2>
+    <p>Chaque fibre du filtre fait le même travail. Touchez les numéros sur le dessin, et jouez avec la durée de la séance.</p>
+    <ol class="steps"><li data-step="1" class="on"><button type="button"><span class="num">1</span><span><b>Échanger</b> · la diffusion</span></button><div class="body"><p>Le sang et le dialysat sont séparés par une membrane percée de pores minuscules. Les petites molécules en excès dans le sang, comme l'<span class="k was">urée</span> et le <span class="k pot">potassium</span>, passent vers le dialysat, où il y en a peu. Les globules et les protéines, trop gros, restent dans le sang.</p><details><summary>Pour le soignant</summary><p>Transfert diffusif selon le gradient de concentration, efficace pour les petites molécules. Les membranes haut flux laissent aussi passer en partie les moyennes molécules (β2-microglobuline), surtout en hémodiafiltration.</p></details></div></li><li data-step="2"><button type="button"><span class="num">2</span><span><b>À contre-courant</b> · sang et dialysat en sens inverse</span></button><div class="body"><p>Le sang et le dialysat circulent en sens opposé. Le sang rencontre ainsi toujours un dialysat plus propre que lui, et l'échange reste efficace sur toute la longueur du filtre.</p><details><summary>Pour le soignant</summary><p>Clairance de l'urée (modèle de Michaels, KoA ≈ 700 mL/min) : ≈ 256 mL/min à Qb 350 / Qd 500. Elle plafonne quand Qb augmente : le KoA du dialyseur limite.</p></details></div></li><li data-step="3"><button type="button"><span class="num">3</span><span><b>Retirer l'eau</b> · l'ultrafiltration</span></button><div class="body"><p>Entre deux séances, l'<span class="k" style="color:#5a9bd8">eau</span> bue s'accumule, car les reins urinent peu ou plus. La machine crée une légère aspiration qui fait passer l'eau en trop à travers la membrane, pour revenir au « poids sec ». Retirer trop d'eau trop vite donne des crampes ou une baisse de tension : d'où l'intérêt de limiter la prise de poids entre deux séances.</p><details><summary>Pour le soignant</summary><p>Ultrafiltration par gradient de pression transmembranaire. Pour 2 kg à retirer en 4 h chez un patient de 70 kg : 7,1 mL/kg/h, sous le seuil de 13 mL/kg/h associé à plus de complications.</p></details></div></li><li data-step="4"><button type="button"><span class="num">4</span><span><b>Corriger</b> · ce que le dialysat apporte</span></button><div class="body"><p>Le dialysat n'est pas de l'eau pure : il contient du sel, un peu de potassium et du <b>bicarbonate</b>, dosés pour ramener le sang vers des valeurs normales sans changement trop brutal.</p><details><summary>Pour le soignant</summary><p>Composition usuelle (mmol/L) : Na⁺ 140, K⁺ 2, HCO₃⁻ 35, Ca²⁺ 1,5, adaptée au patient. Eau de qualité ultrapure.</p></details></div></li></ol>
+    <div class="figs"><div><b data-fig="urr">78 %</b><span>de l'urée retirée pendant la séance</span></div><div><b data-fig="ktv">1,52</b><span>Kt/V (dose de dialyse)</span></div></div>
+    <details class="pro"><summary>Pour le soignant</summary><p>Calcul à un compartiment, patient de 70 kg (V ≈ 41 L), sans génération d'urée ni rebond : le Kt/V affiché est un peu optimiste. Cibles : spKt/V ≥ 1,2 par séance, idéalement ≈ 1,4, à 3 séances par semaine.</p></details>
+    
+  </div>
+</section></div>
+  <footer>
+    <p><span class="k art">rouge</span> sang qui sort du bras · <span class="k vei">bleu</span> sang qui revient · <span class="k dia">bleu clair</span> dialysat. Schémas simplifiés, chiffres indicatifs pour un adulte.</p>
+    <p>Support pédagogique. Ne remplace ni l'avis du médecin ni les recommandations en vigueur.</p>
+  </footer>
+</main>
+<script>
+const plans = [...document.querySelectorAll(".plan")];
+const tabs = [...document.querySelectorAll("nav.tabs button")];
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+function go(i) {
+  i = Math.max(0, Math.min(plans.length - 1, i));
+  plans.forEach((p, n) => { p.classList.toggle("on", n === i); p.setAttribute("aria-hidden", String(n !== i)); });
+  tabs.forEach((t, n) => t.setAttribute("aria-selected", String(n === i)));
+  history.replaceState(null, "", "#plan-" + (i + 1));
+}
+document.addEventListener("click", (e) => {
+  const target = e.target.closest("[data-go]");
+  if (target) go(Number(target.dataset.go));
+});
+tabs.forEach((t, n) => t.addEventListener("click", () => go(n)));
+document.addEventListener("keydown", (e) => {
+  if (e.target.closest("input,textarea,summary,select")) return;
+  const now = plans.findIndex((p) => p.classList.contains("on"));
+  if (e.key === "ArrowRight") go(now + 1);
+  if (e.key === "ArrowLeft") go(now - 1);
+});
+plans.filter((plan) => plan.querySelector(".steps")).forEach((plan) => {
+  const art = plan.querySelector(".art svg");
+  const step = (n) => {
+    plan.querySelectorAll(".steps li").forEach((li) => li.classList.toggle("on", li.dataset.step === String(n)));
+    plan.querySelectorAll(".pin").forEach((p) => p.classList.toggle("on", p.dataset.step === String(n)));
+    art.classList.add("focus");
+    art.querySelectorAll(".seg").forEach((s) => s.classList.toggle("hot", (s.dataset.step || "").split(" ").includes(String(n))));
+  };
+  plan.querySelectorAll(".steps li > button").forEach((b) => b.addEventListener("click", () => step(b.parentElement.dataset.step)));
+  plan.querySelectorAll(".pin").forEach((p) => {
+    p.addEventListener("click", () => step(p.dataset.step));
+    p.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); step(p.dataset.step); } });
+  });
+  step(1);
+});
+const start = /#plan-(\d)/.exec(location.hash);
+go(start ? Number(start[1]) - 1 : 0);
+const pause = () => document.querySelectorAll("svg").forEach((s) => (still.matches ? s.pauseAnimations() : s.unpauseAnimations()));
+still.addEventListener("change", pause); pause();
+
+(() => {
+  const STAGES = [{"stade":"G1","min":90},{"stade":"G2","min":60},{"stade":"G3a","min":45},{"stade":"G3b","min":30},{"stade":"G4","min":15},{"stade":"G5","min":0}];
+  const TEXT = {"G1":"Souvent aucun symptôme.","G2":"Souvent aucun symptôme.","G3a":"Peu de symptômes. On surveille la tension, la prise de sang et les doses de médicaments.","G3b":"Peu de symptômes. On surveille la tension, la prise de sang et les doses de médicaments.","G4":"Fatigue, anémie possibles. C'est le moment de préparer la suite : choix du traitement, fistule, bilan de greffe.","G5":"Fatigue, nausées, démangeaisons, gonflements, potassium trop élevé : la dialyse ou la greffe se discutent, selon les symptômes."};
+  const SCALE = {"x0":150,"x1":380,"y":232,"h":16};
+  const plan = document.querySelector('[data-plan="0"]');
+  const input = plan.querySelector("#dfg");
+  const out = plan.querySelector("#dfg-out");
+  const pts = [...plan.querySelectorAll(".pt")];
+  const kids = [...plan.querySelectorAll(".kid")];
+  const marker = plan.querySelector(".marker");
+  const stageText = plan.querySelector("[data-stage-text]");
+  const figDfg = plan.querySelector('[data-fig="dfg"]');
+  const figStade = plan.querySelector('[data-fig="stade"]');
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  function update() {
+    const dfg = Number(input.value);
+    const load = clamp((120 / dfg - 1) / 7, 0, 1);
+    pts.forEach((p) => {
+      const th = Number(p.dataset.th);
+      // Le sang normal contient déjà de l'urée et du potassium : seul l'excès s'ajoute.
+      const kind = p.classList.contains("urea") ? 0.2 + 0.8 * load : p.classList.contains("pot") ? 0.25 + 0.75 * clamp((load - 0.3) / 0.7, 0, 1) : (load - 0.45) / 0.55;
+      p.style.opacity = th < kind ? 1 : 0;
+    });
+    kids.forEach((k) => (k.style.opacity = 0.3 + 0.7 * dfg / 120));
+    marker.setAttribute("transform", "translate(" + (SCALE.x0 + dfg / 120 * (SCALE.x1 - SCALE.x0)) + " 0)");
+    const stade = STAGES.find((s) => dfg >= s.min).stade;
+    out.textContent = dfg + " mL/min";
+    figDfg.textContent = dfg + " mL/min";
+    figStade.textContent = stade;
+    stageText.textContent = TEXT[stade];
+  }
+  const asked = new URLSearchParams(location.search).get("dfg");
+  if (asked) input.value = asked;
+  input.addEventListener("input", update);
+  update();
+
+  const clairance = function clairance(qb = REGLAGES.qb, qd = REGLAGES.qd, koa = KOA_UREE) {
+  const z = (koa * (qd - qb)) / (qb * qd);
+  if (Math.abs(z) < 1e-9) return (qb * koa) / (qb + koa);
+  const e = Math.exp(z);
+  return (qb * (e - 1)) / (e - qb / qd);
+};
+  const KOA = 700, QD = 500, V = 40599.99999999999;
+  const f = document.querySelector('[data-plan="2"]');
+  const duree = f.querySelector("#duree"), qb = f.querySelector("#qb");
+  const fmt = (n, d) => n.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
+  function dose() {
+    const t = Number(duree.value), q = Number(qb.value);
+    const ktv = clairance(q, QD, KOA) * t / V;
+    f.querySelector("#duree-out").textContent = Math.floor(t / 60) + " h " + String(t % 60).padStart(2, "0");
+    f.querySelector("#qb-out").textContent = q + " mL/min";
+    f.querySelector('[data-fig="ktv"]').textContent = fmt(ktv, 2);
+    f.querySelector('[data-fig="urr"]').textContent = fmt((1 - Math.exp(-ktv)) * 100, 0) + " %";
+  }
+  duree.addEventListener("input", dose); qb.addEventListener("input", dose);
+  dose();
+})();
+</script>
+</body>
+</html>
