@@ -109,7 +109,7 @@ footer a { color:inherit; }
 .pin3d { position:absolute; left:-13px; top:-13px; width:26px; height:26px; border-radius:50%; border:1.4px solid var(--ink); background:#fff; color:var(--ink); font:600 12px/1 Inter,system-ui,sans-serif; cursor:pointer; padding:0; z-index:1; }
 .pin3d.on { background:var(--ink); color:#fff; }
 .pin3d:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
-</style><script type="application/json" id="cfg3d">{"modelUrl":"https://cdn.jsdelivr.net/npm/open-anatomy-3d@0.1.0/models/anatomy-","look":{"skin":{"color":"#e9cdb8","opacity":0.12},"skeleton":{"color":"#e6ddd0","opacity":0.35},"artery":{"color":"#d0453f"},"vein":{"color":"#3f6fc4"},"kidney":{"color":"#b5574a"},"urine":{"color":"#d9a36a"},"heart":{"color":"#b8352c"}},"kind":{"kidney_l":"kidney","kidney_r":"kidney","ureter_l":"urine","ureter_r":"urine","bladder":"urine","heart":"heart","aorta":"artery","arteries_abdomen":"artery","arteries_thorax":"artery","arteries_pelvis":"artery","arteries_arm_l":"artery","arteries_arm_r":"artery","arteries_leg_l":"artery","arteries_leg_r":"artery","arteries_head":"artery","carotid_l":"artery","carotid_r":"artery","vena_cava_inferior":"vein","vena_cava_superior":"vein","veins_abdomen":"vein","veins_thorax":"vein","veins_pelvis":"vein","veins_arm_l":"vein","veins_arm_r":"vein","veins_leg_l":"vein","veins_leg_r":"vein"},"colors":{"arterial":"#d0453f","venous":"#3f6fc4","dialysateLine":"#8cb9d6","machine":"#e9e6e1","machineLine":"#b8b2aa","capsule":"#a9625a"},"sections":{"corps":{"views":{"1":{"focus":["kidney_l","kidney_r","ureter_l","ureter_r","bladder"],"frame":["kidney_l","kidney_r","bladder"],"azimuth":180},"2":{"focus":["heart","aorta","arteries_abdomen","vena_cava_inferior","vena_cava_superior","kidney_l","kidney_r"],"frame":["heart","kidney_l","kidney_r"],"azimuth":20},"3":{"focus":["arteries_arm_l","veins_arm_l","heart","aorta","vena_cava_superior"],"frame":["arteries_arm_l","heart"],"azimuth":25}}},"circuit":{"views":{"1":{"focus":["arteries_arm_l","veins_arm_l"],"frame":["arm"],"azimuth":30},"2":{"focus":["arteries_arm_l","veins_arm_l"],"frame":["pump"],"azimuth":10},"3":{"focus":["arteries_arm_l","veins_arm_l"],"frame":["filter"],"azimuth":15},"4":{"focus":["arteries_arm_l","veins_arm_l"],"frame":["back"],"azimuth":25,"pad":1.2}},"circuit":true}}}</script>
+</style><script type="application/json" id="cfg3d">{"modelUrl":"https://cdn.jsdelivr.net/npm/open-anatomy-3d@0.1.0/models/anatomy-","look":{"skin":{"color":"#e9cdb8","opacity":0.12},"skeleton":{"color":"#e6ddd0","opacity":0.35},"artery":{"color":"#d0453f"},"vein":{"color":"#3f6fc4"},"kidney":{"color":"#b5574a"},"urine":{"color":"#d9a36a"},"heart":{"color":"#b8352c"}},"kind":{"kidney_l":"kidney","kidney_r":"kidney","ureter_l":"urine","ureter_r":"urine","bladder":"urine","heart":"heart","aorta":"artery","arteries_abdomen":"artery","arteries_thorax":"artery","arteries_pelvis":"artery","arteries_arm_l":"artery","arteries_arm_r":"artery","arteries_leg_l":"artery","arteries_leg_r":"artery","arteries_head":"artery","carotid_l":"artery","carotid_r":"artery","vena_cava_inferior":"vein","vena_cava_superior":"vein","veins_abdomen":"vein","veins_thorax":"vein","veins_pelvis":"vein","veins_arm_l":"vein","veins_arm_r":"vein","veins_leg_l":"vein","veins_leg_r":"vein"},"colors":{"arterial":"#d0453f","venous":"#3f6fc4","dialysateLine":"#8cb9d6","machine":"#e9e6e1","machineLine":"#b8b2aa","capsule":"#a9625a"},"sections":{"corps":{"views":{"1":{"focus":["kidney_l","kidney_r","ureter_l","ureter_r","bladder"],"frame":["kidney_l","kidney_r","bladder"],"azimuth":180},"2":{"focus":["heart","aorta","arteries_abdomen","vena_cava_inferior","vena_cava_superior","kidney_l","kidney_r"],"frame":["heart","kidney_l","kidney_r"],"azimuth":20},"3":{"focus":["arteries_arm_l","veins_arm_l","heart","aorta","vena_cava_superior"],"frame":["arteries_arm_l","heart"],"azimuth":25}}},"circuit":{"views":{"0":{"focus":["arteries_arm_l","veins_arm_l"],"frame":["back"],"azimuth":25,"pad":1.2},"1":{"focus":["arteries_arm_l","veins_arm_l"],"frame":["arm"],"azimuth":30},"2":{"focus":["arteries_arm_l","veins_arm_l"],"frame":["pump"],"azimuth":10},"3":{"focus":["arteries_arm_l","veins_arm_l"],"frame":["filter"],"azimuth":15},"4":{"focus":["arteries_arm_l","veins_arm_l"],"frame":["back"],"azimuth":25,"pad":1.2}},"circuit":true}}}</script>
 <style>
 .pt { transition: opacity .5s; }
 .kid { transition: opacity .4s; }
@@ -124,7 +124,7 @@ footer a { color:inherit; }
   <div class="rail" aria-hidden="true"></div>
   <div class="runner" aria-hidden="true"><svg viewBox="-13 -13 26 26"><ellipse rx="12" ry="12" fill="#d0453f"/><ellipse rx="6" ry="6" fill="#b3352f"/></svg></div>
   
-<section class="plan" id="corps" data-plan="0">
+<section class="plan" id="corps" data-plan="0" data-start="1">
   <header class="plan-head">
     <p class="kicker">01 · Où</p>
     <h2>Les reins <span class="cont">et le sang dans le corps</span></h2>
@@ -141,7 +141,7 @@ footer a { color:inherit; }
     
   </div>
 </section>
-<section class="plan" id="pourquoi" data-plan="1">
+<section class="plan" id="pourquoi" data-plan="1" data-start="1">
   <header class="plan-head">
     <p class="kicker">02 · Pourquoi</p>
     <h2>Quand les reins <span class="cont">ne suffisent plus</span></h2>
@@ -187,7 +187,7 @@ footer a { color:inherit; }
       <p>La dialyse remplace l'épuration et l'équilibre hydrique, pas les fonctions endocrines : anémie (EPO), troubles minéraux et osseux (vitamine D, phosphore) restent à traiter. L'accumulation dessinée est schématique.</p></details>
   </div>
 </section>
-<section class="plan" id="circuit" data-plan="2">
+<section class="plan" id="circuit" data-plan="2" data-start="0">
   <header class="plan-head">
     <p class="kicker">03 · Le circuit</p>
     <h2>Le trajet du sang <span class="cont">pendant la séance</span></h2>
@@ -199,12 +199,12 @@ footer a { color:inherit; }
 <p class="hint3d">Faites tourner la vue avec le doigt ou la souris.</p></div>
   <div class="text">
     <p>Une séance dure en général <b>4 heures, 3 fois par semaine</b>. Le sang sort du bras, est nettoyé par la machine et revient, en continu. Touchez les numéros sur le dessin.</p>
-    <ol class="steps"><li data-step="1" class="on"><button type="button"><span class="num">1</span><span><b>La fistule</b> · l'accès au sang</span></button><div class="body"><p>Une petite opération relie une artère et une veine du bras : c'est la <b>fistule artério-veineuse</b>. La veine grossit et devient assez solide pour être piquée à chaque séance, avec deux aiguilles. En posant les doigts dessus, on sent un frémissement : c'est bon signe. Sur ce bras : pas de prise de tension, pas de prise de sang, rien de serré, et on vérifie le frémissement chaque jour.</p><details><summary>Pour le soignant</summary><p>Fistule distale radio-céphalique en première intention quand le réseau le permet, maturation de plusieurs semaines. Ponction « artérielle » côté anastomose, ponction « veineuse » vers le cœur, espacées pour limiter la recirculation. Alternatives : pontage prothétique, cathéter veineux central.</p></details></div></li><li data-step="2"><button type="button"><span class="num">2</span><span><b>La pompe</b> · faire sortir le sang</span></button><div class="body"><p>Une pompe à galets aspire le sang par l'aiguille « artérielle » et le pousse vers le filtre, environ 350 mL par minute. On ajoute un médicament anticoagulant, l'<b>héparine</b>, pour que le sang ne coagule pas dans les tuyaux. Il n'y a qu'environ 200 mL de sang hors du corps à la fois.</p><details><summary>Pour le soignant</summary><p>Débit sang (Qb) habituel 300–400 mL/min selon l'abord. Pression artérielle prépompe surveillée (négative). Anticoagulation : héparine non fractionnée ou HBPM, adaptée au risque hémorragique.</p></details></div></li><li data-step="3"><button type="button"><span class="num">3</span><span><b>Le filtre</b> · le dialyseur</span></button><div class="body"><p>Le sang passe dans des milliers de fibres creuses, fines comme des cheveux, baignées dans un liquide de nettoyage, le <span class="k dia">dialysat</span>. C'est là que le sang est nettoyé (voir la section suivante).</p><details><summary>Pour le soignant</summary><p>Dialyseur capillaire haut flux, ≈ 10 000 fibres, 1,5–2,2 m². Dialysat (Qd ≈ 500 mL/min) à contre-courant du sang.</p></details></div></li><li data-step="4"><button type="button"><span class="num">4</span><span><b>Le retour</b> · rendre le sang</span></button><div class="body"><p>Le sang nettoyé passe dans un <b>piège à bulles</b>, qui arrête toute bulle d'air, puis retourne dans le bras par l'aiguille « veineuse ».</p><details><summary>Pour le soignant</summary><p>Détecteur d'air avec clamp automatique de la ligne veineuse. Pression veineuse surveillée (sténose, infiltration, coagulation du circuit).</p></details></div></li></ol>
+    <ol class="steps"><li data-step="1"><button type="button"><span class="num">1</span><span><b>La fistule</b> · l'accès au sang</span></button><div class="body"><p>Une petite opération relie une artère et une veine du bras : c'est la <b>fistule artério-veineuse</b>. La veine grossit et devient assez solide pour être piquée à chaque séance, avec deux aiguilles. En posant les doigts dessus, on sent un frémissement : c'est bon signe. Sur ce bras : pas de prise de tension, pas de prise de sang, rien de serré, et on vérifie le frémissement chaque jour.</p><details><summary>Pour le soignant</summary><p>Fistule distale radio-céphalique en première intention quand le réseau le permet, maturation de plusieurs semaines. Ponction « artérielle » côté anastomose, ponction « veineuse » vers le cœur, espacées pour limiter la recirculation. Alternatives : pontage prothétique, cathéter veineux central.</p></details></div></li><li data-step="2"><button type="button"><span class="num">2</span><span><b>La pompe</b> · faire sortir le sang</span></button><div class="body"><p>Une pompe à galets aspire le sang par l'aiguille « artérielle » et le pousse vers le filtre, environ 350 mL par minute. On ajoute un médicament anticoagulant, l'<b>héparine</b>, pour que le sang ne coagule pas dans les tuyaux. Il n'y a qu'environ 200 mL de sang hors du corps à la fois.</p><details><summary>Pour le soignant</summary><p>Débit sang (Qb) habituel 300–400 mL/min selon l'abord. Pression artérielle prépompe surveillée (négative). Anticoagulation : héparine non fractionnée ou HBPM, adaptée au risque hémorragique.</p></details></div></li><li data-step="3"><button type="button"><span class="num">3</span><span><b>Le filtre</b> · le dialyseur</span></button><div class="body"><p>Le sang passe dans des milliers de fibres creuses, fines comme des cheveux, baignées dans un liquide de nettoyage, le <span class="k dia">dialysat</span>. C'est là que le sang est nettoyé (voir la section suivante).</p><details><summary>Pour le soignant</summary><p>Dialyseur capillaire haut flux, ≈ 10 000 fibres, 1,5–2,2 m². Dialysat (Qd ≈ 500 mL/min) à contre-courant du sang.</p></details></div></li><li data-step="4"><button type="button"><span class="num">4</span><span><b>Le retour</b> · rendre le sang</span></button><div class="body"><p>Le sang nettoyé passe dans un <b>piège à bulles</b>, qui arrête toute bulle d'air, puis retourne dans le bras par l'aiguille « veineuse ».</p><details><summary>Pour le soignant</summary><p>Détecteur d'air avec clamp automatique de la ligne veineuse. Pression veineuse surveillée (sténose, infiltration, coagulation du circuit).</p></details></div></li></ol>
     <div class="figs"><div><b>84 L</b><span>de sang passent dans le filtre en une séance</span></div><div><b>≈ 200 mL</b><span>de sang hors du corps à la fois</span></div></div>
     <details class="pro"><summary>Pour le soignant</summary><p>Volume sanguin traité ≈ Qb × durée (350 mL/min × 240 min). Surveillance per-dialytique : tension, pressions artérielle et veineuse, débit, signes de mauvaise tolérance (crampes, hypotension).</p></details>
   </div>
 </section>
-<section class="plan" id="filtre" data-plan="3">
+<section class="plan" id="filtre" data-plan="3" data-start="1">
   <header class="plan-head">
     <p class="kicker">04 · Le filtre</p>
     <h2>Ce qui se passe <span class="cont">dans le filtre</span></h2>
@@ -272,7 +272,7 @@ document.querySelectorAll(".plan").forEach((plan) => {
     p.addEventListener("click", () => step(p.dataset.step));
     p.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); step(p.dataset.step); } });
   });
-  step(1);
+  if (plan.dataset.start !== "0") step(1);
 });
 // Le fil court d'un titre de section au suivant sans les traverser ; le globule suit le milieu
 // de l'écran le long du fil et s'efface en passant sous un titre.
@@ -673,7 +673,7 @@ class Viewer {
     this.status = this.box.querySelector(".status");
     this.bodies = {};
     this.rigs = {};
-    this.step = Number(plan.querySelector(".steps li.on")?.dataset.step ?? 1);
+    this.step = Number(plan.querySelector(".steps li.on")?.dataset.step ?? 0);
     this.renderer = new THREE.WebGLRenderer({ canvas: this.box.querySelector("canvas"), antialias: true, alpha: true });
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     this.scene = new THREE.Scene();

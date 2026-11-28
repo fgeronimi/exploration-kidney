@@ -309,7 +309,7 @@ class Viewer {
     this.status = this.box.querySelector(".status");
     this.bodies = {};
     this.rigs = {};
-    this.step = Number(plan.querySelector(".steps li.on")?.dataset.step ?? 1);
+    this.step = Number(plan.querySelector(".steps li.on")?.dataset.step ?? 0);
     this.renderer = new THREE.WebGLRenderer({ canvas: this.box.querySelector("canvas"), antialias: true, alpha: true });
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     this.scene = new THREE.Scene();

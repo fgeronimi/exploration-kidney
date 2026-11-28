@@ -86,6 +86,8 @@ const VIEWS = {
 // scene3d.js autour de la fistule, de la pompe, du filtre et du retour.
 const ARM = ["arteries_arm_l", "veins_arm_l"];
 const CIRCUIT_VIEWS = {
+  // 0 : vue d'ensemble au chargement, aucune étape choisie (même cadrage que le retour).
+  0: { focus: ARM, frame: ["back"], azimuth: 25, pad: 1.2 },
   1: { focus: ARM, frame: ["arm"], azimuth: 30 },
   2: { focus: ARM, frame: ["pump"], azimuth: 10 },
   3: { focus: ARM, frame: ["filter"], azimuth: 15 },

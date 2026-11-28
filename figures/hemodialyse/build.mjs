@@ -271,6 +271,7 @@ const PLANS = [
     kicker: "Le circuit",
     title: "Le trajet du sang | pendant la séance",
     svg: Corps.ART_CIRCUIT,
+    start: 0,
     patient: `<p>Une séance dure en général <b>${M.REGLAGES.dureeMin / 60} heures, ${M.REGLAGES.seancesParSemaine} fois par semaine</b>. Le sang sort du bras, est nettoyé par la machine et revient, en continu. Touchez les numéros sur le dessin.</p>`,
     steps: CIRCUIT_STEPS,
     figures: [

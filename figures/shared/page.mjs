@@ -21,11 +21,12 @@ export const C = {
 export const pin = (n, x, y) =>
   `<g class="pin" data-step="${n}" transform="translate(${x} ${y})" tabindex="0" role="button" aria-label="Étape ${n}"><circle r="11"/><text y="4" text-anchor="middle">${n}</text></g>`;
 
-const stepsHtml = (steps) =>
+// start = 0 : aucune étape ouverte au chargement (vue d'ensemble).
+const stepsHtml = (steps, start = 1) =>
   `<ol class="steps">${steps
     .map(
       (s, n) =>
-        `<li data-step="${n + 1}"${n === 0 ? ' class="on"' : ""}><button type="button"><span class="num">${n + 1}</span><span><b>${s.title}</b> · ${s.term}</span></button><div class="body"><p>${s.patient}</p>${s.pro ? `<details><summary>Pour le soignant</summary><p>${s.pro}</p></details>` : ""}</div></li>`,
+        `<li data-step="${n + 1}"${n + 1 === start ? ' class="on"' : ""}><button type="button"><span class="num">${n + 1}</span><span><b>${s.title}</b> · ${s.term}</span></button><div class="body"><p>${s.patient}</p>${s.pro ? `<details><summary>Pour le soignant</summary><p>${s.pro}</p></details>` : ""}</div></li>`,
     )
     .join("")}</ol>`;
 
@@ -37,7 +38,7 @@ const titleHtml = (t) => {
 export const plainTitle = (t) => t.replace(" | ", " ");
 
 const planHtml = (plan, i) => `
-<section class="plan" id="${plan.id}" data-plan="${i}">
+<section class="plan" id="${plan.id}" data-plan="${i}" data-start="${plan.start ?? 1}">
   <header class="plan-head">
     <p class="kicker">${String(i + 1).padStart(2, "0")} · ${plan.kicker}</p>
     <h2>${titleHtml(plan.title)}</h2>
@@ -45,7 +46,7 @@ const planHtml = (plan, i) => `
   <div class="art">${plan.svg}${plan.controls ?? ""}</div>
   <div class="text">
     ${plan.patient}
-    ${plan.steps ? stepsHtml(plan.steps) : ""}
+    ${plan.steps ? stepsHtml(plan.steps, plan.start) : ""}
     ${plan.figures?.length ? `<div class="figs">${plan.figures.map(([n, l, id]) => `<div><b${id ? ` data-fig="${id}"` : ""}>${n}</b><span>${l}</span></div>`).join("")}</div>` : ""}
     ${plan.pro ? `<details class="pro"><summary>Pour le soignant</summary>${plan.pro}</details>` : ""}
   </div>
@@ -164,7 +165,7 @@ document.querySelectorAll(".plan").forEach((plan) => {
     p.addEventListener("click", () => step(p.dataset.step));
     p.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); step(p.dataset.step); } });
   });
-  step(1);
+  if (plan.dataset.start !== "0") step(1);
 });
 // Le fil court d'un titre de section au suivant sans les traverser ; le globule suit le milieu
 // de l'écran le long du fil et s'efface en passant sous un titre.
