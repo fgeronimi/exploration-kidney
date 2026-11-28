@@ -16,7 +16,9 @@ const sources = {};
 function fetchBody(sex) {
   if (!sources[sex]) {
     sources[sex] = loader.loadAsync(CFG.modelUrl + sex + ".glb", (e) => {
-      if (e.total) document.dispatchEvent(new CustomEvent("progress3d", { detail: e.loaded / e.total }));
+      // total est la taille compressée envoyée par le CDN, loaded la taille décompressée :
+      // le rapport dépasse 1, on plafonne pour ne jamais afficher plus de 100 %.
+      if (e.total) document.dispatchEvent(new CustomEvent("progress3d", { detail: Math.min(1, e.loaded / e.total) }));
     });
     sources[sex].catch(() => delete sources[sex]);
   }

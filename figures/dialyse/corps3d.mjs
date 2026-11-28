@@ -48,12 +48,6 @@ export const STEPS = [
     patient: `Le cœur pousse le sang dans une grosse <span class="k art">artère</span> (l'aorte) qui descend le long de la colonne. Une branche part vers chaque rein. Le sang filtré repart par une <span class="k vei">veine</span> vers la grosse veine (veine cave), qui remonte au cœur. C'est une boucle : le même sang repasse sans cesse dans les reins.`,
     pro: "Artères rénales issues de l'aorte abdominale vers L1–L2 ; veines rénales vers la veine cave inférieure. Le modèle 3D ne détaille pas les vaisseaux rénaux : ils sont inclus dans les vaisseaux de l'abdomen.",
   },
-  {
-    title: "Le bras de la fistule",
-    term: "fistule artério-veineuse",
-    patient: "Pour la dialyse, le chirurgien relie une artère et une veine du bras, souvent à l'avant-bras, du côté de la main qu'on utilise le moins. C'est la fistule : on y pique à chaque séance pour faire passer le sang dans la machine. La suite de la page montre ce trajet.",
-    pro: "FAV radio-céphalique distale en première intention, sinon huméro-céphalique ou huméro-basilique ; bras non dominant de préférence. Pas de tension, prise de sang ni perfusion sur ce bras.",
-  },
 ];
 
 // Ce qui reste visible, par couleur. Tout le reste du modèle est masqué.
@@ -81,7 +75,6 @@ const KIND = {
 const VIEWS = {
   1: { focus: ["kidney_l", "kidney_r", "ureter_l", "ureter_r", "bladder"], frame: ["kidney_l", "kidney_r", "bladder"], azimuth: 180 },
   2: { focus: ["heart", "aorta", "arteries_abdomen", "vena_cava_inferior", "vena_cava_superior", "kidney_l", "kidney_r"], frame: ["heart", "kidney_l", "kidney_r"], azimuth: 20 },
-  3: { focus: ["arteries_arm_l", "veins_arm_l", "heart", "aorta", "vena_cava_superior"], frame: ["arteries_arm_l", "heart"], azimuth: 25 },
 };
 
 // Cadrages du circuit : « arm », « pump », « filter », « back » sont des zones calculées par

@@ -40,7 +40,7 @@ export const plainTitle = (t) => t.replace(" | ", " ");
 const planHtml = (plan, i) => `
 <section class="plan" id="${plan.id}" data-plan="${i}" data-start="${plan.start ?? 1}"${plan.branch ? ` data-branch="${plan.branch}"` : ""}>
   <header class="plan-head">
-    <p class="kicker">${plan.num ?? String(i + 1).padStart(2, "0")} · ${plan.kicker}</p>
+    ${plan.kicker ? `<p class="kicker">${plan.kicker}</p>` : ""}
     <h2>${titleHtml(plan.title)}</h2>
   </header>
   <div class="art">${plan.svg}${plan.controls ?? ""}</div>

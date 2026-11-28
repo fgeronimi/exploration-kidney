@@ -31,7 +31,7 @@ SVG, animés, sans dépendance. Site statique (thème clair) sur GitHub Pages, r
   (Michaels), Kt/V et URR à un compartiment, UF, composition du dialysat.
 - `figures/dialyse/build.mjs` → `dialyse.html` (dossier renommé le 28/11/2026, page HD + DP) :
   0. **Où** (`corps3d.mjs`) : corps 3D, peau transparente ; étapes reins, sang
-     (aorte, veine cave), bras de la fistule.
+     (aorte, veine cave). La fistule, propre à l'HD, n'est plus que dans le circuit.
   1. **Pourquoi** : curseur de DFG, accumulation d'urée, potassium, eau ; échelle G1–G5.
   2. **Le circuit** (3D, sans 2D depuis le 28/11/2026) : corps branché à une machine
      construite en Three.js ; fistule, pompe à galets qui tourne, héparine, dialyseur à

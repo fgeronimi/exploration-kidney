@@ -103,7 +103,7 @@ const STAGE_TEXT = {
   G2: "Souvent aucun symptôme.",
   G3a: "Peu de symptômes. On surveille la tension, la prise de sang et les doses de médicaments.",
   G3b: "Peu de symptômes. On surveille la tension, la prise de sang et les doses de médicaments.",
-  G4: "Fatigue, anémie possibles. C'est le moment de préparer la suite : choix du traitement, fistule, bilan de greffe.",
+  G4: "Fatigue, anémie possibles. C'est le moment de préparer la suite : choix du traitement, accès pour la dialyse (fistule ou cathéter), bilan de greffe.",
   G5: "Fatigue, nausées, démangeaisons, gonflements, potassium trop élevé : la dialyse ou la greffe se discutent, selon les symptômes.",
 };
 
@@ -246,15 +246,13 @@ const FILTER_STEPS = [
 const PLANS = [
   {
     id: "corps",
-    kicker: "Où",
     title: "Les reins | et le sang dans le corps",
     svg: Corps.ART_CORPS,
-    patient: `<p>Avant de parler de dialyse, voici où se trouvent les reins et comment le sang y arrive. La peau est rendue transparente. Touchez les étapes.</p>`,
+    patient: `<p>Avant de parler de dialyse, voici où se trouvent les reins et comment le sang y arrive. La peau est rendue transparente. Sur chaque schéma, touchez les numéros pour avancer étape par étape.</p>`,
     steps: Corps.STEPS,
   },
   {
     id: "pourquoi",
-    kicker: "Pourquoi",
     title: "Quand les reins | ne suffisent plus",
     svg: why(),
     controls: `<div class="control"><label for="dfg">Débit de filtration des reins (DFG) <output id="dfg-out">120 mL/min</output></label><input id="dfg" type="range" min="5" max="120" step="1" value="120"></div>`,
@@ -270,7 +268,6 @@ const PLANS = [
   },
   {
     id: "choix",
-    kicker: "Deux façons",
     title: "Deux façons | de dialyser",
     svg: DP.COMPARE_ART,
     patient: DP.COMPARE_PATIENT,
@@ -280,12 +277,11 @@ const PLANS = [
   {
     id: "circuit",
     branch: "hd",
-    num: "04",
-    kicker: "Hémodialyse · le circuit",
+    kicker: "Hémodialyse",
     title: "Le trajet du sang | pendant la séance",
     svg: Corps.ART_CIRCUIT,
     start: 0,
-    patient: `<p>Une séance dure en général <b>${M.REGLAGES.dureeMin / 60} heures, ${M.REGLAGES.seancesParSemaine} fois par semaine</b>. Le sang sort du bras, est nettoyé par la machine et revient, en continu. Touchez les numéros sur le dessin.</p>`,
+    patient: `<p>Une séance dure en général <b>${M.REGLAGES.dureeMin / 60} heures, ${M.REGLAGES.seancesParSemaine} fois par semaine</b>. Le sang sort du bras, est nettoyé par la machine et revient, en continu.</p>`,
     steps: CIRCUIT_STEPS,
     figures: [
       [`${fr(M.sangTraite())} L`, "de sang passent dans le filtre en une séance"],
@@ -296,13 +292,12 @@ const PLANS = [
   {
     id: "filtre",
     branch: "hd",
-    num: "05",
-    kicker: "Hémodialyse · le filtre",
+    kicker: "Hémodialyse",
     title: "Ce qui se passe | dans le filtre",
     svg: fibre(),
     controls: `<div class="control"><label for="duree">Durée de la séance <output id="duree-out">4 h 00</output></label><input id="duree" type="range" min="0" max="300" step="15" value="${M.REGLAGES.dureeMin}">
       <label for="qb">Débit de sang (Qb) <output id="qb-out">${M.REGLAGES.qb} mL/min</output></label><input id="qb" type="range" min="200" max="450" step="10" value="${M.REGLAGES.qb}"></div>`,
-    patient: `<p>Chaque fibre du filtre fait le même travail. Touchez les numéros sur le dessin, et jouez avec la durée de la séance.</p>`,
+    patient: `<p>Chaque fibre du filtre fait le même travail. Faites varier la durée de la séance.</p>`,
     steps: FILTER_STEPS,
     figures: [
       [`${fr(s0.urr * 100)} %`, "de l'urée retirée pendant la séance", "urr"],
@@ -313,12 +308,11 @@ const PLANS = [
   {
     id: "echanges",
     branch: "dp",
-    num: "06",
-    kicker: "Dialyse péritonéale · les échanges",
+    kicker: "Dialyse péritonéale",
     title: "Le ventre | comme filtre",
     svg: Corps.ART_DP,
     start: 0,
-    patient: `<p>Ici, pas de sang qui sort du corps : on fait entrer un liquide de nettoyage dans le ventre, on le laisse quelques heures, puis on le vide. Touchez les numéros sur le dessin.</p>`,
+    patient: `<p>Ici, pas de sang qui sort du corps : on fait entrer un liquide de nettoyage dans le ventre, on le laisse quelques heures, puis on le vide.</p>`,
     steps: DP.EXCHANGE_STEPS,
     figures: [
       [`≈ ${fr(P.VOLUME_ECHANGE / 1000)} L`, "de liquide par échange"],
@@ -329,12 +323,11 @@ const PLANS = [
   {
     id: "membrane",
     branch: "dp",
-    num: "07",
-    kicker: "Dialyse péritonéale · la membrane",
+    kicker: "Dialyse péritonéale",
     title: "Ce qui se passe | à travers le ventre",
     svg: DP.membrane(),
     controls: DP.MEMBRANE_CONTROLS,
-    patient: `<p>La paroi du ventre fait le travail du filtre. Touchez les numéros sur le dessin, et faites varier le temps passé par le liquide dans le ventre.</p>`,
+    patient: `<p>La paroi du ventre fait le travail du filtre. Faites varier le temps passé par le liquide dans le ventre.</p>`,
     steps: DP.MEMBRANE_STEPS,
     figures: DP.MEMBRANE_FIGURES,
     pro: `<p>Courbe à une exponentielle calée sur les D/P moyens du PET à 4 h : indicative, le transport péritonéal varie d'un patient à l'autre. Adéquation : Kt/V urée hebdomadaire total ≥ ${fr(P.KTV_HEBDO_MIN, 1)}, à interpréter avec la clinique.</p>`,
@@ -407,7 +400,7 @@ const html = renderPage({
   title: "Comment marche | la dialyse",
   intro: "Où sont les reins, pourquoi on a besoin de la dialyse, puis les deux façons de la faire : l'hémodialyse et la dialyse péritonéale.",
   plans: PLANS,
-  legend: `<span class="k art">rouge</span> sang qui sort du bras · <span class="k vei">bleu</span> sang qui revient · <span class="k dia">bleu clair</span> liquide de dialyse · <span class="k" style="color:${DP.GLUCOSE_COLOR}">doré</span> glucose. Schémas simplifiés, chiffres indicatifs pour un adulte.`,
+  legend: "Schémas simplifiés, chiffres indicatifs pour un adulte.",
   credits: Corps.CREDIT,
   head: Corps.head + Corps.cfg,
   script,
