@@ -22,7 +22,7 @@ SVG, animés, sans dépendance. Site statique (thème clair) sur GitHub Pages, r
   vaisseaux du bras).
 
 - 28/11/2026 : ajout de la **dialyse péritonéale** (DPCA et DPA) : section commune
-  « Deux façons de dialyser » puis deux parcours (`?parcours=dp`) ; échanges en 3D,
+  « Deux façons de dialyser » puis les deux parcours à la suite, fond teinté par parcours ; échanges en 3D,
   membrane du péritoine en SVG ; modèle `model-dp.mjs`, sources P1–P8.
 
 ## Fait

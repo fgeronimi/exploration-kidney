@@ -275,6 +275,7 @@ const PLANS = [
     svg: DP.COMPARE_ART,
     patient: DP.COMPARE_PATIENT,
     pro: DP.COMPARE_PRO,
+    footer: DP.COMPARE_SWITCH,
   },
   {
     id: "circuit",
@@ -312,7 +313,7 @@ const PLANS = [
   {
     id: "echanges",
     branch: "dp",
-    num: "04",
+    num: "06",
     kicker: "Dialyse péritonéale · les échanges",
     title: "Le ventre | comme filtre",
     svg: Corps.ART_DP,
@@ -328,7 +329,7 @@ const PLANS = [
   {
     id: "membrane",
     branch: "dp",
-    num: "05",
+    num: "07",
     kicker: "Dialyse péritonéale · la membrane",
     title: "Ce qui se passe | à travers le ventre",
     svg: DP.membrane(),

@@ -9,7 +9,9 @@
 <style>
 :root { --ink:#0b1022; --muted:#6b6f7b; --soft:#a9acb5; --line:#d9d7d0; --page:#f7f6f2; --card:#ffffff; --accent:var(--ink); --split:50%; }
 * { box-sizing: border-box; }
-body { margin:0; background:var(--page); color:var(--ink); letter-spacing:-.015em; font:17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+html { scroll-behavior:smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } }
+body { margin:0; background:var(--page); transition:background-color .6s; color:var(--ink); letter-spacing:-.015em; font:17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
 main { max-width:1140px; margin:0 auto; padding:0 28px 56px; }
 h1, h2, .figs b { font-family:Outfit,Inter,system-ui,sans-serif; font-weight:500; letter-spacing:-.025em; }
 .cont { color:var(--soft); }
@@ -82,11 +84,18 @@ svg .zoom:hover { stroke-width:2.2; }
 .pin.on circle { fill:var(--ink); }
 .pin.on text { fill:#fff; }
 .pin:focus { outline:none; } .pin:focus-visible circle { stroke-width:3; }
-/* Deux parcours sur la même page : seules les sections du parcours choisi s'affichent. */
-body[data-parcours="hd"] .plan[data-branch="dp"], body[data-parcours="dp"] .plan[data-branch="hd"] { display:none; }
-.parcours { display:flex; flex-wrap:wrap; gap:4px; margin:18px 0 6px; background:#fff; border:1px solid var(--line); border-radius:999px; padding:4px; width:fit-content; max-width:100%; }
-.parcours button { font:600 14px/1 Inter,system-ui,sans-serif; letter-spacing:-.01em; border:0; background:none; color:var(--muted); padding:10px 16px; border-radius:999px; cursor:pointer; }
-.parcours button[aria-pressed="true"] { background:var(--ink); color:#fff; }
+/* Les deux parcours se suivent sur la page ; le fond prend une teinte propre à chacun
+   (rosé pour l'hémodialyse, bleu dialysat pour la péritonéale) quand on y entre. */
+body[data-zone="hd"] { --page:#f9eeeb; }
+body[data-zone="dp"] { --page:#ebf3f8; }
+.plan-foot { position:relative; z-index:1; grid-column:1 / -1; display:flex; justify-content:center; margin-top:48px; }
+.parcours { display:flex; flex-wrap:wrap; justify-content:center; gap:4px; background:#fff; border:1px solid var(--line); border-radius:999px; padding:4px; width:fit-content; max-width:100%; }
+.parcours a { font:600 14px/1 Inter,system-ui,sans-serif; letter-spacing:-.01em; color:var(--muted); text-decoration:none; padding:10px 16px; border-radius:999px; transition:background .3s, color .3s; }
+.parcours a:hover { color:var(--ink); }
+.parcours a[data-zone="hd"]::before, .parcours a[data-zone="dp"]::before { content:""; display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:8px; vertical-align:1px; }
+.parcours a[data-zone="hd"]::before { background:#e7b9b2; }
+.parcours a[data-zone="dp"]::before { background:#8cb9d6; }
+.parcours a[aria-current="true"] { background:var(--ink); color:#fff; }
 .compare { font-size:15px; }
 .compare-head, .compare-row { display:grid; grid-template-columns:7.5em minmax(0,1fr) minmax(0,1fr); gap:14px; overflow-wrap:anywhere; padding:12px 0; }
 .compare-head b { font:500 21px/1.1 Outfit,Inter,sans-serif; letter-spacing:-.025em; }
@@ -100,7 +109,8 @@ footer a { color:inherit; }
   .rail, .runner { display:none; }
   .plan { grid-template-columns:minmax(0,1fr); padding:40px 0; }
   .parcours { border-radius:18px; }
-  .parcours button { padding:10px 12px; border-radius:14px; }
+  .parcours a { padding:10px 12px; border-radius:14px; }
+  .plan-foot { margin-top:28px; }
   .plan-head { margin-bottom:28px; }
   .art { padding:0 0 20px; }
   .text { padding:20px 0 0; }
@@ -129,7 +139,7 @@ footer a { color:inherit; }
 .marker { transition: transform .25s; }
 .pool { transition: opacity .5s; }
 </style></head>
-<body data-parcours="hd">
+<body>
 <main>
   <header class="hero">
     <h1>Comment marche <span class="cont">la dialyse</span></h1>
@@ -154,6 +164,7 @@ footer a { color:inherit; }
     
     
   </div>
+  
 </section>
 <section class="plan" id="pourquoi" data-plan="1" data-start="1">
   <header class="plan-head">
@@ -200,6 +211,7 @@ footer a { color:inherit; }
     <details class="pro"><summary>Pour le soignant</summary><p>Stades KDIGO selon le DFG (mL/min/1,73 m²) : G1 ≥ 90, G2 60–89, G3a 45–59, G3b 30–44, G4 15–29, G5 &lt; 15. La décision de débuter la dialyse repose sur la clinique (symptômes urémiques, surcharge hydrosodée, hyperkaliémie, acidose, dénutrition) plutôt que sur un seuil de DFG seul.</p>
       <p>La dialyse remplace l'épuration et l'équilibre hydrique, pas les fonctions endocrines : anémie (EPO), troubles minéraux et osseux (vitamine D, phosphore) restent à traiter. L'accumulation dessinée est schématique.</p></details>
   </div>
+  
 </section>
 <section class="plan" id="choix" data-plan="2" data-start="1">
   <header class="plan-head">
@@ -213,15 +225,16 @@ footer a { color:inherit; }
   <div class="text">
     <p>Il y a deux façons de remplacer le travail des reins par une dialyse. Les deux nettoient le sang et retirent l'eau en trop. Elles diffèrent par l'endroit, le rythme, et ce que l'on fait soi-même.</p>
   <p>Aucune n'est meilleure pour tout le monde : le choix se fait avec l'équipe, selon votre santé et votre façon de vivre. On peut aussi passer de l'une à l'autre. La <b>greffe de rein</b> se discute en parallèle.</p>
-  <div class="parcours" role="group" aria-label="Parcours affiché">
-    <button type="button" data-parcours="hd" aria-pressed="true">Voir l'hémodialyse</button>
-    <button type="button" data-parcours="dp" aria-pressed="false">Voir la dialyse péritonéale</button>
-  </div>
+  <p>La suite de la page montre les deux, l'une après l'autre.</p>
     
     
     <details class="pro"><summary>Pour le soignant</summary><p>Choix partagé, après information sur toutes les options (HD en centre, unité d'autodialyse, HD à domicile, DPCA, DPA, greffe, traitement conservateur). La DP préserve mieux la fonction rénale résiduelle au début.</p>
   <p>Freins habituels à la DP : chirurgie abdominale lourde ou adhérences, hernie non traitée, stomie, impossibilité de faire les échanges sans aide (une DP assistée par infirmier est possible), logement inadapté. Freins à l'HD : abord vasculaire impossible, mauvaise tolérance hémodynamique.</p></details>
   </div>
+  <div class="plan-foot"><nav class="parcours" aria-label="Aller à un parcours">
+    <a href="#circuit" data-zone="hd">Voir l'hémodialyse</a>
+    <a href="#echanges" data-zone="dp">Voir la dialyse péritonéale</a>
+  </nav></div>
 </section>
 <section class="plan" id="circuit" data-plan="3" data-start="0" data-branch="hd">
   <header class="plan-head">
@@ -239,6 +252,7 @@ footer a { color:inherit; }
     <div class="figs"><div><b>84 L</b><span>de sang passent dans le filtre en une séance</span></div><div><b>≈ 200 mL</b><span>de sang hors du corps à la fois</span></div></div>
     <details class="pro"><summary>Pour le soignant</summary><p>Volume sanguin traité ≈ Qb × durée (350 mL/min × 240 min). Surveillance per-dialytique : tension, pressions artérielle et veineuse, débit, signes de mauvaise tolérance (crampes, hypotension).</p></details>
   </div>
+  
 </section>
 <section class="plan" id="filtre" data-plan="4" data-start="1" data-branch="hd">
   <header class="plan-head">
@@ -281,10 +295,11 @@ footer a { color:inherit; }
     <div class="figs"><div><b data-fig="urr">78 %</b><span>de l'urée retirée pendant la séance</span></div><div><b data-fig="ktv">1,52</b><span>Kt/V (dose de dialyse)</span></div></div>
     <details class="pro"><summary>Pour le soignant</summary><p>Calcul à un compartiment, patient de 70 kg (V ≈ 41 L), sans génération d'urée ni rebond : le Kt/V affiché est un peu optimiste. Cibles : spKt/V ≥ 1,2 par séance, idéalement ≈ 1,4, à 3 séances par semaine.</p></details>
   </div>
+  
 </section>
 <section class="plan" id="echanges" data-plan="5" data-start="0" data-branch="dp">
   <header class="plan-head">
-    <p class="kicker">04 · Dialyse péritonéale · les échanges</p>
+    <p class="kicker">06 · Dialyse péritonéale · les échanges</p>
     <h2>Le ventre <span class="cont">comme filtre</span></h2>
   </header>
   <div class="art"><div class="body3d" role="img" aria-label="Corps en 3D, peau transparente : un cathéter souple sort du ventre sous le nombril et descend au fond du bassin. Le ventre se remplit d'un liquide bleu clair venu d'une poche accrochée en hauteur, puis se vide dans une poche posée au sol. La nuit, une petite machine posée sur une table fait les échanges.">
@@ -298,10 +313,11 @@ footer a { color:inherit; }
     <div class="figs"><div><b>≈ 2 L</b><span>de liquide par échange</span></div><div><b>4 × / jour</b><span>en DPCA, ou la nuit en DPA</span></div></div>
     <details class="pro"><summary>Pour le soignant</summary><p>DPCA : échanges manuels diurnes ; DPA : cycleuse nocturne. Surveillance : aspect du liquide drainé, émergence du cathéter, poids, tension, ultrafiltration quotidienne, diurèse résiduelle.</p></details>
   </div>
+  
 </section>
 <section class="plan" id="membrane" data-plan="6" data-start="1" data-branch="dp">
   <header class="plan-head">
-    <p class="kicker">05 · Dialyse péritonéale · la membrane</p>
+    <p class="kicker">07 · Dialyse péritonéale · la membrane</p>
     <h2>Ce qui se passe <span class="cont">à travers le ventre</span></h2>
   </header>
   <div class="art">
@@ -336,6 +352,7 @@ footer a { color:inherit; }
     <div class="figs"><div><b data-fig="dpu">90 %</b><span>le liquide s'est chargé en urée, par rapport au sang</span></div><div><b data-fig="dpc">65 %</b><span>pareil pour la créatinine, plus lente</span></div></div>
     <details class="pro"><summary>Pour le soignant</summary><p>Courbe à une exponentielle calée sur les D/P moyens du PET à 4 h : indicative, le transport péritonéal varie d'un patient à l'autre. Adéquation : Kt/V urée hebdomadaire total ≥ 1,7, à interpréter avec la clinique.</p></details>
   </div>
+  
 </section>
   <footer>
     <p><span class="k art">rouge</span> sang qui sort du bras · <span class="k vei">bleu</span> sang qui revient · <span class="k dia">bleu clair</span> liquide de dialyse · <span class="k" style="color:#c9a227">doré</span> glucose. Schémas simplifiés, chiffres indicatifs pour un adulte.</p>
@@ -365,24 +382,23 @@ document.querySelectorAll(".plan").forEach((plan) => {
   });
   if (plan.dataset.start !== "0") step(1);
 });
-// Parcours hémodialyse (hd) ou dialyse péritonéale (dp), gardé dans l'URL : ?parcours=dp.
-function parcours(p) {
-  document.body.dataset.parcours = p;
-  document.querySelectorAll("[data-parcours]:not(body)").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.parcours === p)));
-  const url = new URL(location.href);
-  url.searchParams.set("parcours", p);
-  history.replaceState(null, "", url);
+// Le parcours (hd, dp) où se trouve le milieu de l'écran teinte le fond et s'allume dans le sélecteur.
+let zones = [];
+function zone() {
+  const y = scrollY + innerHeight * 0.5;
+  const z = zones.find(([a, b]) => y >= a && y < b)?.[2] ?? "";
+  if (document.body.dataset.zone === z) return;
+  document.body.dataset.zone = z;
+  document.querySelectorAll(".parcours a").forEach((a) => a.setAttribute("aria-current", String(a.dataset.zone === z)));
 }
-document.querySelectorAll("button[data-parcours]").forEach((b) => b.addEventListener("click", () => parcours(b.dataset.parcours)));
-parcours(new URLSearchParams(location.search).get("parcours") === "dp" ? "dp" : "hd");
 // Le fil court d'un titre de section au suivant sans les traverser ; le globule suit le milieu
 // de l'écran le long du fil et s'efface en passant sous un titre.
 const rail = document.querySelector(".rail"), runner = document.querySelector(".runner");
 let heads = [], end = 0;
 function layoutRail() {
-  // Les sections de l'autre parcours sont masquées (offsetParent nul) : le fil les ignore.
-  const all = [...document.querySelectorAll(".plan")].filter((p) => p.offsetParent);
+  const all = [...document.querySelectorAll(".plan")];
   if (!all.length) return;
+  zones = all.filter((p) => p.dataset.branch).map((p) => { const r = p.getBoundingClientRect(); return [r.top + scrollY, r.bottom + scrollY, p.dataset.branch]; });
   heads = all.map((p) => { const h = p.querySelector(".plan-head"); return [p.offsetTop + h.offsetTop, p.offsetTop + h.offsetTop + h.offsetHeight]; });
   const z = all[all.length - 1];
   end = z.offsetTop + z.offsetHeight - 40;
@@ -393,6 +409,7 @@ function layoutRail() {
   placeRail();
 }
 function placeRail() {
+  zone();
   if (!heads.length) return;
   const y = Math.min(end, Math.max(heads[0][1], innerHeight * 0.5 - rail.parentElement.getBoundingClientRect().top));
   runner.style.top = y + "px";
@@ -1002,8 +1019,8 @@ class Viewer {
     this.sex = "male";
     this.ready = false;
     this.visible = false;
-    // Le contexte WebGL n'est créé qu'à l'approche de la section : trois vues 3D sur la page,
-    // dont une masquée selon le parcours, c'est trop de mémoire pour un téléphone.
+    // Le contexte WebGL n'est créé qu'à l'approche de la section : trois vues 3D ouvertes
+    // d'un coup, c'est trop de mémoire pour un téléphone.
     new IntersectionObserver(([e]) => {
       this.visible = e.isIntersecting;
       if (this.visible && !this.ready) this.init();

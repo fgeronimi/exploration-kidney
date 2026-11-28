@@ -50,6 +50,7 @@ const planHtml = (plan, i) => `
     ${plan.figures?.length ? `<div class="figs">${plan.figures.map(([n, l, id]) => `<div><b${id ? ` data-fig="${id}"` : ""}>${n}</b><span>${l}</span></div>`).join("")}</div>` : ""}
     ${plan.pro ? `<details class="pro"><summary>Pour le soignant</summary>${plan.pro}</details>` : ""}
   </div>
+  ${plan.footer ? `<div class="plan-foot">${plan.footer}</div>` : ""}
 </section>`;
 
 const FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -58,7 +59,9 @@ const FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com"><link 
 const CSS = `
 :root { --ink:#0b1022; --muted:#6b6f7b; --soft:#a9acb5; --line:#d9d7d0; --page:#f7f6f2; --card:#ffffff; --accent:var(--ink); --split:50%; }
 * { box-sizing: border-box; }
-body { margin:0; background:var(--page); color:var(--ink); letter-spacing:-.015em; font:17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+html { scroll-behavior:smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } }
+body { margin:0; background:var(--page); transition:background-color .6s; color:var(--ink); letter-spacing:-.015em; font:17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
 main { max-width:1140px; margin:0 auto; padding:0 28px 56px; }
 h1, h2, .figs b { font-family:Outfit,Inter,system-ui,sans-serif; font-weight:500; letter-spacing:-.025em; }
 .cont { color:var(--soft); }
@@ -131,11 +134,18 @@ svg .zoom:hover { stroke-width:2.2; }
 .pin.on circle { fill:var(--ink); }
 .pin.on text { fill:#fff; }
 .pin:focus { outline:none; } .pin:focus-visible circle { stroke-width:3; }
-/* Deux parcours sur la même page : seules les sections du parcours choisi s'affichent. */
-body[data-parcours="hd"] .plan[data-branch="dp"], body[data-parcours="dp"] .plan[data-branch="hd"] { display:none; }
-.parcours { display:flex; flex-wrap:wrap; gap:4px; margin:18px 0 6px; background:#fff; border:1px solid var(--line); border-radius:999px; padding:4px; width:fit-content; max-width:100%; }
-.parcours button { font:600 14px/1 Inter,system-ui,sans-serif; letter-spacing:-.01em; border:0; background:none; color:var(--muted); padding:10px 16px; border-radius:999px; cursor:pointer; }
-.parcours button[aria-pressed="true"] { background:var(--ink); color:#fff; }
+/* Les deux parcours se suivent sur la page ; le fond prend une teinte propre à chacun
+   (rosé pour l'hémodialyse, bleu dialysat pour la péritonéale) quand on y entre. */
+body[data-zone="hd"] { --page:#f9eeeb; }
+body[data-zone="dp"] { --page:#ebf3f8; }
+.plan-foot { position:relative; z-index:1; grid-column:1 / -1; display:flex; justify-content:center; margin-top:48px; }
+.parcours { display:flex; flex-wrap:wrap; justify-content:center; gap:4px; background:#fff; border:1px solid var(--line); border-radius:999px; padding:4px; width:fit-content; max-width:100%; }
+.parcours a { font:600 14px/1 Inter,system-ui,sans-serif; letter-spacing:-.01em; color:var(--muted); text-decoration:none; padding:10px 16px; border-radius:999px; transition:background .3s, color .3s; }
+.parcours a:hover { color:var(--ink); }
+.parcours a[data-zone="hd"]::before, .parcours a[data-zone="dp"]::before { content:""; display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:8px; vertical-align:1px; }
+.parcours a[data-zone="hd"]::before { background:#e7b9b2; }
+.parcours a[data-zone="dp"]::before { background:${C.dialysateLine}; }
+.parcours a[aria-current="true"] { background:var(--ink); color:#fff; }
 .compare { font-size:15px; }
 .compare-head, .compare-row { display:grid; grid-template-columns:7.5em minmax(0,1fr) minmax(0,1fr); gap:14px; overflow-wrap:anywhere; padding:12px 0; }
 .compare-head b { font:500 21px/1.1 Outfit,Inter,sans-serif; letter-spacing:-.025em; }
@@ -149,7 +159,8 @@ footer a { color:inherit; }
   .rail, .runner { display:none; }
   .plan { grid-template-columns:minmax(0,1fr); padding:40px 0; }
   .parcours { border-radius:18px; }
-  .parcours button { padding:10px 12px; border-radius:14px; }
+  .parcours a { padding:10px 12px; border-radius:14px; }
+  .plan-foot { margin-top:28px; }
   .plan-head { margin-bottom:28px; }
   .art { padding:0 0 20px; }
   .text { padding:20px 0 0; }
@@ -180,24 +191,23 @@ document.querySelectorAll(".plan").forEach((plan) => {
   });
   if (plan.dataset.start !== "0") step(1);
 });
-// Parcours hémodialyse (hd) ou dialyse péritonéale (dp), gardé dans l'URL : ?parcours=dp.
-function parcours(p) {
-  document.body.dataset.parcours = p;
-  document.querySelectorAll("[data-parcours]:not(body)").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.parcours === p)));
-  const url = new URL(location.href);
-  url.searchParams.set("parcours", p);
-  history.replaceState(null, "", url);
+// Le parcours (hd, dp) où se trouve le milieu de l'écran teinte le fond et s'allume dans le sélecteur.
+let zones = [];
+function zone() {
+  const y = scrollY + innerHeight * 0.5;
+  const z = zones.find(([a, b]) => y >= a && y < b)?.[2] ?? "";
+  if (document.body.dataset.zone === z) return;
+  document.body.dataset.zone = z;
+  document.querySelectorAll(".parcours a").forEach((a) => a.setAttribute("aria-current", String(a.dataset.zone === z)));
 }
-document.querySelectorAll("button[data-parcours]").forEach((b) => b.addEventListener("click", () => parcours(b.dataset.parcours)));
-parcours(new URLSearchParams(location.search).get("parcours") === "dp" ? "dp" : "hd");
 // Le fil court d'un titre de section au suivant sans les traverser ; le globule suit le milieu
 // de l'écran le long du fil et s'efface en passant sous un titre.
 const rail = document.querySelector(".rail"), runner = document.querySelector(".runner");
 let heads = [], end = 0;
 function layoutRail() {
-  // Les sections de l'autre parcours sont masquées (offsetParent nul) : le fil les ignore.
-  const all = [...document.querySelectorAll(".plan")].filter((p) => p.offsetParent);
+  const all = [...document.querySelectorAll(".plan")];
   if (!all.length) return;
+  zones = all.filter((p) => p.dataset.branch).map((p) => { const r = p.getBoundingClientRect(); return [r.top + scrollY, r.bottom + scrollY, p.dataset.branch]; });
   heads = all.map((p) => { const h = p.querySelector(".plan-head"); return [p.offsetTop + h.offsetTop, p.offsetTop + h.offsetTop + h.offsetHeight]; });
   const z = all[all.length - 1];
   end = z.offsetTop + z.offsetHeight - 40;
@@ -208,6 +218,7 @@ function layoutRail() {
   placeRail();
 }
 function placeRail() {
+  zone();
   if (!heads.length) return;
   const y = Math.min(end, Math.max(heads[0][1], innerHeight * 0.5 - rail.parentElement.getBoundingClientRect().top));
   runner.style.top = y + "px";
@@ -233,7 +244,7 @@ ${FONTS}
 <style>${CSS}</style>
 ${head}
 </head>
-<body data-parcours="hd">
+<body>
 <main>
   <header class="hero">
     <h1>${titleHtml(title)}</h1>

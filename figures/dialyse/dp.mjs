@@ -27,10 +27,12 @@ export const COMPARE_ART = `<div class="compare">
 
 export const COMPARE_PATIENT = `<p>Il y a deux façons de remplacer le travail des reins par une dialyse. Les deux nettoient le sang et retirent l'eau en trop. Elles diffèrent par l'endroit, le rythme, et ce que l'on fait soi-même.</p>
   <p>Aucune n'est meilleure pour tout le monde : le choix se fait avec l'équipe, selon votre santé et votre façon de vivre. On peut aussi passer de l'une à l'autre. La <b>greffe de rein</b> se discute en parallèle.</p>
-  <div class="parcours" role="group" aria-label="Parcours affiché">
-    <button type="button" data-parcours="hd" aria-pressed="true">Voir l'hémodialyse</button>
-    <button type="button" data-parcours="dp" aria-pressed="false">Voir la dialyse péritonéale</button>
-  </div>`;
+  <p>La suite de la page montre les deux, l'une après l'autre.</p>`;
+
+export const COMPARE_SWITCH = `<nav class="parcours" aria-label="Aller à un parcours">
+    <a href="#circuit" data-zone="hd">Voir l'hémodialyse</a>
+    <a href="#echanges" data-zone="dp">Voir la dialyse péritonéale</a>
+  </nav>`;
 
 export const COMPARE_PRO = `<p>Choix partagé, après information sur toutes les options (HD en centre, unité d'autodialyse, HD à domicile, DPCA, DPA, greffe, traitement conservateur). La DP préserve mieux la fonction rénale résiduelle au début.</p>
   <p>Freins habituels à la DP : chirurgie abdominale lourde ou adhérences, hernie non traitée, stomie, impossibilité de faire les échanges sans aide (une DP assistée par infirmier est possible), logement inadapté. Freins à l'HD : abord vasculaire impossible, mauvaise tolérance hémodynamique.</p>`;

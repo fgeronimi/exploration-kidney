@@ -3,8 +3,9 @@
 Support visuel que des soignants utilisent **face aux patients** pour expliquer
 la dialyse : où sont les reins, pourquoi on a besoin de la dialyse, puis les deux
 techniques. Une seule page qui défile, sans onglets : 3 sections communes (Où, Pourquoi,
-Deux façons), puis un **parcours** au choix, hémodialyse (circuit, filtre) ou dialyse
-péritonéale (échanges, membrane). Les vues « Où », « Le circuit » et « Les échanges » sont
+Deux façons), puis les deux **parcours** à la suite, hémodialyse (circuit, filtre) et
+dialyse péritonéale (échanges, membrane), chacun sur un fond teinté (rosé, bleu dialysat)
+qui s'allume au défilement. Les vues « Où », « Le circuit » et « Les échanges » sont
 en 3D (corps open-anatomy-3d, machine, poches et cycleuse construites en Three.js) ; les
 autres en SVG fait main, animés en CSS/SMIL. Aucune dépendance npm. Site statique servi par GitHub Pages depuis `docs/`. Plan : `PLAN.md`.
 
@@ -49,8 +50,8 @@ node scripts/capture.mjs "file://$PWD/figures/dialyse/dialyse.html" --select "#c
 ```
 
 Node ≥ 20.10, aucune dépendance npm. Chrome requis pour `capture.mjs`. Sections :
-`#corps`, `#pourquoi`, `#choix`, puis `#circuit`, `#filtre` (parcours HD, par défaut) ou
-`#echanges`, `#membrane` (parcours DP, `?parcours=dp`) ; `?dfg=12` règle le curseur de
+`#corps`, `#pourquoi`, `#choix`, puis `#circuit`, `#filtre` (HD, 04–05) et
+`#echanges`, `#membrane` (DP, 06–07) ; `?dfg=12` règle le curseur de
 `#pourquoi`. Les vues 3D chargent Three.js (import map) et le modèle `.glb` (homme ≈ 7,6 Mo, femme
 ≈ 8,1 Mo, chargée au premier clic sur « Femme ») depuis jsDelivr, versions figées : il faut le réseau, et `--wait 12000` en capture. Chaque vue ne crée son
 contexte WebGL qu'à l'approche de sa section.

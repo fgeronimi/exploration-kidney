@@ -516,8 +516,8 @@ class Viewer {
     this.sex = "male";
     this.ready = false;
     this.visible = false;
-    // Le contexte WebGL n'est créé qu'à l'approche de la section : trois vues 3D sur la page,
-    // dont une masquée selon le parcours, c'est trop de mémoire pour un téléphone.
+    // Le contexte WebGL n'est créé qu'à l'approche de la section : trois vues 3D ouvertes
+    // d'un coup, c'est trop de mémoire pour un téléphone.
     new IntersectionObserver(([e]) => {
       this.visible = e.isIntersecting;
       if (this.visible && !this.ready) this.init();
