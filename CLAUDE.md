@@ -22,7 +22,8 @@ autres en SVG fait main, animés en CSS/SMIL. Aucune dépendance npm. Site stati
 - **Mode « Aquarium »** (6-10 ans), choisi par l'interrupteur du bandeau fixe ou
   `?mode=enfant` : le sang est l'eau d'un aquarium qui tourne en boucle, le cœur la
   pompe, les reins deux filtres ; l'hémodialyse branche un grand filtre à côté, la DP met
-  un sachet en filet d'eau propre dans l'aquarium. Tutoiement, phrases courtes. La
+  un petit bac d'eau propre contre l'aquarium, derrière une grille fine (le péritoine) ;
+  le sachet en filet a été essayé et rejeté (un filet ne retient pas l'eau, peu lisible). Tutoiement, phrases courtes. La
   métaphore simplifie sans rien dire de faux ; les encarts soignant restent ceux du réel,
   et les étapes gardent les mêmes numéros dans les deux modes.
 - **Le sang garde ses éléments** : le sang normal contient déjà urée et potassium, seul
@@ -75,7 +76,7 @@ contexte WebGL qu'à l'approche de sa section.
 - `figures/dialyse/enfant.mjs` : textes du mode Aquarium, section par section (`plan.kid`).
 - `figures/dialyse/aquarium.js` : l'aquarium 3D (Three.js, rien à télécharger), inliné à la
   suite de `scene3d.js` dans le même module ; un montage par section (filtres, curseur du
-  DFG, grand filtre, sachet).
+  DFG, grand filtre, petit bac).
 - `figures/dialyse/build.mjs` : dessins SVG, textes patient/soignant, page autonome.
 - `site/build.mjs` : reconstruit la page, assemble `docs/` (index, sources.html rendu de
   `references/sources.md`, .nojekyll) et ajoute en pied de page le lien vers les sources.
@@ -97,8 +98,9 @@ contexte WebGL qu'à l'approche de sa section.
   reins et vessie, rempli par un plan de coupe (`localClippingEnabled`).
 - Toujours regarder les captures desktop (1100) et téléphone (390) avant de montrer.
 - `shots/` est jetable et ignoré par git.
-- Les vues 3D ne démarrent qu'à l'approche de leur section : en capture, une section
-  basse reste vide. Capturer une copie de la page qui fait `scrollIntoView` sur la section
-  (et clique l'étape voulue) avant la prise.
+- Les vues 3D ne démarrent qu'à l'approche de leur section et se mettent en pause hors
+  écran ; `capture.mjs` remonte la page pendant l'attente. Pour capturer une vue animée,
+  utiliser une copie de la page qui refait `scrollIntoView` sur la section toutes les
+  300 ms (et clique l'étape voulue).
 - La classe `.kid` est déjà prise par les reins du dessin « Pourquoi » : les deux modes
   utilisent `.m-real` et `.m-kid`.

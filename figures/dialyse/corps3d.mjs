@@ -109,8 +109,8 @@ const DP_VIEWS = {
 };
 
 // Mode enfant, par section : « real » (l'aquarium et ses deux filtres), « why » (filtres
-// réglés par le curseur #dfg), « hd » (grand filtre branché à côté), « pd » (sachet d'eau
-// propre). Les cadrages sont des zones calculées par aquarium.js ; les vues suivent les
+// réglés par le curseur #dfg), « hd » (grand filtre branché à côté), « pd » (petit bac
+// collé à l'aquarium). Les cadrages sont des zones calculées par aquarium.js ; les vues suivent les
 // mêmes numéros d'étape que le réel.
 const AQUA = {
   corps: { mode: "real", views: {
@@ -129,7 +129,7 @@ const AQUA = {
     0: { frame: ["capd"], azimuth: -20, pad: 1.05, level: 0.6 },
     1: { frame: ["exit"], azimuth: -15, level: 0.6 },
     2: { frame: ["capd"], azimuth: -20, pad: 1.05, level: [0.05, 1], flow: "fill" },
-    3: { frame: ["bag"], azimuth: -10, level: 1, charge: true },
+    3: { frame: ["bac"], azimuth: -35, level: 1 },
     4: { frame: ["capd"], azimuth: -20, pad: 1.05, level: [1, 0.05], flow: "drain" },
     5: { frame: ["apd"], azimuth: 20, pad: 1.05, mode: "apd", level: [0.05, 1], flow: "apd" },
   } },

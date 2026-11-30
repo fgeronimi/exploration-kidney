@@ -1,6 +1,7 @@
 // Mode « Aquarium » : la même page racontée aux 6-10 ans. Le sang est l'eau d'un aquarium
 // qui tourne en boucle, le cœur sa pompe, les reins ses deux filtres ; l'hémodialyse branche
-// un grand filtre à côté, la dialyse péritonéale met un sachet d'eau propre dans l'aquarium.
+// un grand filtre à côté, la dialyse péritonéale colle un petit bac d'eau propre contre
+// l'aquarium, derrière une grille fine.
 // La métaphore simplifie sans rien dire de faux ; les encarts soignant restent ceux du réel.
 import * as M from "./model.mjs";
 import * as P from "./model-dp.mjs";
@@ -123,9 +124,10 @@ export const FILTRE = {
 
 export const ECHANGES = {
   kicker: "L'eau dans le ventre",
-  title: "Un sachet | dans l'aquarium",
-  svg: aquaArt("L'aquarium en 3D avec un grand sachet en filet au milieu : un tuyau le remplit d'eau propre depuis une bouteille en hauteur, les saletés de l'aquarium passent dans le sachet, puis on le vide dans un seau posé par terre. La nuit, une petite machine fait les échanges toute seule."),
-  patient: `<p>Autre façon d'aider : on met de l'eau toute propre dans un grand sachet, au milieu de l'aquarium. Les saletés passent à travers le sachet. Ensuite on le vide, et on recommence. Dans ton corps, ce sachet, c'est ton <b>ventre</b>.</p>`,
+  title: "Un petit bac | collé à l'aquarium",
+  svg: aquaArt("L'aquarium en 3D avec un petit bac collé contre sa vitre de gauche, remplacée par une grille aux trous minuscules. Un tuyau remplit le petit bac d'eau propre depuis une poche en hauteur, les saletés de l'aquarium traversent la grille et l'eau du bac devient violette, puis on le vide dans un seau posé par terre. La nuit, une petite machine fait les échanges toute seule."),
+  patient: `<p>Autre façon d'aider : on colle un petit bac contre l'aquarium. Entre les deux, il n'y a pas de vitre mais une grille aux trous minuscules. On remplit le petit bac d'eau toute propre, les saletés de l'aquarium traversent la grille, puis on le vide et on recommence.</p>
+  <p>Dans ton corps, le petit bac, c'est ton <b>ventre</b>, et la grille, c'est la paroi de ton ventre.</p>`,
   steps: [
     {
       title: "Le petit tuyau",
@@ -140,7 +142,7 @@ export const ECHANGES = {
     {
       title: "Attendre",
       term: "l'eau se charge",
-      patient: `L'eau reste ${P.DPCA.stase[0]} à ${P.DPCA.stase[1]} heures dans le ventre. Pendant ce temps, tu peux jouer ou aller à l'école. Les saletés passent du sang dans l'eau, petit à petit.`,
+      patient: `L'eau reste ${P.DPCA.stase[0]} à ${P.DPCA.stase[1]} heures dans le ventre. Pendant ce temps, tu peux jouer ou aller à l'école. Les saletés passent du sang dans l'eau, petit à petit : regarde-les traverser la grille, et l'eau du petit bac changer de couleur.`,
     },
     {
       title: "Vider",

@@ -3,7 +3,7 @@
 // Ajouté à la suite de scene3d.js dans le même module : réutilise THREE, V, mat, glass,
 // flow, tubeOf, tAt, still, CFG, Viewer et viewers. L'eau est le sang, la pompe le cœur,
 // les deux filtres les reins. Les saletés (violet urée, vert potassium) sortent des poissons
-// et finissent toujours dans un objet (filtre, sachet, robinet) : rien ne disparaît en pleine eau.
+// et finissent toujours dans un objet (filtre, petit bac, robinet) : rien ne disparaît en pleine eau.
 
 const AQ = { w: 1.2, h: 0.6, d: 0.46, water: 0.55, floor: -0.64 };
 const HW = AQ.w / 2, HD = AQ.d / 2;
@@ -102,7 +102,8 @@ function buildAquarium(mode) {
     p.renderOrder = 5;
     g.add(p);
   }
-  for (const x of [-1, 1]) {
+  // En mode DP, la vitre de gauche est remplacée par la grille du petit bac.
+  for (const x of mode === "pd" ? [1] : [-1, 1]) {
     const p = at(new THREE.Mesh(new THREE.BoxGeometry(0.004, AQ.h, AQ.d), pane), x * HW, AQ.h / 2, 0);
     p.renderOrder = 5;
     g.add(p);
@@ -170,9 +171,7 @@ function buildAquarium(mode) {
   // Les plantes, qui ondulent doucement.
   const GREENS = ["#3f8f4f", "#56a85e", "#2f7a45", "#79b86a"];
   const blades = [];
-  // En mode sachet, on dégage la place du sachet (à gauche, devant).
-  const clumps = [[-0.3, -0.17], [-0.46, 0.12], [0.12, -0.18], [0.24, 0.13], [0.54, 0.12], [-0.2, 0.15]].filter(([x, z]) => mode !== "pd" || Math.hypot(x + 0.22, z - 0.04) > 0.25);
-  for (const [cx, cz] of clumps) {
+  for (const [cx, cz] of [[-0.3, -0.17], [-0.46, 0.12], [0.12, -0.18], [0.24, 0.13], [0.54, 0.12], [-0.2, 0.15]]) {
     for (let i = 0; i < 6; i++) {
       const h = 0.16 + rand() * 0.26;
       const bx = cx + (rand() - 0.5) * 0.05, bz = cz + (rand() - 0.5) * 0.04;
@@ -237,7 +236,7 @@ function buildAquarium(mode) {
     bubbles.instanceMatrix.needsUpdate = true;
   });
 
-  // Les poissons. En mode sachet, ils nagent à l'avant pour ne pas traverser le sachet.
+  // Les poissons.
   const FISH = [
     ["#f08a24", 1, [0, 0.3, 0], 0.4, 0.12, 0.35],
     ["#f2c12e", 0.85, [-0.1, 0.22, 0.02], 0.3, 0.1, -0.45],
@@ -249,7 +248,6 @@ function buildAquarium(mode) {
   const fishes = FISH.map(([color, size, c, rx, rz, w], i) => {
     const f = makeFish(color, size);
     const center = V(...c);
-    if (mode === "pd") { center.x = 0.22 + center.x * 0.5; rx *= 0.5; }
     f.userData.swim = { center, rx, rz, w, phase: i * 1.3 };
     g.add(f);
     return f;
@@ -286,7 +284,7 @@ function buildAquarium(mode) {
   };
 
   // Les saletés : chacune sort d'un poisson, rejoint le courant, puis se fait attraper par
-  // un filtre (ou le robinet, ou le sachet) avec une chance qui dépend de l'état des filtres.
+  // un filtre (ou le robinet, ou le petit bac) avec une chance qui dépend de l'état des filtres.
   const N = 140;
   const dirt = new THREE.InstancedMesh(new THREE.SphereGeometry(0.009, 8, 6), mat("#ffffff", { roughness: 0.6 }), N);
   for (let i = 0; i < N; i++) dirt.setColorAt(i, col.set(i % 3 === 2 ? C.potassium : C.waste));
@@ -296,7 +294,7 @@ function buildAquarium(mode) {
   const PERIOD = 10;
   let spawn = 0;
   const hidden = new THREE.Matrix4().makeScale(0, 0, 0);
-  const dirtTick = (dt, bag) => {
+  const dirtTick = (dt, bac) => {
     spawn += dt * 2;
     while (spawn >= 1) {
       spawn -= 1;
@@ -328,7 +326,7 @@ function buildAquarium(mode) {
               d.from.copy(d.pos);
               if (c.keep) {
                 d.local.set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(1.1);
-                d.to.copy(bag.inside(d.local));
+                d.to.copy(bac.inside(d.local));
               } else d.to.copy(c.to).add(V((Math.random() - 0.5) * 0.03, (Math.random() - 0.5) * 0.06, (Math.random() - 0.5) * 0.03));
               break;
             }
@@ -337,14 +335,14 @@ function buildAquarium(mode) {
       } else if (d.phase === 3) {
         d.age += dt;
         const k = Math.min(1, d.age / 0.8);
-        if (d.keep) d.to.copy(bag.inside(d.local));
+        if (d.keep) d.to.copy(bac.inside(d.local));
         d.pos.copy(d.from).lerp(d.to, ease(k));
         if (!d.keep) s = 1 - ease(Math.max(0, (k - 0.7) / 0.3));
         if (k === 1) d.phase = d.keep ? 4 : 0;
       } else if (d.phase === 4) {
-        // Dans le sachet : elle suit sa taille, et part avec l'eau quand on le vide.
-        d.pos.copy(bag.inside(d.local));
-        if (bag.level < 0.12) d.phase = 0;
+        // Dans le bac : elle suit le niveau, et part avec l'eau quand on le vide.
+        d.pos.copy(bac.inside(d.local));
+        if (bac.level < 0.12) d.phase = 0;
       }
       if (d.phase === 0) { dirt.setMatrixAt(i, hidden); continue; }
       m4.compose(d.pos, q.identity(), sc.setScalar(s));
@@ -352,10 +350,10 @@ function buildAquarium(mode) {
     }
     dirt.instanceMatrix.needsUpdate = true;
   };
-  const inBag = () => D.filter((d) => d.phase === 4).length;
+  const inBac = () => D.filter((d) => d.phase === 4).length;
 
   const rig = { group: g, anchors, pins, mode: "capd", flow: null };
-  let bag = null;
+  let bac = null;
   const dfgInput = document.getElementById("dfg");
   if (mode === "real") {
     for (const c of catchers) c.p = () => 0.85;
@@ -378,7 +376,7 @@ function buildAquarium(mode) {
     waterState.load = 0.3;
     waterState.level = 0.9;
     for (const c of catchers) c.p = () => 0.03;
-    bag = buildBag(g, rig, catchers, tickers, nearestU, inBag);
+    bac = buildBac(g, rig, catchers, tickers, nearestU, inBac);
   }
 
   applyWater();
@@ -389,7 +387,7 @@ function buildAquarium(mode) {
     for (const f of tickers) f(time, dt);
     applyWater();
     current.tick(time);
-    dirtTick(dt, bag);
+    dirtTick(dt, bac);
   };
   rig.setView ??= () => {};
   rig.tick(0);
@@ -487,59 +485,106 @@ function buildBigFilter(g, rig, catchers, tickers, nearestU) {
   );
 }
 
-// Dialyse péritonéale : un sachet en filet dans l'aquarium (le ventre), rempli par un tuyau
-// depuis une poche en hauteur, vidé dans un seau ; la nuit, une petite machine fait les
-// échanges. Le niveau du sachet suit l'étape, comme le liquide du corps en 3D.
-function buildBag(g, rig, catchers, tickers, nearestU, inBag) {
+// Dialyse péritonéale : un petit bac collé contre la vitre de gauche (le ventre). La paroi
+// commune est une grille très fine (le péritoine) : les saletés de l'aquarium la traversent.
+// Un seul tuyau plonge dans le bac (le cathéter) : il le remplit depuis une poche en
+// hauteur et le vide dans un seau ; la nuit, une petite machine fait les échanges.
+function buildBac(g, rig, catchers, tickers, nearestU, inBac) {
   const C = CFG.colors;
-  const B = V(-0.24, 0.27, 0.03), R = V(0.17, 0.14, 0.12);
-  const liquidMat = mat("#f2f9fc", { transparent: true, opacity: 0.78, depthWrite: false, roughness: 0.2 });
-  const liquid = at(new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), liquidMat), B.x, B.y, B.z);
+  const W = 0.28, X0 = -HW - W, XC = -HW - W / 2, H = AQ.h;
+  const trim = "#272b33";
+
+  // Le petit meuble sous le bac, accolé au grand.
+  g.add(at(box(W + 0.02, 0.62, AQ.d + 0.1, "#7a5a42", { roughness: 0.75 }), XC - 0.05, AQ.floor + 0.31, 0));
+  g.add(at(box(W - 0.06, 0.5, 0.012, "#8b6b50", { roughness: 0.7 }), XC - 0.05, AQ.floor + 0.31, HD + 0.055));
+  g.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.013, 12, 10), mat("#cdb57e", { metalness: 0.6, roughness: 0.3 })), XC + 0.03, AQ.floor + 0.36, HD + 0.067));
+
+  // Le bac : fond, cadre, vitres de devant, de derrière et du côté.
+  g.add(at(box(W + 0.02, 0.03, AQ.d + 0.03, trim), XC, -0.005, 0));
+  for (const z of [-1, 1]) g.add(at(box(W + 0.02, 0.022, 0.016, trim), XC, H, z * (HD + 0.008)));
+  g.add(at(box(0.016, 0.022, AQ.d + 0.03, trim), X0 - 0.008, H, 0));
+  for (const z of [-1, 1]) g.add(at(box(0.016, H, 0.016, trim), X0 - 0.008, H / 2, z * (HD + 0.008)));
+  const pane = glass("#dff2f8", 0.1);
+  for (const z of [-1, 1]) {
+    const p = at(new THREE.Mesh(new THREE.BoxGeometry(W, H, 0.004), pane), XC, H / 2, z * HD);
+    p.renderOrder = 5;
+    g.add(p);
+  }
+  const side = at(new THREE.Mesh(new THREE.BoxGeometry(0.004, H, AQ.d), pane), X0, H / 2, 0);
+  side.renderOrder = 5;
+  g.add(side);
+  g.add(at(new THREE.Mesh(new THREE.BoxGeometry(W - 0.004, 0.006, AQ.d - 0.004), mat("#e9e4da")), XC, 0.013, 0));
+
+  // La grille : la vitre commune, percée de trous minuscules.
+  const c = document.createElement("canvas");
+  c.width = c.height = 256;
+  const x = c.getContext("2d");
+  // Une plaque perforée : teinte bleutée, trous ronds en quinconce.
+  x.fillStyle = "rgba(120,170,200,0.7)";
+  x.fillRect(0, 0, 256, 256);
+  x.globalCompositeOperation = "destination-out";
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
+    x.beginPath();
+    x.arc(32 + i * 64 + (j % 2) * 32, 32 + j * 64, 19, 0, Math.PI * 2);
+    x.fill();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(AQ.d / 0.06, H / 0.06);
+  const grid = at(new THREE.Mesh(new THREE.PlaneGeometry(AQ.d, H), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide })), -HW, H / 2, 0);
+  grid.rotation.y = Math.PI / 2;
+  grid.renderOrder = 5;
+  g.add(grid);
+
+  // L'eau du bac : son niveau suit l'étape, sa couleur vire au violet avec les saletés.
+  const liquidMat = mat(C.dialysate, { transparent: true, opacity: 0.45, depthWrite: false, roughness: 0.2 });
+  const liquid = new THREE.Mesh(new THREE.BoxGeometry(W - 0.008, 1, AQ.d - 0.01), liquidMat);
   liquid.renderOrder = 3;
-  const net = at(new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), new THREE.MeshBasicMaterial({ color: "#2f6f97", wireframe: true, transparent: true, opacity: 0.45 })), B.x, B.y, B.z);
-  const collar = cyl(0.016, 0.03, "#e8eef2");
-  g.add(liquid, net, collar);
-  const fresh = new THREE.Color("#f2f9fc"), used = new THREE.Color("#c9b0e0");
-  const bag = { level: 0.6 };
-  const dims = () => V(R.x * (0.55 + 0.45 * bag.level), R.y * (0.18 + 0.82 * bag.level), R.z * (0.5 + 0.5 * bag.level));
-  bag.inside = (local) => {
-    const d = dims();
-    return V(B.x + local.x * d.x * 0.8, B.y + local.y * d.y * 0.8, B.z + local.z * d.z * 0.8);
-  };
-  const applyBag = () => {
-    const d = dims();
-    liquid.scale.copy(d);
-    net.scale.copy(d).multiplyScalar(1.02);
-    collar.position.set(B.x, B.y + d.y + 0.01, B.z);
-    liquidMat.color.copy(fresh).lerp(used, Math.min(1, inBag() / 25));
+  const topMat = mat("#eef8fc", { transparent: true, opacity: 0.7, depthWrite: false, side: THREE.DoubleSide });
+  const top = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.008, AQ.d - 0.01), topMat);
+  top.rotation.x = -Math.PI / 2;
+  top.renderOrder = 3;
+  g.add(liquid, top);
+  const fresh = new THREE.Color(C.dialysate), used = new THREE.Color("#a07cc8");
+  const FULL = AQ.water * 0.9;
+  const bac = { level: 0.6 };
+  bac.inside = (local) => V(XC + local.x * (W / 2 - 0.03), 0.02 + (0.5 + local.y * 0.8) * Math.max(0.01, FULL * bac.level - 0.03), local.z * (HD - 0.04));
+  const applyBac = () => {
+    const h = Math.max(0.004, FULL * bac.level);
+    liquid.scale.y = h;
+    liquid.position.set(XC, 0.016 + h / 2, 0);
+    top.position.set(XC, 0.016 + h, 0);
+    liquidMat.color.copy(fresh).lerp(used, Math.min(1, inBac() / 20));
+    topMat.color.copy(liquidMat.color).offsetHSL(0, 0, 0.08);
   };
 
-  const top = V(B.x, B.y + 0.04, B.z);
-  const Y = V(-0.42, AQ.h + 0.17, 0.15);
-  const cath = [top, V(B.x, 0.45, B.z + 0.06), V(B.x + 0.02, AQ.h + 0.06, 0.12), Y];
-  g.add(tubeOf(curveOf(cath), 0, 1, 0.006, glass("#f2f4f5", 0.85)));
+  // Le tuyau (cathéter) plonge jusqu'au fond du bac ; le raccord en Y est au-dessus.
+  const tip = V(XC + 0.02, 0.04, 0.06);
+  const Y = V(XC - 0.02, H + 0.17, 0.16);
+  const cath = [tip, V(XC + 0.02, H * 0.6, 0.08), V(XC + 0.01, H + 0.06, 0.12), Y];
+  g.add(tubeOf(curveOf(cath), 0, 1, 0.006, glass("#f2f4f5", 0.9)));
   g.add(at(box(0.03, 0.03, 0.03, "#e8eef2"), Y.x, Y.y, Y.z));
 
   const capd = new THREE.Group(), apd = new THREE.Group();
   g.add(capd, apd);
-  const PX = -0.98;
+  const PX = X0 - 0.3;
   capd.add(at(cyl(0.15, 0.02, "#5d6169"), PX, AQ.floor + 0.01, 0.05));
   capd.add(at(cyl(0.012, 1.8, "#9aa1a8", { metalness: 0.5, roughness: 0.35 }), PX, AQ.floor + 0.9, 0.05));
   capd.add(at(cyl(0.008, 0.14, "#9aa1a8", { metalness: 0.5 }), PX + 0.06, AQ.floor + 1.79, 0.05).rotateZ(Math.PI / 2));
   const pouchAt = V(PX + 0.12, 1.0, 0.05);
-  const pouchMat = mat(C.dialysate, { transparent: true, opacity: 0.85 });
-  const pouch = at(new THREE.Mesh(new RoundedBoxGeometry(0.12, 0.17, 0.04, 2, 0.015), pouchMat), pouchAt.x, pouchAt.y, pouchAt.z);
+  const pouch = at(new THREE.Mesh(new RoundedBoxGeometry(0.12, 0.17, 0.04, 2, 0.015), mat(C.dialysate, { transparent: true, opacity: 0.85 })), pouchAt.x, pouchAt.y, pouchAt.z);
   capd.add(pouch, at(cyl(0.004, 0.06, "#9aa1a8"), pouchAt.x, pouchAt.y + 0.11, pouchAt.z));
-  const bucketAt = V(-0.86, AQ.floor + 0.07, 0.3);
+  const bucketAt = V(X0 - 0.12, AQ.floor + 0.07, 0.42);
   capd.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.065, 0.14, 28, 1, true), mat("#8fa3b3", { side: THREE.DoubleSide })), bucketAt.x, bucketAt.y, bucketAt.z));
   capd.add(at(cyl(0.065, 0.004, "#8fa3b3"), bucketAt.x, AQ.floor + 0.002, bucketAt.z));
   const sludge = at(cyl(0.072, 0.004, C.waste, { transparent: true, opacity: 0.8 }), bucketAt.x, bucketAt.y, bucketAt.z);
   capd.add(sludge);
 
   const tableTop = AQ.floor + 0.42;
-  const MX = -0.92, MZ = -0.02;
+  const MX = X0 - 0.3, MZ = -0.02;
   apd.add(at(box(0.32, 0.025, 0.28, "#b48a66"), MX, tableTop, MZ));
-  for (const [x, z] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) apd.add(at(cyl(0.012, 0.41, "#8b6b50"), MX + x * 0.13, AQ.floor + 0.205, MZ + z * 0.11));
+  for (const [sx, sz] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) apd.add(at(cyl(0.012, 0.41, "#8b6b50"), MX + sx * 0.13, AQ.floor + 0.205, MZ + sz * 0.11));
   apd.add(at(box(0.24, 0.13, 0.2, C.machine), MX, tableTop + 0.078, MZ));
   apd.add(at(box(0.2, 0.02, 0.16, C.machineLine), MX, tableTop + 0.153, MZ));
   apd.add(at(box(0.18, 0.025, 0.14, C.dialysate, { transparent: true, opacity: 0.9 }), MX, tableTop + 0.175, MZ));
@@ -547,9 +592,9 @@ function buildBag(g, rig, catchers, tickers, nearestU, inBag) {
   const port = V(MX + 0.12, tableTop + 0.06, MZ + 0.08);
 
   const reversed = [...cath].reverse();
-  const fillPath = curveOf([V(pouchAt.x, pouchAt.y - 0.09, pouchAt.z), V(-0.78, 0.92, 0.12), V(-0.55, AQ.h + 0.22, 0.15), ...reversed]);
-  const drainPath = curveOf([...cath, V(-0.6, AQ.h + 0.05, 0.22), V(-0.82, 0.0, 0.3), V(bucketAt.x, bucketAt.y + 0.05, bucketAt.z)]);
-  const apdPath = curveOf([port, V(-0.7, 0.2, 0.16), V(-0.55, AQ.h + 0.15, 0.17), ...reversed]);
+  const fillPath = curveOf([V(pouchAt.x, pouchAt.y - 0.09, pouchAt.z), V(PX + 0.2, 0.92, 0.12), V(Y.x - 0.08, Y.y + 0.04, Y.z), ...reversed]);
+  const drainPath = curveOf([...cath, V(Y.x - 0.1, H + 0.05, 0.3), V(bucketAt.x + 0.02, 0.0, bucketAt.z), V(bucketAt.x, bucketAt.y + 0.05, bucketAt.z)]);
+  const apdPath = curveOf([port, V(MX + 0.2, 0.25, 0.14), V(Y.x - 0.08, Y.y + 0.02, Y.z), ...reversed]);
   capd.add(tubeOf(fillPath, 0, nearestOn(fillPath, Y), 0.005, glass(C.dialysateLine, 0.6)));
   capd.add(tubeOf(drainPath, nearestOn(drainPath, Y), 1, 0.005, glass(C.waste, 0.45)));
   apd.add(tubeOf(apdPath, 0, nearestOn(apdPath, Y), 0.005, glass(C.dialysateLine, 0.6)));
@@ -558,8 +603,9 @@ function buildBag(g, rig, catchers, tickers, nearestU, inBag) {
   apd.add(flows.apd.mesh);
   Object.values(flows).forEach((f) => f.empty());
 
-  // Les saletés de l'eau passent dans le sachet quand il est assez plein.
-  catchers.push({ u: nearestU(B), to: B, p: () => (bag.level > 0.5 ? 0.6 : 0), keep: true });
+  // Les saletés qui passent près de la grille la traversent quand le bac est assez plein.
+  catchers.push({ u: nearestU(V(-0.45, 0.2, 0)), to: V(XC, 0.2, 0), p: () => (bac.level > 0.4 ? 0.6 : 0), keep: true });
+  catchers.push({ u: nearestU(V(-0.4, 0.07, -0.2)), to: V(XC, 0.1, 0), p: () => (bac.level > 0.4 ? 0.5 : 0), keep: true });
 
   rig.level = 0.6;
   rig.target = 0.6;
@@ -576,8 +622,8 @@ function buildBag(g, rig, catchers, tickers, nearestU, inBag) {
   tickers.push((t, dt) => {
     const moving = Math.abs(rig.target - rig.level) > 0.002;
     if (moving) rig.level += Math.sign(rig.target - rig.level) * Math.min(Math.abs(rig.target - rig.level), dt / 6);
-    bag.level = rig.level;
-    applyBag();
+    bac.level = rig.level;
+    applyBac();
     pouch.scale.y = 0.25 + 0.75 * (1 - rig.level);
     pouch.position.y = pouchAt.y - (0.17 * (1 - pouch.scale.y)) / 2;
     sludge.position.y = AQ.floor + 0.02 + 0.09 * (1 - rig.level);
@@ -587,20 +633,20 @@ function buildBag(g, rig, catchers, tickers, nearestU, inBag) {
     }
   });
 
-  const tank = around([V(-HW, -0.02, -HD), V(HW, AQ.h, HD)], 0.02);
+  const tank = around([V(X0, -0.02, -HD), V(HW, AQ.h, HD)], 0.02);
   rig.anchors.capd = tank.clone().union(around([V(PX, AQ.floor, 0.05), V(PX, AQ.floor + 1.82, 0.05), bucketAt], 0.06));
-  rig.anchors.exit = around([V(B.x, 0.42, B.z), Y, V(B.x + 0.02, AQ.h + 0.06, 0.12)], 0.1);
-  rig.anchors.bag = around([B.clone().sub(R), B.clone().add(R)], 0.08);
+  rig.anchors.exit = around([V(XC, H * 0.5, 0.06), Y, V(XC, H + 0.06, 0.12)], 0.12);
+  rig.anchors.bac = around([V(X0, -0.02, -HD), V(-HW + 0.2, H, HD)], 0.04);
   rig.anchors.apd = tank.clone().union(around([V(MX, AQ.floor, MZ), V(MX, tableTop + 0.2, MZ)], 0.18));
   rig.pins.push(
-    [1, V(B.x + 0.06, AQ.h + 0.07, 0.13)],
+    [1, V(XC + 0.07, H + 0.08, 0.12)],
     [2, V(pouchAt.x + 0.09, pouchAt.y + 0.04, pouchAt.z), "capd"],
-    [3, V(B.x + 0.15, B.y + 0.06, B.z + 0.1)],
+    [3, V(-HW + 0.01, H * 0.62, HD - 0.04)],
     [4, V(bucketAt.x + 0.1, bucketAt.y + 0.08, bucketAt.z), "capd"],
     [5, V(MX, tableTop + 0.26, MZ), "apd"],
   );
-  applyBag();
-  return bag;
+  applyBac();
+  return bac;
 }
 const nearestOn = (curve, p) => tAt(curve, p);
 
